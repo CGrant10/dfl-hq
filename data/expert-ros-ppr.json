@@ -7,7 +7,7 @@
   "season": 2026,
   "experts": 7,
   "updatedAt": 1795682348000,
-  "fetchedAt": 1795708214323,
+  "fetchedAt": 1795906717273,
   "players": [
     {
       "sourceId": 22968,
@@ -3423,7 +3423,7 @@
       "sourceId": 19198,
       "name": "Tua Tagovailoa",
       "position": "QB",
-      "team": "ATL",
+      "team": "FA",
       "rank": 364,
       "positionRank": 47,
       "minRank": 284,
