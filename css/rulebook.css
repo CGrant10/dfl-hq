@@ -1,0 +1,44 @@
+/* A continuous document, using the same reading and theme tokens as the app. */
+#view[data-route="rules"] .rulebook-page { min-width:0; }
+.rulebook-switch { margin-bottom:16px; }
+.rulebook-switch>button { min-height:44px; }
+.constitution-document { max-width:46rem; margin-inline:auto; min-width:0; color:var(--text); }
+.constitution-edition { display:flex; flex-wrap:wrap; gap:4px 16px; color:var(--body-text); font:500 .6875rem/1.5 var(--font-ui); }
+#view[data-route="rules"] .constitution-header h2 { margin:8px 0; max-width:32rem; font:700 1.25rem/1.3 var(--font-ui); letter-spacing:-.025em; text-transform:none; overflow-wrap:break-word; }
+.rulebook-download { display:inline-flex; align-items:center; gap:8px; min-height:44px; color:var(--accent-text); font:600 .75rem/1.4 var(--font-ui); text-decoration:none; }
+.rulebook-download:hover { text-decoration:underline; }
+.rulebook-contents { position:sticky; top:var(--topbar-h,56px); z-index:8; margin:0 0 20px; border-block:1px solid var(--line); background:var(--bg); }
+.rulebook-contents>summary { display:flex; align-items:center; gap:12px; min-height:48px; padding-inline:2px; list-style:none; cursor:pointer; color:var(--text); font:600 .8125rem/1.4 var(--font-ui); }
+.rulebook-contents>summary::-webkit-details-marker { display:none; }
+.rulebook-contents>summary small { margin-left:auto; color:var(--body-text); font:400 .6875rem/1.4 var(--font-ui); }
+.rulebook-contents>summary svg { width:16px; height:16px; transform:rotate(90deg); }
+.rulebook-contents[open]>summary svg { transform:rotate(-90deg); }
+.rulebook-contents nav { max-height:min(45dvh,calc(100dvh - var(--topbar-h,56px) - 130px)); overflow:auto; overscroll-behavior:contain; padding:0 2px 12px; }
+.rulebook-contents ol { list-style:none; padding:0; margin:0; }
+.rulebook-contents>nav>ol>li+li { border-top:1px solid var(--line-soft); }
+.rulebook-contents a { display:grid; grid-template-columns:2.25rem minmax(0,1fr); align-items:center; gap:8px; min-height:44px; padding:6px 8px; box-sizing:border-box; color:var(--text); text-decoration:none; font:400 .75rem/1.5 var(--font-ui); }
+.rulebook-contents a>span:first-child { color:var(--body-text); font-variant-numeric:tabular-nums; }
+.rulebook-contents .rulebook-toc-article { font-weight:600; }
+.rulebook-toc-article>b { color:var(--accent-text); font-family:var(--font-sport); font-size:1rem; }
+.rulebook-contents li>ol { padding-left:12px; }
+.rulebook-contents a:is(:hover,:focus-visible) { color:var(--accent-text); background:var(--bg-2); outline-offset:-2px; }
+#view[data-route="rules"] .constitution-article { padding-block:12px 24px; border-bottom:1px solid var(--line-soft); }
+#view[data-route="rules"] .constitution-article h3 { margin:0 0 16px; color:var(--text); font:700 1.125rem/1.4 var(--font-ui); letter-spacing:-.015em; }
+#view[data-route="rules"] .constitution-section { margin-top:22px; }
+#view[data-route="rules"] .constitution-section h4 { margin:0 0 8px; color:var(--text); font:650 .9375rem/1.5 var(--font-ui); }
+#view[data-route="rules"] .constitution-document h5 { margin:18px 0 8px; color:var(--text); font:650 .875rem/1.5 var(--font-ui); }
+#view[data-route="rules"] .constitution-document :is(h3,h4) { overflow-wrap:anywhere; scroll-margin-top:calc(var(--topbar-h,56px) + 68px); }
+#view[data-route="rules"] .constitution-document :is(p,li) { color:var(--body-text); font:400 .9375rem/1.7 var(--font-ui); overflow-wrap:break-word; }
+#view[data-route="rules"] .constitution-document p { margin:8px 0 12px; }
+#view[data-route="rules"] .constitution-document ul { margin:8px 0 16px; padding-left:1.2rem; }
+#view[data-route="rules"] .constitution-document li+li { margin-top:8px; }
+#view[data-route="rules"] .rulebook-contents :is(li,li+li) { margin:0; font:400 .75rem/1.5 var(--font-ui); }
+.constitution-footer { padding-block:20px; }
+.constitution-footer dl { margin:0; display:grid; gap:10px; font:400 .75rem/1.5 var(--font-ui); }
+.constitution-footer dt { color:var(--body-text); }
+.constitution-footer dd { margin:0; color:var(--text); }
+.rulebook-previous { min-width:0; }
+.rulebook-current-policy { margin:0 0 12px; }
+.rulebook-current-policy a { display:inline-flex; align-items:center; min-height:44px; color:var(--accent-text); font:600 .75rem/1.5 var(--font-ui); }
+@media (min-width:760px) { .constitution-footer dl { grid-template-columns:1fr 1fr; } }
+@media (prefers-reduced-motion:reduce) { .constitution-document { scroll-behavior:auto; } }
