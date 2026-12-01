@@ -28,3 +28,10 @@ describe('the supplied league constitution',()=>{
   expect(constitutionTarget(new URLSearchParams('article=<script>&section=99.9'))).toBeNull();
  });
 });
+it('preserves every source paragraph when typesetting ranks and financial amounts',()=>{
+ const plain=constitutionMarkup().split('<div class="constitution-articles">')[1].split('<footer')[0]
+  .replace(/<\/(?:p|li|h3|h4|h5|ul|section)>/g,' ').replace(/<[^>]*>/g,'').replace(/&(amp|lt|gt|quot|#39);/g,(_s,key)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"}[key])).replace(/\s+/g,' ').trim();
+ for(const article of doc.articles)for(const group of [article,...article.sections])for(const block of group.blocks){
+  for(const text of block.items||[block.text])expect(plain).toContain(text.replace(/\s+/g,' ').trim());
+ }
+});
