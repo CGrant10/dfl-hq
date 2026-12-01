@@ -1,17 +1,24 @@
-/* A continuous document, using the same reading and theme tokens as the app. */
+/* Official document typography on the app's shared Medicine Wheel canvas. */
 #view[data-route="rules"] .rulebook-page { min-width:0; }
-.rulebook-switch { margin-bottom:16px; }
+#view.view[data-page-system][data-route="rules"] .rulebook-page>.page-head { padding-top:0; padding-bottom:12px; margin-bottom:8px; }
+#view.view[data-page-system][data-route="rules"] .rulebook-page>.page-head h1 { font:700 1.375rem/1.25 var(--font-ui); letter-spacing:-.025em; }
+.rulebook-switch { margin-bottom:12px; }
 .rulebook-switch>button { min-height:44px; }
-.constitution-document { max-width:46rem; margin-inline:auto; min-width:0; color:var(--text); }
-.constitution-edition { display:flex; flex-wrap:wrap; gap:4px 16px; color:var(--body-text); font:500 .6875rem/1.5 var(--font-ui); }
-#view[data-route="rules"] .constitution-header h2 { margin:8px 0; max-width:32rem; font:700 1.25rem/1.3 var(--font-ui); letter-spacing:-.025em; text-transform:none; overflow-wrap:break-word; }
-.rulebook-download { display:inline-flex; align-items:center; gap:8px; min-height:44px; color:var(--accent-text); font:600 .75rem/1.4 var(--font-ui); text-decoration:none; }
-.rulebook-download:hover { text-decoration:underline; }
-.rulebook-contents { position:sticky; top:var(--topbar-h,56px); z-index:8; margin:0 0 20px; border-block:1px solid var(--line); background:var(--bg); }
-.rulebook-contents>summary { display:flex; align-items:center; gap:12px; min-height:48px; padding-inline:2px; list-style:none; cursor:pointer; color:var(--text); font:600 .8125rem/1.4 var(--font-ui); }
+.constitution-document { max-width:46rem; margin-inline:auto; min-width:0; color:var(--text); container-type:inline-size; }
+.constitution-header { padding:18px 0 16px; margin-bottom:8px; border-bottom:1px solid var(--line); }
+.constitution-masthead { display:grid; grid-template-columns:44px minmax(0,1fr); align-items:start; gap:12px; }
+.constitution-seal { display:block; width:44px; height:44px; border-radius:50%; object-fit:contain; }
+#view[data-route="rules"] .constitution-header h2 { display:grid; gap:5px; margin:0; max-width:32rem; font:700 1.25rem/1.25 var(--font-ui); letter-spacing:-.025em; text-transform:none; overflow-wrap:anywhere; }
+#view[data-route="rules"] .constitution-header .constitution-league { color:var(--body-text); font:600 .625rem/1.5 var(--font-ui); letter-spacing:.12em; text-transform:uppercase; }
+.constitution-edition { display:flex; align-items:center; flex-wrap:wrap; gap:4px 18px; margin-top:16px; color:var(--body-text); font:400 .6875rem/1.5 var(--font-ui); }
+.constitution-edition>span { min-width:0; }
+.constitution-edition strong { font-weight:600; color:var(--text); }
+.rulebook-download { display:inline-flex; align-items:center; justify-content:flex-end; min-width:44px; min-height:44px; margin-left:auto; color:var(--accent-text); font:600 .6875rem/1.5 var(--font-ui); text-decoration:underline; text-underline-offset:3px; }
+.rulebook-contents { position:sticky; top:var(--topbar-h,56px); z-index:8; margin:0; border-block:1px solid var(--line); background:var(--bg); }
+.rulebook-contents>summary { display:flex; align-items:center; gap:12px; min-height:48px; padding-inline:2px; list-style:none; cursor:pointer; color:var(--text); font:600 .75rem/1.4 var(--font-ui); }
 .rulebook-contents>summary::-webkit-details-marker { display:none; }
 .rulebook-contents>summary small { margin-left:auto; color:var(--body-text); font:400 .6875rem/1.4 var(--font-ui); }
-.rulebook-contents>summary svg { width:16px; height:16px; transform:rotate(90deg); }
+.rulebook-contents>summary svg { width:16px; height:16px; transform:rotate(90deg); transition:transform 160ms ease; }
 .rulebook-contents[open]>summary svg { transform:rotate(-90deg); }
 .rulebook-contents nav { max-height:min(45dvh,calc(100dvh - var(--topbar-h,56px) - 130px)); overflow:auto; overscroll-behavior:contain; padding:0 2px 12px; }
 .rulebook-contents ol { list-style:none; padding:0; margin:0; }
@@ -22,23 +29,40 @@
 .rulebook-toc-article>b { color:var(--accent-text); font-family:var(--font-sport); font-size:1rem; }
 .rulebook-contents li>ol { padding-left:12px; }
 .rulebook-contents a:is(:hover,:focus-visible) { color:var(--accent-text); background:var(--bg-2); outline-offset:-2px; }
-#view[data-route="rules"] .constitution-article { padding-block:12px 24px; border-bottom:1px solid var(--line-soft); }
-#view[data-route="rules"] .constitution-article h3 { margin:0 0 16px; color:var(--text); font:700 1.125rem/1.4 var(--font-ui); letter-spacing:-.015em; }
-#view[data-route="rules"] .constitution-section { margin-top:22px; }
-#view[data-route="rules"] .constitution-section h4 { margin:0 0 8px; color:var(--text); font:650 .9375rem/1.5 var(--font-ui); }
-#view[data-route="rules"] .constitution-document h5 { margin:18px 0 8px; color:var(--text); font:650 .875rem/1.5 var(--font-ui); }
+#view[data-route="rules"] .constitution-article { padding-block:24px 26px; border-bottom:1px solid var(--line); }
+#view[data-route="rules"] .constitution-article h3 { display:grid; grid-template-columns:2.75rem minmax(0,1fr); align-items:center; gap:12px; margin:0 0 20px; color:var(--text); font:700 1.125rem/1.35 var(--font-ui); letter-spacing:-.015em; }
+.constitution-article-number { align-self:start; color:var(--accent-text); font:700 clamp(1.75rem,8vw,2.25rem)/1.1 var(--font-sport); letter-spacing:-.035em; }
+.constitution-article-title { display:grid; gap:3px; min-width:0; }
+.constitution-article-title>small { color:var(--body-text); font:600 .625rem/1.5 var(--font-ui); letter-spacing:.09em; text-transform:uppercase; }
+#view[data-route="rules"] .constitution-section { margin-top:20px; }
+#view[data-route="rules"] .constitution-section h4 { display:grid; grid-template-columns:2.75rem minmax(0,1fr); align-items:baseline; gap:12px; margin:0 0 9px; color:var(--text); font:650 .90625rem/1.5 var(--font-ui); }
+.constitution-clause-number { color:var(--body-text); font:600 .75rem/1.5 var(--font-ui); font-variant-numeric:tabular-nums; }
+#view[data-route="rules"] .constitution-document h5 { margin:18px 0 8px; color:var(--text); font:700 .8125rem/1.5 var(--font-ui); }
 #view[data-route="rules"] .constitution-document :is(h3,h4) { overflow-wrap:anywhere; scroll-margin-top:calc(var(--topbar-h,56px) + 68px); }
-#view[data-route="rules"] .constitution-document :is(p,li) { color:var(--body-text); font:400 .9375rem/1.7 var(--font-ui); overflow-wrap:break-word; }
-#view[data-route="rules"] .constitution-document p { margin:8px 0 12px; }
-#view[data-route="rules"] .constitution-document ul { margin:8px 0 16px; padding-left:1.2rem; }
+#view[data-route="rules"] .constitution-document :is(p,li) { color:var(--body-text); font:400 .890625rem/1.7 var(--font-ui); overflow-wrap:break-word; }
+#view[data-route="rules"] .constitution-document p { margin:8px 0 10px; }
+#view[data-route="rules"] .constitution-document ul { margin:8px 0 16px; padding-left:1.1rem; }
 #view[data-route="rules"] .constitution-document li+li { margin-top:8px; }
+#view[data-route="rules"] .constitution-document .constitution-rank { display:grid; grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr); align-items:baseline; gap:8px; padding:6px 0; margin:0; border-bottom:1px solid var(--line-soft); font-size:.8125rem; }
+.constitution-rank>strong,.constitution-amount { color:var(--text); font-weight:650; font-variant-numeric:tabular-nums; }
+.constitution-rank>span:nth-child(2) { color:var(--body-text); text-align:center; }
 #view[data-route="rules"] .rulebook-contents :is(li,li+li) { margin:0; font:400 .75rem/1.5 var(--font-ui); }
-.constitution-footer { padding-block:20px; }
-.constitution-footer dl { margin:0; display:grid; gap:10px; font:400 .75rem/1.5 var(--font-ui); }
-.constitution-footer dt { color:var(--body-text); }
+.constitution-footer { padding-block:22px; }
+.constitution-footer dl { margin:0; display:grid; gap:16px; font:400 .75rem/1.5 var(--font-ui); }
+.constitution-footer dl>div { padding-top:10px; border-top:1px solid var(--line); }
+.constitution-footer dt { margin-bottom:4px; color:var(--body-text); font:600 .625rem/1.5 var(--font-ui); letter-spacing:.08em; text-transform:uppercase; }
 .constitution-footer dd { margin:0; color:var(--text); }
 .rulebook-previous { min-width:0; }
 .rulebook-current-policy { margin:0 0 12px; }
 .rulebook-current-policy a { display:inline-flex; align-items:center; min-height:44px; color:var(--accent-text); font:600 .75rem/1.5 var(--font-ui); }
+@container (width < 17rem) {
+ #view[data-route="rules"] .constitution-article h3 { grid-template-columns:minmax(0,1fr); gap:6px; }
+ .constitution-article-number { font-size:1.5rem; }
+ #view[data-route="rules"] .constitution-section h4 { grid-template-columns:minmax(0,1fr); gap:2px; }
+ .constitution-masthead { grid-template-columns:minmax(0,1fr); }
+ .constitution-edition { gap:8px 14px; }
+ .rulebook-download { margin-left:0; }
+}
 @media (min-width:760px) { .constitution-footer dl { grid-template-columns:1fr 1fr; } }
-@media (prefers-reduced-motion:reduce) { .constitution-document { scroll-behavior:auto; } }
+@media (prefers-reduced-motion:reduce) { .rulebook-contents>summary svg { transition:none; } }
+html[data-ui-motion="off"] .rulebook-contents>summary svg { transition:none; }

@@ -3491,6 +3491,31 @@ outside these read-only browser checks.
 
 final result: passed
 
+## 1.615.0 — Official DFL Rule Book presentation
+
+Refined the constitution reader with the round DFL seal, a formal masthead,
+compact version/effective-date/source metadata, Roman article numbers and clear
+numbered clauses. Keeper rank costs now align in five compact rows; financial
+amounts have restrained emphasis. Footer authority/prepared-by lines use only
+the original document's attribution. Typography, borders, text and interactive
+states use shared Medicine Wheel theme tokens; no new colors or dependencies.
+The source Word file, all 9 articles, 21 sections and every policy paragraph are
+unchanged. Contents navigation, previous-rule editing and page-visit behavior
+remain intact.
+
+Inspected Light/Dark screenshots at 320/390/768px, keeper-cost rows, contents and
+200% text. All 126 browser checks passed, including 44px source/contents targets,
+complete accessible headings, exact section focus, offline/backend failure and
+original-file bytes. The compiled app passed in both themes at 390px with no
+overflow or browser errors. All 332 test files / 2,796 tests passed, plus source
+fidelity, release/theme/type/name checks and the production build. Reduced/off
+motion retains immediate jumps and disables the finite chevron transition.
+Native physical-device behavior and Word-app handoff remain unmeasured; browser
+downloads and document integrity were checked. Evidence:
+`/workspace/dfl-rulebook-1615/` (browser-release, compiled390 and check logs).
+
+final result: passed
+
 ### 1.610.0 — GameDay lineup, delivery and live-read readiness
 
 Lineup checks now recognize the NFL provider's explicit teams-on-bye list.
