@@ -3660,3 +3660,37 @@ Evidence: `/workspace/dfl-navigation-1613/` (routes-release, compiled390,
 flows-release, focused/full-test and production-build logs).
 
 final result: passed
+
+### 1.614.0 — Constitution reader and linked contents
+
+Added the supplied League Constitution v1.3 as the default Rule Book document.
+Its August 08, 2025 effective date, prepared-by/authority metadata, nine articles,
+21 numbered sections, lists and examples retain their source wording. The
+importer round-trips every source paragraph and checks the bundled module against
+the original Word file. The original download is byte-for-byte unchanged.
+Document clauses are displayed as content; no league settings, keeper engine,
+financial calculations, permissions or database rows were changed.
+
+The contents control has 30 article/section links, stays available while reading
+and closes on a jump. Destinations receive keyboard focus below shared chrome;
+reduced/off motion uses an immediate jump. Text remains fully rendered for
+native find/read/copy. The document, stylesheet and original source are cached
+with the app shell; opening the constitution does not request old rule records.
+The older one-round keeper note remains editable under Previous rules with a
+link to Article II, avoiding two conflicting keeper policies in the main reader.
+Previous-record loading failure leaves the constitution readable and can retry.
+
+Inspected Light/Dark screenshots at 320/390/768px, including the contents index,
+keeper deadline, and 200% text. 102 browser checks passed for width containment,
+44px links, focus/jumps, keyboard tabs, previous-note/admin controls, backend
+failure/retry and original-file downloads. Enlarged headings wrap long words
+instead of clipping. A compiled 390px app check in both themes also passed for
+the complete text, exact clause/prize-pool jump and live previous-keeper link;
+no horizontal overflow or browser errors. All 332 test files / 2,795 tests passed,
+plus release/theme/type/name/build checks. No new dependencies or remote writes.
+Native Word-app handoff and a first offline installation remain unmeasured;
+browser downloads, source-byte integrity and shell inclusion were checked.
+Evidence: `/workspace/dfl-rulebook-1614/` (browser-release, compiled390,
+source/paragraphs, focused/full-test and production-build logs).
+
+final result: passed
