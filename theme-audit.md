@@ -3719,3 +3719,39 @@ Evidence: `/workspace/dfl-rulebook-1614/` (browser-release, compiled390,
 source/paragraphs, focused/full-test and production-build logs).
 
 final result: passed
+
+
+## 1.616.0 — Official handbook cover, chapter reader and amendments
+
+Implemented the approved ivory-cover/dark-reader combination: actual round DFL
+seal, formal title and edition, generated paper stock, chapter thumb tabs,
+article folio and previous/next controls. Light/Dark reading surfaces and all
+interactive states use shared Medicine Wheel tokens. The cover intentionally
+uses a stable paper/ink pair; its generated WebP is 1 KB. No font/dependency added.
+
+The contents index retains all 30 exact destinations. All articles can also be
+read continuously. Fresh navigation opens the cover; the current visit, Back
+and resume retain the chapter. Motion is finite/cancelable and reduced/off
+motion removes it. The original 9 articles, 21 clauses and Word bytes are intact.
+The source edition is dated August 8, 2025; no made-up revision dates were added.
+Real amendments have distinct revised/effective dates and archived previous
+wording, with a baseline-replay validation test and documented maintenance flow.
+No database, league-rule calculations or editing permissions changed.
+
+Reviewed actual Light/Dark compiled screenshots at 390px and fixture captures
+at 320/390/768px, including reading, cover, contents, keeper rows, history and
+200% text. Fixed an undefined accent token hiding the active chapter; the final
+checks verify its visible fill and contrasting label. Also corrected an action
+selector interfering with page turns and reduced the running-header height.
+231 browser assertions passed, including fresh/returning visits, motion off,
+source downloads, backend failure/retry and an isolated future-amendment fixture.
+All 333 test files / 2,801 tests passed. Focused reader/history tests passed again
+after the final header adjustment. Source fidelity, theme/type/name/release and
+production-build checks passed. Compiled Light/Dark flows had no browser errors
+or overflow. See design-qa.md for normalized/focused visual comparisons and
+accepted source-versus-live differences. Native physical-device gestures, Word
+handoff and print layout remain unmeasured. Evidence:
+`/workspace/dfl-rulebook-1616/` (browser-final-release, compiled390-release,
+reader-comparison, reader-focus and verification logs).
+
+final result: passed

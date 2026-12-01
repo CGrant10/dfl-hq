@@ -24,12 +24,15 @@ export function render(view){
   const target=constitutionTarget(params);
   let panel=target?'constitution':params.get('view')==='previous'||params.has('category')?'previous':saved?.panel==='previous'?'previous':'constitution';
   let activeTab=params.get('category')||saved?.category||null,byCat=new Map(),categories=[],loaded=false,pending=false;
-  const remember=()=>writeViewMemory(member,memoryKey,{panel,category:activeTab});
-  view.innerHTML=`<div class="rulebook-page"><header class="page-head utility-head"><h1>Rule Book</h1></header>
-    <div class="tabs rulebook-switch" id="rulebook-tabs" data-ui-tabs role="tablist" aria-label="Rule Book documents"><button type="button" id="rulebook-tab-constitution" data-rulebook-tab="constitution" role="tab" aria-controls="rulebook-constitution">Constitution</button><button type="button" id="rulebook-tab-previous" data-rulebook-tab="previous" role="tab" aria-controls="rulebook-previous">Previous rules</button></div>
+  let reading=saved?.reading||{};
+  if(target)reading={...reading,mode:'reader',articleId:target.startsWith('article-')?target:'article-'+docArticle(target),all:false};
+  if(params.get('reading')==='all')reading={mode:'reader',all:true};
+  const remember=()=>writeViewMemory(member,memoryKey,{panel,category:activeTab,reading});
+  view.innerHTML=`<div class="rulebook-page"><h1 class="sr-only">Rule Book</h1>
     <div id="rulebook-constitution" role="tabpanel" aria-labelledby="rulebook-tab-constitution">${constitutionMarkup()}</div>
-    <div id="rulebook-previous" class="rulebook-previous" role="tabpanel" aria-labelledby="rulebook-tab-previous" hidden><div data-rulebook-previous></div></div></div>`;
-  const reader=mountRulebookReader(view,{active});stopReader=reader.stop;
+    <div id="rulebook-previous" class="rulebook-previous" role="tabpanel" aria-labelledby="rulebook-tab-previous" hidden><header class="page-head utility-head"><h2>Previous rules</h2></header><div data-rulebook-previous></div></div>
+    <div class="tabs rulebook-switch" id="rulebook-tabs" data-ui-tabs role="tablist" aria-label="Rule Book documents"><button type="button" id="rulebook-tab-constitution" data-rulebook-tab="constitution" role="tab" aria-controls="rulebook-constitution">Official book</button><button type="button" id="rulebook-tab-previous" data-rulebook-tab="previous" role="tab" aria-controls="rulebook-previous">Previous rules</button></div></div>`;
+  const reader=mountRulebookReader(view,{active,initial:reading,onChange:next=>{reading=next;remember()}});stopReader=reader.stop;
   const previous=view.querySelector('[data-rulebook-previous]');
   const paintCategory=()=>{
     const body=previous.querySelector('#rule-body');if(!body)return;
@@ -71,8 +74,11 @@ export function render(view){
     const next=tabs[event.key==='Home'?0:event.key==='End'?tabs.length-1:(i+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];next.click();next.focus({preventScroll:true});
   },{signal:lifecycle.signal});
   showPanel(panel);
+  if(target&&entry==='fresh')reader.jump(target,{smooth:false,updateUrl:false});
   if(target&&entry==='fresh'){const heading=view.querySelector('#'+target);heading.setAttribute('data-route-focus','')}
 }
+
+function docArticle(target){return ['i','ii','iii','iv','v','vi','vii','viii','ix'][Number(target.split('-')[1])-1]||'i'}
 
 /**
  * The tab list: the configured categories first, then any category that
