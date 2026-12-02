@@ -101,3 +101,51 @@
 .race-rooting strong { font:600 .75rem/1.5 var(--font-ui); }
 .race-rooting small { color:var(--body-text); font:400 .625rem/1.5 var(--font-ui); }
 .race-hero { scroll-margin-top:calc(var(--topbar-h,64px) + 12px); }
+.race-scenario-scope { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-bottom:18px; border-bottom:1px solid var(--line); }
+.race-scenario-scope button { min-height:44px; padding:8px; border:0; border-bottom:2px solid transparent; background:transparent; color:var(--body-text); font:600 .75rem/1.5 var(--font-ui); }
+.race-scenario-scope button[aria-pressed="true"] { color:var(--accent); border-bottom-color:var(--accent); }
+.race-league-board>header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+#view[data-route="stakes"] .race-league-board>header h3 { margin:0; }
+.race-league-board>header small { color:var(--body-text); font:400 .625rem/1.5 var(--font-ui); }
+.race-league-board>header button { flex:none; min-height:44px; padding:4px 0; border:0; background:transparent; color:var(--accent); font:550 .6875rem/1.5 var(--font-ui); }
+.race-league-counts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; padding:12px 0; border-block:1px solid var(--line-soft); }
+.race-league-counts>span { display:grid; gap:5px; }
+.race-league-counts b { color:var(--text); font:700 1.25rem/1 var(--font-sport); font-variant-numeric:tabular-nums; }
+.race-league-counts small { color:var(--body-text); font:400 .625rem/1.5 var(--font-ui); }
+.race-league-team { min-width:0; border-bottom:1px solid var(--line-soft); }
+.race-league-team>summary { display:grid; grid-template-columns:18px 28px minmax(0,1fr) auto 12px; align-items:center; gap:8px; min-height:72px; padding:6px 0; list-style:none; cursor:pointer; }
+.race-league-team>summary::-webkit-details-marker { display:none; }
+.race-league-team .race-league-avatar { width:28px; height:28px; flex:none; border-radius:50%; }
+.race-league-rank { color:var(--body-text); font:600 .75rem/1.5 var(--font-sport); text-align:center; }
+.race-league-identity { display:grid; min-width:0; gap:5px; }
+.race-league-identity>strong { color:var(--text); font:650 .75rem/1.5 var(--font-ui); }
+.race-league-label { color:var(--body-text); font:400 .625rem/1.5 var(--font-ui); }
+.race-league-label:is(.is-win-in,.is-win-in-out,.is-clinch) { color:var(--accent); }
+.race-league-label.is-risk { color:var(--danger-ink); }
+.race-league-odds { color:var(--text); font:700 1rem/1.2 var(--font-sport); font-variant-numeric:tabular-nums; }
+.race-league-team>summary>.ico-sm { width:12px; height:12px; color:var(--body-text); transition:transform 180ms ease; }
+.race-league-team[open]>summary>.ico-sm { transform:rotate(90deg); }
+.race-league-team.is-selected>summary .race-league-rank { color:var(--accent); }
+.race-league-detail { min-width:0; padding:0 0 12px 8px; border-left:2px solid var(--line-soft); }
+.race-league-record { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; color:var(--body-text); font:400 .625rem/1.5 var(--font-ui); }
+.race-league-detail .race-scenario { margin-bottom:16px; }
+#view[data-route="stakes"] .race-league-detail h3 { font-size:.75rem; margin-bottom:6px; }
+.race-league-detail .race-notice { margin:0; padding:0 0 8px; font-size:.75rem; }
+.race-league-detail>.race-action { width:100%; justify-content:space-between; gap:10px; padding-inline:0; border:0; background:transparent; color:var(--accent); text-align:left; cursor:pointer; }
+.race-league-detail .ico-sm { width:14px; height:14px; flex:none; }
+.race-league-chances { display:flex; flex-wrap:wrap; gap:12px; color:var(--body-text); font:400 .6875rem/1.5 var(--font-ui); }
+.race-league-chances b { margin-left:4px; color:var(--text); font-weight:600; }
+.race-whatif-team { max-width:16rem; margin-top:3px; color:var(--body-text); font:400 .6875rem/1.5 var(--font-ui); }
+@media (prefers-reduced-motion:reduce) { .race-league-team>summary>.ico-sm { transition:none; } }
+html[data-ui-motion="off"] .race-league-team>summary>.ico-sm { transition:none; }
+/* League overview gives the viewport to the field rather than one team’s hero. */
+.stakes-page[data-race-league="true"]>.race-hero,.stakes-page[data-race-league="true"]>.race-team-picker { display:none; }
+.race-tabs { scroll-margin-top:calc(var(--topbar-h,64px) + 8px); }
+.race-league-board>header>div { min-width:0; }
+#view[data-route="stakes"] .race-league-board>header h2 { margin:0; color:var(--text); font:650 .9375rem/1.5 var(--font-ui); overflow-wrap:anywhere; }
+.race-league-counts small { overflow-wrap:anywhere; }
+.race-league-record { flex-wrap:wrap; }
+.race-league-board { container-type:inline-size; }
+.race-league-board>header { flex-wrap:wrap; }
+.race-league-board>header>div { flex:1 1 12rem; }
+@container (width < 16rem) { .race-league-counts { grid-template-columns:repeat(2,minmax(0,1fr)); } }
