@@ -3810,3 +3810,17 @@ Physical-device battery profiling and commissioner custom seeding are unmeasured
 custom formats are not given verified scenario claims.
 
 final result: passed
+
+
+## 1.618.0 — Keep future playoff opponents in the race
+
+Removed the new schedule-row link to Clubhouse: future weeks can be published
+by Sleeper before DFL has a corresponding Clubhouse edition. Opponents remain
+visible as compact noninteractive week/name/record rows within Playoff Race.
+This preserves the existing all-in-one layout and avoids sending a selected
+team to a generic or unpublished matchup. Theme tokens, typography, source data,
+math, hero and tab interactions are unchanged. Inherits the 1.617 mobile/theme
+sweep; final compiled Light/Dark checks verify the schedule rows and no empty
+Clubhouse targets. No native device test or additional league writes.
+
+final result: passed

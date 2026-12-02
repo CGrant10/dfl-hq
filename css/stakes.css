@@ -36,8 +36,8 @@
 .race-path-records>div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 12px; padding:10px 0; border-bottom:1px solid var(--line-soft); font:450 .8125rem/1.5 var(--font-ui); }
 .race-path-records small { grid-column:1/-1; color:var(--body-text); font-size:.625rem; }
 .race-path-records b { color:var(--accent); font-weight:600; }
-.race-schedule a { display:grid; grid-template-columns:36px minmax(0,1fr) auto; align-items:center; gap:10px; min-height:48px; border-bottom:1px solid var(--line-soft); color:var(--text); text-decoration:none; font:500 .75rem/1.5 var(--font-ui); }
-.race-schedule a>b { color:var(--accent); font-weight:650; }
+.race-schedule .race-opponent { display:grid; grid-template-columns:36px minmax(0,1fr) auto; align-items:center; gap:10px; min-height:48px; border-bottom:1px solid var(--line-soft); color:var(--text); text-decoration:none; font:500 .75rem/1.5 var(--font-ui); }
+.race-schedule .race-opponent>b { color:var(--accent); font-weight:650; }
 .race-schedule small { color:var(--body-text); font-size:.6875rem; }
 .race-tiebreak>div { display:flex; justify-content:space-between; gap:14px; padding:8px 0; color:var(--body-text); font:400 .75rem/1.5 var(--font-ui); }
 .race-tiebreak>div>span { min-width:0; }
