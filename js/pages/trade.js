@@ -1,3 +1,4 @@
+import {readPlayoffOffer} from '../trade-playoff-link.js';
 import {openTradeOptions,applyTradeOptions,tradeOptionsMarkup} from '../trade-search-options.js';
 import {readTradeWatch,writeTradeWatch,tradeWatchMarkup,tradeWatchSearch} from '../trade-watchlist.js';
 import {mountTradeOfferMenus} from '../trade-offer-menus.js';
@@ -301,6 +302,7 @@ function page(data, tradeAlerts = []) {
     shop.receiveAnchors = [target]; shop.sendAnchors = []; shop.sendCount = 'any'; shop.receiveCount = 'any';shop.mode='offers';shop.customOpen=false;shop.refineOpen=true;shop.setupOpen=true;
     shop.receivePositions=normalizeReceivePositions([...shop.receivePositions,data.pool.get(target)?.position]);
   }
+  if(!returning){const offer=readPlayoffOffer(params,data.teams,selectedId);if(offer){Object.assign(trade,offer,{destinations:{},editing:true});shop.mode='manual';shop.customOpen=true;}}
   const ensureProtected=()=>{const team=data.teams.find(t=>String(t.id)===String(selectedId));if(!team)return;if(shop.protectedTeamId!==String(team.id)){shop.protectedTeamId=String(team.id);setProtectedPlayers(shop,readProtectedPlayers(me?.id,data.projectionSeason,team),team)}else setProtectedPlayers(shop,shop.excludedSendIds,team)};
   ensureProtected();
   shop.scoutBaseline=readScoutBaseline(me?.id,data.projectionSeason);

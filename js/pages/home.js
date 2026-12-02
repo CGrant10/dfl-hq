@@ -58,7 +58,7 @@ import { buildHomeWeekOutlook, HOME_OUTLOOK_POSITIONS } from "../home-week-outlo
 import { buildNextMove } from "../next-move.js";
 import { teamPortrait } from "../team-presentation.js";
 import { startAssembly } from "../scroll-assembly.js";
-import { currentMatchupWeek, nextMoveSlide, playoffPictureSlide, tradeAlertSlide } from "../home-slides.js";
+import { currentMatchupWeek, nextMoveSlide, tradeAlertSlide } from "../home-slides.js";
 
 import { buildLeagueStakes } from "../league-stakes.js";
 import { loadTradeAlerts, tradeAlertViewModel } from "../trade-alerts.js";
@@ -175,7 +175,6 @@ export function homeWeeklyDigest(outlook, briefing = null, report = null, change
       <section id="home-week-panel-brief" class="home-outlook-block home-week-brief" role="tabpanel" aria-labelledby="home-week-tab-brief" data-week-panel="brief">
         <strong class="home-brief-headline">${esc(briefing?.headline || "Your week is taking shape")}</strong>
         <div class="home-brief-grid">
-          <article><small>PLAYOFF PATH</small><strong>${esc(briefing?.playoff || "Model pending")}</strong><span>${esc(briefing?.playoffDetail || "Sync the league to build your path.")}</span></article>
           <article><small>LINEUP CALL</small><span data-brief-lineup>${esc(briefing?.lineup || "Checking your starters")}</span></article>
           <article data-brief-next-move data-daily-owned${briefing?.actionUrl&&briefing.actionUrl!=='#/analyzer'?'':' hidden'}><small data-brief-action-kind>${esc(briefing?.actionLabel||'NEXT MOVE')}</small><a href="${esc(briefing?.actionUrl||'#/analyzer')}"${briefing?.actionUrl?.startsWith('https://')?' target="_blank" rel="noopener noreferrer"':''} data-brief-action>${esc(briefing?.action || "Keep the roster ready")}</a><small data-brief-checked></small></article>
         </div>
@@ -469,6 +468,7 @@ export async function render(view) {
     <div data-home-focus-slot data-home-personal-part="decisions">${homeWeeklyFocus(null,null,{loading:true})}</div>
     </div>
     </div>
+    <div data-home-playoff-slot hidden></div>
     <div data-home-rhythm-flow>
     <section class="home-broadcast is-loading" data-content-state="loading" aria-busy="true" aria-label="League broadcast">
       <div class="home-broadcast-loading" role="status"><span></span><strong>Loading league broadcast</strong></div>
@@ -741,11 +741,26 @@ export async function render(view) {
       analysis, meSleeperId: myMember?.sleeper_user_id || null,
       standings: analysis?.standings?.length ? analysis.standings : standings.data || [], currentWeek: weekly?.week || analysis?.liveWeek || null,
     });
-    if (pulse?.stakes) pulse.stakes = buildLeagueStakes({
-      teams: analysis.teams, standings: analysis.standings?.length ? analysis.standings : standings.data || [], projections: pulse.projections,
-      fixtures: aheadData.fixtures, season: analysis.projectionSeason, week: weekly?.week,
-      playoffTeams: Number(analysis.league?.playoff_teams) || 8,
-    });
+    let playoffRace=null;
+    try{
+      const [{loadPlayoffRace,playoffStakes},{homePlayoffCard}]=await Promise.all([import('../playoff-race-data.js'),import('../playoff-race-ui.js')]);
+      playoffRace=await loadPlayoffRace(analysis,{weekly});
+      if(mine!==generation||!view.isConnected)return;
+      if(pulse){const next=playoffStakes(playoffRace,analysis,buildLeagueStakes,aheadData.fixtures);pulse.stakes=next.stakes;pulse.projections=next.projections;pulse.record=next.projections.get(String(pulse.focus.id))||null}
+      const slot=view.querySelector('[data-home-playoff-slot]');if(slot)updateStableContent(slot,()=>{slot.innerHTML=homePlayoffCard(playoffRace,myMember?.sleeper_user_id);slot.hidden=!slot.innerHTML})
+      let firstRaceWake=true;
+      const raceRefresh=mountLiveScoreRefresh({active:()=>mine===generation&&view.isConnected,interval:60000,refresh:async()=>{
+        if(firstRaceWake){firstRaceWake=false;return}
+        const {loadAnalyzerData}=await import('../team-analyzer-data.js');
+        const fresh=await loadAnalyzerData({liveRefresh:true});
+        const {loadWeeklyProjections,loadWeeklyStats}=await import('../sleeper.js');
+        const w=fresh.liveWeek||weekly?.week;
+        const [projected,actual]=await Promise.all([loadWeeklyProjections(fresh.projectionSeason,w),loadWeeklyStats(fresh.projectionSeason,w)]);
+        const freshWeek=buildClubhouseWeekly({analysis:fresh,rows:projected?.data||[],actualRows:actual?.data||[],season:fresh.projectionSeason,week:w});
+        const latest=await loadPlayoffRace(fresh,{weekly:freshWeek,force:true});if(mine!==generation||!view.isConnected)return;
+        if(slot)updateStableContent(slot,()=>{slot.innerHTML=homePlayoffCard(latest,myMember?.sleeper_user_id);slot.hidden=!slot.innerHTML});
+      },onError:()=>{if(slot){const note=slot.querySelector('header>small');if(note)note.textContent='Refresh unavailable · last checked race'}}});raceRefresh.start();deferredStops.push(()=>raceRefresh.stop());
+    }catch(error){const slot=view.querySelector('[data-home-playoff-slot]');if(slot){slot.hidden=false;slot.innerHTML='<a class="home-playoff-unavailable" href="#/stakes">Playoff race · check the latest path</a>'}}
     const outlook = buildHomeWeekOutlook({
       analysis, weekly, fixtures: aheadData.fixtures, stakes: pulse?.stakes,
       meSleeperId: myMember?.sleeper_user_id || null,
@@ -807,7 +822,7 @@ export async function render(view) {
 
     /* What the dashboard carried that nothing else does: the completed-trade
        verdict and the auto-scout. Both go to the stage as slides. */
-    const extras = [playoffPictureSlide(pulse?.stakes, myMember?.sleeper_user_id), tradeAlertSlide(tradeAlert), nextMoveSlide(move)].filter(Boolean);
+    const extras = [tradeAlertSlide(tradeAlert), nextMoveSlide(move)].filter(Boolean);
     if (extras.length) {
       liveSlides = extras;
     }

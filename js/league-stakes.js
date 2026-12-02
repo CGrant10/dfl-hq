@@ -69,6 +69,7 @@ export function buildLeagueStakes({ teams = [], standings = [], projections = ne
 
 export function stakeLine(row) {
   if (!row) return "Season outlook unavailable";
+  if (row.status === "unverified") return "PLAYOFF DATA UNVERIFIED";
   if (row.status === "clinched") return "PLAYOFF BERTH CLINCHED";
   if (row.status === "eliminated") return "ELIMINATED FROM PLAYOFF CONTENTION";
   const odds = Math.round(number(row.projection?.playoffOdds) * 100);
@@ -80,9 +81,11 @@ export function stakeLine(row) {
 
 export function scenarioLine(row, berths = 8) {
   if (!row) return "No playoff scenario yet.";
+  if (row.status === "unverified") return "Verify the current standings and remaining schedule.";
   if (row.status === "clinched") return `Seed #${row.projectedSeed} projection · playing for position.`;
   if (row.status === "eliminated") return "The postseason path is closed.";
   const odds = playoffChance(row);
+  if(row.racePath&&row.remaining){const g=row.racePath.guaranteed;return g!=null?`${odds} playoff chance · ${g} more win${g===1?"":"s"} ${g===1?"locks":"lock"} a berth.`:`${odds} playoff chance · wins, other results and points for decide the path.`}
   const need = number(row.winsNeeded);
   if (!row.remaining) return `${odds} playoff chance · awaiting the final table.`;
   if (!need) return `${odds} playoff chance · currently inside the top ${berths}.`;

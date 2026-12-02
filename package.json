@@ -1,6 +1,6 @@
 {
   "name": "dfl-hq",
-  "version": "1.616.0",
+  "version": "1.617.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.19.0",
@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "names": "node tools/check-names.mjs",
     "test": "vitest run",
-    "build": "node tools/build-shared-css.mjs && vite build --config vite.trade.config.js && vite build && node tools/build-app.mjs && node tools/check-app-bundle.mjs",
+    "build": "node tools/build-shared-css.mjs && vite build --config vite.trade.config.js && vite build --config vite.playoff.config.js && vite build && node tools/build-app.mjs && node tools/check-app-bundle.mjs",
     "themes": "node tools/check-theme-colors.mjs",
     "check": "pnpm release:check && pnpm themes && pnpm typecheck && pnpm names && pnpm test && pnpm build"
   },

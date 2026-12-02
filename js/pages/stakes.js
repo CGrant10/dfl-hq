@@ -1,114 +1,64 @@
-import { db } from "../supabase.js";
-import { esc, errorBox } from "../ui.js";
-import { currentMember, loadMemberDirectory } from "../members.js";
-import { loadAnalyzerData } from "../team-analyzer-data.js";
-import { loadLeagueState } from "../league-state.js";
-import { loadWeeklyProjections, loadWeeklyStats, sleeper } from "../sleeper.js";
-import { buildClubhouseWeekly } from "../home-clubhouse.js";
-import { powerPulseView } from "../power-pulse.js";
-import { buildLeagueStakes, scenarioLine, stakeLine, playoffChance } from "../league-stakes.js";
-import { teamPortrait } from "../team-presentation.js";
-import { REGULAR_SEASON_WEEKS } from "../season-outlook.js";
+import {esc,errorBox} from '../ui.js';
+import {currentMember,loadMemberDirectory} from '../members.js';
+import {loadAnalyzerData} from '../team-analyzer-data.js';
+import {loadLeagueState} from '../league-state.js';
+import {loadWeeklyProjections,loadWeeklyStats} from '../sleeper.js';
+import {buildClubhouseWeekly} from '../home-clubhouse.js';
+import {loadPlayoffRace} from '../playoff-race-data.js';
+import {playoffRaceMarkup,raceWhatIf} from '../playoff-race-ui.js';
+import {mountLiveScoreRefresh} from '../live-score-refresh.js';
+import {pageEntry,visitMemoryName,readViewMemory,writeViewMemory} from '../view-memory.js';
 
-const key = value => value == null ? "" : String(value);
-
-async function fixturesFor(analysis, weekly, week) {
-  const leagueId = analysis?.league?.sleeper_league_id;
-  if (!leagueId) return [];
-  const raw = await sleeper.matchups(leagueId, week).catch(() => []);
-  const groups = new Map();
-  (raw || []).forEach(row => {
-    if (row?.matchup_id == null) return;
-    const id = key(row.matchup_id);
-    if (!groups.has(id)) groups.set(id, []);
-    groups.get(id).push(row);
-  });
-  const side = row => {
-    const team = analysis.teams.find(item => key(item.roster_id) === key(row.roster_id));
-    const forecast = weekly?.teams?.find(item => key(item.sleeper_user_id) === key(team?.sleeper_user_id));
-    return team ? { ...team, name: team.team_name || team.ownerName || "Unnamed", projection: Number(forecast?.projection) || 0 } : null;
-  };
-  return [...groups.values()].filter(pair => pair.length === 2).map(pair => ({ a: side(pair[0]), b: side(pair[1]) })).filter(game => game.a && game.b);
-}
-
-async function remainingSchedule(analysis, firstWeek) {
-  const leagueId = analysis?.league?.sleeper_league_id;
-  const weeks = Array.from({ length: Math.max(0, REGULAR_SEASON_WEEKS - firstWeek + 1) }, (_, index) => firstWeek + index);
-  if (!leagueId || !weeks.length) return new Map();
-  const slates = await Promise.all(weeks.map(async week => ({ week, rows: await sleeper.matchups(leagueId, week).catch(() => []) })));
-  const rosterTeam = new Map(analysis.teams.map(team => [key(team.roster_id), team]));
-  const result = new Map();
-  slates.forEach(({ week, rows }) => {
-    const groups = new Map();
-    rows.forEach(row => { const id = key(row.matchup_id); if (!groups.has(id)) groups.set(id, []); groups.get(id).push(row); });
-    groups.forEach(pair => {
-      if (pair.length !== 2) return;
-      const a = rosterTeam.get(key(pair[0].roster_id)), b = rosterTeam.get(key(pair[1].roster_id));
-      if (!a || !b) return;
-      [[a, b], [b, a]].forEach(([team, opponent]) => {
-        const id = key(team.sleeper_user_id); if (!result.has(id)) result.set(id, []);
-        result.get(id).push({ week, name: opponent.team_name || opponent.ownerName || "Unknown" });
-      });
-    });
-  });
-  return result;
-}
-
-function gameCard(game) {
-  if (!game) return `<section class="stakes-game"><small>GAME OF THE WEEK</small><strong>Slate pending</strong><span>Sleeper has not published the next matchups yet.</span></section>`;
-  return `<section class="stakes-game"><small>GAME OF THE WEEK</small><div><strong>${esc(game.a.name)}</strong><b>VS</b><strong>${esc(game.b.name)}</strong></div><span>${game.aProjection.toFixed(1)} – ${game.bProjection.toFixed(1)} projected · ${game.spread.toFixed(1)} point spread</span></section>`;
-}
-
-function teamRow(row, mine, berths, opponents = []) {
-  const identity = row.identity || {};
-  const movement = row.rank ? row.rank - row.projectedSeed : 0;
-  return `<article ${new URLSearchParams(location.hash.split('?')[1]||'').get('owner')===String(row.sleeperUserId)?'data-route-focus tabindex="-1"':''} class="stakes-team ${mine ? "is-mine" : ""}">
-    <div class="stakes-seed"><small>PROJ.</small><strong>${row.projectedSeed}</strong><em aria-label="${movement ? `${movement > 0 ? 'Up' : 'Down'} ${Math.abs(movement)} from current rank` : 'No change from current rank'}" class="${movement > 0 ? "is-up" : movement < 0 ? "is-down" : ""}">${movement ? `${movement > 0 ? "▲" : "▼"}${Math.abs(movement)}` : "—"}</em></div>
-    ${teamPortrait({ identity, team_name: row.name }, { className: "stakes-logo" })}
-    <div class="stakes-team-copy"><strong>${esc(row.name)}</strong><span>${row.wins}-${row.losses}${row.ties ? `-${row.ties}` : ""} · ${esc(playoffChance(row))} playoffs${row.status==='alive'?' · estimate':''}</span></div>
-    <em class="stakes-status is-${row.status}">${esc(stakeLine(row))}</em>
-    <details><summary>Path + remaining opponents</summary><p>${esc(scenarioLine(row, berths))}</p>${row.expectedFinish ? `<p>Average simulated finish: ${row.expectedFinish.toFixed(1)}.</p>` : ''}<ol class="stakes-opponents">${opponents.map(game => `<li><b>W${game.week}</b><span>${esc(game.name)}</span></li>`).join("") || `<li><span>Schedule pending</span></li>`}</ol></details>
-  </article>`;
-}
-
-function gamesThatMatter(fixtures, stakes, mineId) {
-  const mine = stakes.projected.find(row => key(row.sleeperUserId) === key(mineId));
-  if (!mine) return [];
-  return fixtures.filter(game => key(game.a.sleeper_user_id) !== key(mineId) && key(game.b.sleeper_user_id) !== key(mineId)).map(game => {
-    const a = stakes.projected.find(row => key(row.sleeperUserId) === key(game.a.sleeper_user_id));
-    const b = stakes.projected.find(row => key(row.sleeperUserId) === key(game.b.sleeper_user_id));
-    return { ...game, relevance: Math.min(Math.abs((a?.projectedSeed || 99) - mine.projectedSeed), Math.abs((b?.projectedSeed || 99) - mine.projectedSeed)) };
-  }).sort((a, b) => a.relevance - b.relevance).slice(0, 3);
-}
-
-export async function render(view) {
-  view.innerHTML = `<div class="stakes-page"><header class="page-head"><div><small>LEAGUE INTELLIGENCE</small><h1>Playoff Race</h1><p>Projected field, cutline pressure and the games that move it.</p></div></header><div class="state is-loading">Building the playoff board…</div></div>`;
-  try {
-    const [analysis, state, standingsResult, members] = await Promise.all([
-      loadAnalyzerData(), loadLeagueState(),
-      db().from("sleeper_standings").select("season,sleeper_user_id,wins,losses,ties,rank,points_for"),
-      loadMemberDirectory(),
-    ]);
-    if (analysis?.state !== "ready") throw new Error("Run a Sleeper sync to build the playoff race.");
-    if (standingsResult.error) throw standingsResult.error;
-    const season = Number(state?.season) || analysis.projectionSeason;
-    const week = Number(state?.currentWeek) || 1;
-    const [projections, actual] = await Promise.all([loadWeeklyProjections(season, week), loadWeeklyStats(season, week)]);
-    const weekly = buildClubhouseWeekly({ analysis, rows: projections?.data || [], actualRows: actual?.data || [], season, week });
-    const [fixtures, schedule] = await Promise.all([fixturesFor(analysis, weekly, week), remainingSchedule(analysis, week)]);
-    const pulse = powerPulseView({ analysis, standings: standingsResult.data || [], currentWeek: week });
-    const stakes = buildLeagueStakes({ teams: analysis.teams, standings: standingsResult.data || [], projections: pulse?.projections,
-      fixtures, season: analysis.projectionSeason, week, playoffTeams: Number(analysis.league?.playoff_teams) || 8 });
-    const me = currentMember();
-    const mine = members.find(member => key(member.id) === key(me?.id));
-    const leverageGames = gamesThatMatter(fixtures, stakes, mine?.sleeper_user_id);
-    view.querySelector(".stakes-page").innerHTML = `<header class="page-head"><div><small>${esc(season)} · WEEK ${esc(week)}</small><h1>Playoff Race</h1><p>${stakes.berths} playoff spots · record, points and roster strength.</p></div><span class="pill">ESTIMATES</span></header>
-      ${gameCard(stakes.gameOfWeek)}
-      ${leverageGames.length ? `<div class="section-title"><span>GAMES THAT MOVE YOUR PATH</span><span class="count">WEEK ${week}</span></div><section class="stakes-leverage">${leverageGames.map(game => `<article><strong>${esc(game.a.name)}</strong><b>VS</b><strong>${esc(game.b.name)}</strong><span>${Number(game.a.projection).toFixed(1)} – ${Number(game.b.projection).toFixed(1)} projected</span></article>`).join("")}</section>` : ""}
-      <div class="section-title"><span>PROJECTED ORDER</span><span class="count">TOP ${stakes.berths} ADVANCE</span></div>
-      <p class="stakes-model-note">Order and odds are projections, not a bracket. Only clinched or eliminated teams are certain.</p><section class="stakes-board">${stakes.projected.map(row => teamRow(row, key(row.sleeperUserId) === key(mine?.sleeper_user_id), stakes.berths, schedule.get(key(row.sleeperUserId)) || [])).join("")}</section>
-      <p class="stakes-note">Clinched and eliminated labels only appear when the remaining schedule makes them mathematically certain. Everything else is a projection, not a promise.</p>`;
-  } catch (error) {
-    view.querySelector(".stakes-page").innerHTML = `<header class="page-head"><h1>Playoff Race</h1></header>${errorBox(error)}`;
-  }
+let generation=0,cleanup=()=>{};
+export function leave(){generation++;cleanup();cleanup=()=>{}}
+export async function render(view){
+ leave();const token=generation,active=()=>token===generation&&view.isConnected,controller=new AbortController();
+ const me=currentMember(),memoryKey=visitMemoryName(view,'playoff-race'),entry=pageEntry(view,'playoff-race'),saved=entry==='fresh'?null:readViewMemory(me?.id,memoryKey),params=new URLSearchParams(location.hash.split('?')[1]||'');
+ let owner=params.get('owner')||saved?.owner||'',tab=['path','scenarios','moves','field'].includes(saved?.tab)?saved.tab:'path',picks=saved?.picks||{},scenarioWeek=saved?.scenarioWeek||null,race=null,analysis=null,analysisLoadedAt=0,currentWeekly=null,moves=null,stopRefresh=()=>{},moveSequence=0;
+ const remember=()=>writeViewMemory(me?.id,memoryKey,{owner,tab,picks,scenarioWeek:race?.week||scenarioWeek});
+ cleanup=()=>{controller.abort();stopRefresh();moves?.stop();moveSequence++};
+ view.innerHTML='<div class="stakes-page"><header class="page-head"><h1>Playoff Race</h1></header><p class="race-empty" role="status">Checking the field, remaining schedule and paths…</p></div>';
+ const draw=()=>{if(!active())return;const host=view.querySelector('.stakes-page');host.innerHTML=playoffRaceMarkup(race,{owner,tab,picks});remember()};
+ const row=()=>race?.rows.find(r=>r.sleeperUserId===String(owner))||race?.rows[0];
+ const showMoves=async()=>{
+  const host=view.querySelector('[data-race-moves]'),current=row();if(!host||!current)return;
+  const request=++moveSequence;host.innerHTML='<p role="status">Checking fair offers, protected players and starter impact…</p>';
+  try{
+   // An offer must be based on current ownership, not the page's previous snapshot.
+   const fresh=await loadAnalyzerData({liveRefresh:true});if(!active()||request!==moveSequence)return;
+   if(fresh.state!=='ready')throw Error('Current roster data unavailable');
+   moves?.stop();const {createPlayoffMoves}=await import('../playoff-race-moves.js');moves=createPlayoffMoves(fresh,{memberId:me?.id,season:race.season,weekly:currentWeekly});
+   const html=await moves.find(current.id,race);if(!active()||request!==moveSequence)return;host.innerHTML=html;
+  }catch(error){if(active()&&request===moveSequence)host.innerHTML='<p>Couldn’t verify current offers.</p><button type="button" class="btn" data-race-find-moves>Try again</button>'}
+ };
+ const refresh=async(force=false)=>{
+  if(!active())return;
+  const busy=view.querySelector('[data-race-refresh]');if(busy){busy.disabled=true;busy.textContent='Checking…'}
+  try{
+   if(force||!analysis||Date.now()-analysisLoadedAt>55000){analysis=await loadAnalyzerData({liveRefresh:true});analysisLoadedAt=Date.now()}
+   if(analysis?.state!=='ready')throw Error('Current-season rosters are not available.');
+   const state=await loadLeagueState({force}),season=analysis.projectionSeason,week=Number(state?.season)===Number(season)?Number(state.currentWeek):analysis.liveWeek;
+   const [projected,actual,members]=await Promise.all([loadWeeklyProjections(season,week),loadWeeklyStats(season,week),loadMemberDirectory()]);
+   const weekly=buildClubhouseWeekly({analysis,rows:projected?.data||[],actualRows:actual?.data||[],season,week});
+   currentWeekly=weekly;const next=await loadPlayoffRace(analysis,{weekly,force});if(!active())return;
+   const changed=race&&(race.week!==next.week||race.complete!==next.complete||JSON.stringify(race.rules)!==JSON.stringify(next.rules)||JSON.stringify(race.rows.map(r=>[r.id,r.wins,r.losses,r.ties,r.points]))!==JSON.stringify(next.rows.map(r=>[r.id,r.wins,r.losses,r.ties,r.points])));race=next;
+   if(!race.rows.some(r=>r.sleeperUserId===String(owner)))owner=String(members.find(m=>String(m.id)===String(me?.id))?.sleeper_user_id||race.rows[0]?.sleeperUserId||'');
+   if(changed||scenarioWeek!==race.week)picks={};scenarioWeek=race.week;
+   // Preserve an open simulator or offer while idle refreshes update the hero.
+   if(view.querySelector('.race-hero')&&!changed){const template=document.createElement('template');template.innerHTML=playoffRaceMarkup(race,{owner,tab,picks});view.querySelector('.race-hero').replaceWith(template.content.querySelector('.race-hero'));for(const key of ['path','field']){const body=view.querySelector('#race-panel-'+key);body.innerHTML=template.content.querySelector('#race-panel-'+key).innerHTML}const result=view.querySelector('.race-whatif-result');if(result){const fragment=document.createElement('template');fragment.innerHTML=raceWhatIf(race,row(),picks);result.replaceWith(fragment.content.querySelector('.race-whatif-result'))}const stale=view.querySelector('[data-race-stale]');stale?.remove();const button=view.querySelector('[data-race-refresh]');if(button){button.disabled=false;button.textContent='Refresh'}}else draw();
+  }catch(error){if(!active())return;if(!race){view.querySelector('.stakes-page').innerHTML='<header class="page-head"><h1>Playoff Race</h1></header>'+errorBox(error)+'<button type="button" class="btn" data-race-refresh>Try again</button>'}else{const host=view.querySelector('.stakes-page');let note=host.querySelector('[data-race-stale]');if(!note){note=document.createElement('p');note.dataset.raceStale='';note.className='race-empty';host.prepend(note)}note.textContent='Refresh unavailable · showing the last checked race.'}}
+  finally{const button=view.querySelector('[data-race-refresh]');if(button){button.disabled=false;button.textContent='Refresh'}}
+ };
+ view.addEventListener('click',event=>{
+  const team=event.target.closest('[data-race-owner]');if(team&&race){moveSequence++;moves?.stop();owner=team.dataset.raceOwner;picks={};const fromField=!!team.closest('.race-field');if(fromField)tab='path';draw();view.querySelector('.race-team-picker [aria-pressed="true"]')?.focus({preventScroll:true});if(fromField)view.querySelector('.race-hero')?.scrollIntoView({block:'start',behavior:'instant'});try{history.replaceState(history.state,'','#/stakes?owner='+encodeURIComponent(owner))}catch{}return}
+  const nav=event.target.closest('[data-race-tab]');if(nav){tab=nav.dataset.raceTab;for(const b of view.querySelectorAll('[data-race-tab]')){const on=b.dataset.raceTab===tab;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;view.querySelector('#'+b.getAttribute('aria-controls')).hidden=!on}remember();return}
+  const rootFor=event.target.closest('[data-race-root-game]');if(rootFor){picks={[rootFor.dataset.raceRootGame]:Number(rootFor.dataset.result)};tab='scenarios';draw();view.querySelector('.race-whatif-result')?.scrollIntoView({block:'center',behavior:'instant'});return}
+  const result=event.target.closest('[data-race-pick]');if(result){const key=result.dataset.racePick,value=Number(result.dataset.result);if(picks[key]===value)delete picks[key];else picks[key]=value;const host=view.querySelector('[data-race-whatif]');host.innerHTML=raceWhatIf(race,row(),picks);host.querySelector(`[data-race-pick="${key}"][data-result="${value}"]`)?.focus({preventScroll:true});remember();return}
+  if(event.target.closest('[data-race-reset]')){picks={};view.querySelector('[data-race-whatif]').innerHTML=raceWhatIf(race,row(),picks);const result=view.querySelector('.race-whatif-result');result.tabIndex=-1;result.focus({preventScroll:true});remember();return}
+  if(event.target.closest('[data-race-refresh]'))void refresh(true);
+  if(event.target.closest('[data-race-find-moves]'))void showMoves();
+ },{signal:controller.signal});
+ view.addEventListener('keydown',event=>{const button=event.target.closest('[data-race-tab]');if(!button||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const tabs=[...view.querySelectorAll('[data-race-tab]')],i=tabs.indexOf(button),next=tabs[event.key==='Home'?0:event.key==='End'?tabs.length-1:(i+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];next.click();next.focus({preventScroll:true})},{signal:controller.signal});
+ await refresh();if(!active())return;
+ let initialWake=true;const live=mountLiveScoreRefresh({active,refresh:force=>{if(initialWake){initialWake=false;return Promise.resolve()}return refresh(force)},interval:60000});stopRefresh=()=>live.stop();live.start();
 }
