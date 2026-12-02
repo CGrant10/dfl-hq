@@ -149,3 +149,63 @@ html[data-ui-motion="off"] .race-league-team>summary>.ico-sm { transition:none; 
 .race-league-board>header { flex-wrap:wrap; }
 .race-league-board>header>div { flex:1 1 12rem; }
 @container (width < 16rem) { .race-league-counts { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+/* One shared scenario, with the same compact hierarchy as the live field. */
+.race-scenario-scope { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.race-scenario-scope button { font-size:.6875rem; padding-inline:4px; }
+.stakes-page[data-race-bracket-view="true"]>.race-hero { display:none; }
+.race-simulator>header small,.race-bracket>header small { color:var(--body-text); font:400 .625rem/1.5 var(--font-ui); }
+.race-sim-picks { margin-top:18px; border-top:1px solid var(--line); }
+.race-sim-picks>summary { min-height:44px; align-content:center; font:600 .75rem/1.5 var(--font-ui); cursor:pointer; }
+.race-preview-label { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; padding:12px 0; font:500 .625rem/1.5 var(--font-ui); }
+.race-preview-label>b { color:var(--accent); font-weight:650; }
+.race-preview-label>span { color:var(--body-text); }
+.race-sim-counts { display:flex; gap:20px; padding:4px 0 12px; color:var(--body-text); font:400 .6875rem/1.5 var(--font-ui); }
+.race-sim-counts b { color:var(--text); font:700 1.125rem/1.2 var(--font-sport); margin-right:3px; }
+.race-sim-table>header,.race-sim-table>div { display:grid; grid-template-columns:minmax(0,1fr) 52px 60px; align-items:center; gap:8px; }
+.race-sim-table>header { min-height:36px; color:var(--body-text); font:450 .5625rem/1.4 var(--font-ui); border-bottom:1px solid var(--line); }
+.race-sim-table>div { min-height:62px; border-bottom:1px solid var(--line-soft); font:550 .75rem/1.4 var(--font-ui); }
+.race-sim-table>div>span:not(:first-child),.race-sim-table>header>span:not(:first-child) { text-align:right; font-variant-numeric:tabular-nums; }
+.race-sim-table small { display:block; margin-top:4px; color:var(--body-text); font:400 .5625rem/1.4 var(--font-ui); }
+.race-sim-table .is-up { color:var(--ok); }
+.race-sim-table .is-down { color:var(--danger-ink); }
+.race-sim-identity { display:flex; align-items:center; gap:8px; min-width:0; }
+.race-sim-identity>span { min-width:0; }
+.race-sim-identity strong { font:600 .6875rem/1.5 var(--font-ui); }
+.stakes-page .race-sim-avatar { width:26px; height:26px; border-radius:50%; flex:none; }
+.stakes-page .race-sim-footnote { font-size:.625rem; margin:12px 0 0; }
+.race-bracket>header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+.race-bracket>header>div { min-width:0; }
+#view[data-route="stakes"] .race-bracket>header h3 { margin:0 0 4px; }
+.race-bracket-round>header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; border-top:1px solid var(--line); }
+.race-bracket h4 { margin:0; color:var(--text); font:600 .75rem/1.5 var(--font-ui); }
+.race-bracket-round>header small { color:var(--body-text); font:400 .625rem/1.5 var(--font-ui); }
+.race-bracket-pairs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.race-bracket-pair { min-width:0; border:1px solid var(--line); border-radius:4px; background:var(--bg); padding:4px 8px; }
+.race-bracket-pair>div { display:flex; align-items:center; gap:6px; min-height:42px; }
+.race-bracket-pair>div+div { border-top:1px solid var(--line-soft); }
+.race-bracket-pair b { width:12px; flex:none; color:var(--body-text); font:650 .6875rem/1 var(--font-sport); text-align:center; }
+.race-bracket-pair strong { font:550 .6875rem/1.5 var(--font-ui); }
+.race-bracket-pair .race-sim-avatar { width:22px; height:22px; }
+.race-bracket-pair .is-selected strong { color:var(--accent); }
+.race-bracket-bye { color:var(--body-text); font:450 .625rem/1.5 var(--font-ui); }
+.race-bracket-next { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:14px 0; margin-bottom:14px; border-bottom:1px solid var(--line); }
+.race-bracket-next>span { display:grid; gap:6px; color:var(--body-text); font:400 .625rem/1.5 var(--font-ui); }
+.race-bracket-next b { color:var(--text); font:600 .75rem/1.5 var(--font-ui); }
+.race-bracket-next small { font-size:.5625rem; }
+.race-bracket-opponents>div:not(.race-preview-label) { display:flex; align-items:center; gap:8px; min-height:48px; border-bottom:1px solid var(--line-soft); font:500 .75rem/1.5 var(--font-ui); }
+.race-bracket-opponents>div>strong { flex:1; font-weight:550; }
+.race-bracket-opponents>div>b:last-child { margin-left:auto; font-variant-numeric:tabular-nums; }
+@media (max-width:360px) { .race-bracket-pairs { grid-template-columns:minmax(0,1fr); } }
+@media (min-width:361px) { .race-bracket-pair .race-sim-avatar { display:none; } }
+@media (min-width:600px) { .race-bracket-pair .race-sim-avatar { display:block; } }
+@media (min-resolution:1dppx) { @container (width < 16rem) { .race-sim-table>header,.race-sim-table>div { grid-template-columns:minmax(0,1fr) 3rem 3rem; gap:4px; } .race-sim-identity .race-sim-avatar { display:none; } } }
+.race-bracket-game { display:block; padding:5px 0; color:var(--body-text); font:500 .5625rem/1.4 var(--font-ui); }
+.race-bracket-next { display:block; padding:0 0 14px; }
+.race-bracket-next>header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:14px 0 8px; }
+.race-bracket-next>header small { color:var(--body-text); font:400 .625rem/1.5 var(--font-ui); }
+.race-bracket-next>div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.race-bracket-next>div>span { display:grid; gap:4px; padding:10px; border-left:2px solid var(--line); color:var(--body-text); font:400 .625rem/1.5 var(--font-ui); }
+.race-bracket-next b { font-size:.6875rem; }
+.race-simulator { container-type:inline-size; }
+.race-bracket { container-type:inline-size; }
+@container (width < 16rem) { .race-bracket-pairs,.race-bracket-next>div { grid-template-columns:minmax(0,1fr); } .race-bracket-pair .race-sim-avatar { display:block; } }

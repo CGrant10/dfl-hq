@@ -1,12 +1,12 @@
 import {sleeper} from './sleeper.js';
 import {normalizeRace,raceRules} from './playoff-race-model.js';
 let cache=null,pending=null,epoch=0;
-export function runRaceWorker(input,{signal,options}={}){
+export function runRaceWorker(input,{signal,options,type}={}){
  return new Promise((resolve,reject)=>{
   let worker,timer;const stop=()=>{clearTimeout(timer);worker?.terminate();signal?.removeEventListener('abort',abort)};
   const abort=()=>{stop();reject(new DOMException('Race closed','AbortError'))};
   if(signal?.aborted){abort();return}
-  try{worker=new Worker(new URL('./workers/playoff-race.js',import.meta.url));timer=setTimeout(()=>{stop();reject(Error('Playoff calculation timed out. Try again.'))},30000);signal?.addEventListener('abort',abort,{once:true});worker.onmessage=({data})=>{stop();data.error?reject(Error(data.error)):resolve(data.race)};worker.onerror=()=>{stop();reject(Error('Playoff model unavailable. Try again.'))};worker.postMessage({id:1,input,options})}catch(error){stop();reject(error)}
+  try{worker=new Worker(new URL('./workers/playoff-race.js',import.meta.url));timer=setTimeout(()=>{stop();reject(Error('Playoff calculation timed out. Try again.'))},30000);signal?.addEventListener('abort',abort,{once:true});worker.onmessage=({data})=>{stop();data.error?reject(Error(data.error)):resolve(data.race)};worker.onerror=()=>{stop();reject(Error('Playoff model unavailable. Try again.'))};worker.postMessage({id:1,input,options,type})}catch(error){stop();reject(error)}
  });
 }
 export async function loadPlayoffRace(analysis,{weekly=null,force=false,signal}={}){
