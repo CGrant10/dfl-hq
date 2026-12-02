@@ -3862,3 +3862,37 @@ Physical-device screen-reader and battery profiling remain unmeasured. Evidence:
 `/workspace/dfl-playoff-1619/` (final320/390/768, release320/390 and test/check logs).
 
 final result: passed
+
+## 2026-12-02 — 1.620.0 shared playoff simulator and bracket
+
+Scenarios adds a compact Simulator view. One current-week result slate updates
+all 12 teams’ playoff estimates, expected final records and exact seed bounds.
+Hypothetical locks/outcomes are labeled separately from the unchanged live
+Everyone board and personal hero. Both result pickers share state across teams
+and the new Bracket tab. Reset restores the original forecast; Back retains the
+visit’s picks, while fresh navigation and changed standings/week reset them.
+
+The bracket uses one coherent sampled seed order with 1–8 / 4–5 / 2–7 / 3–6
+pairings, later-round placeholders, and each selected team’s likely first-round
+opponents conditional on qualification. No later winners are invented; identical
+final points/records leave an unresolved bracket unassigned. Conditional worker
+jobs force selected wins/ties using corresponding score distributions, retain
+points-for tiebreaks, cancel superseded work and reuse the original exact proof
+tree. Compact typed sample buffers transfer from the worker. Baseline forecasts
+retain their deterministic seed and current model assumptions.
+
+Reviewed compiled Light/Dark at 320/390/768px, including all-team results,
+selected-team picks and bracket. Reviewed 200% text and reduced motion; widened
+the enlarged-text numeric columns and stacked bracket pairs before crowding.
+Shared Medicine Wheel tokens, actual member photo preferences, single-line team
+names, Inter text and existing finite disclosure motion are preserved. Tested
+all six forced wins/ties, rapid reversals, same-world team/tab switching, exact
+reset, unchanged live odds, keyboard tabs, disclosure state across refresh, and
+Back/fresh defaults. No horizontal overflow or browser errors. Full suite:
+337 files / 2,834 tests passed; 31 focused model/scenario tests repeated after
+final logic changes. Release, theme, names, type and production build passed;
+startup remains 3 modules / Home 4. Physical-device assistive technology and
+battery profiling remain unmeasured. Evidence: `/workspace/dfl-playoff-1620/`
+(final320/390/768, review390, full-test and check logs).
+
+final result: passed
