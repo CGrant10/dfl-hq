@@ -3824,3 +3824,41 @@ sweep; final compiled Light/Dark checks verify the schedule rows and no empty
 Clubhouse targets. No native device test or additional league writes.
 
 final result: passed
+
+
+## 1.619.0 — Everyone’s playoff scenarios
+
+Scenarios now defaults to an Everyone overview with all 12 teams in current
+standings order. Compact native disclosures show each team’s name, photo,
+playoff estimate and a proof-based label (clinched, win-and-in, loss-eliminates,
+clinch-with-help, elimination watch or out). The summary counts locked berths,
+teams that can clinch, elimination risks and eliminated teams; the two watch
+counts may overlap. A loss-only elimination is not mislabeled must-win if a tie
+can keep the team alive. Estimates never create a guaranteed status.
+
+Expand all/collapse all allows full comparison. Individual rows reuse the
+existing finite disclosure-motion controller with reduced/off-motion support.
+Expanded paths include conditional win/loss chances and open the correct team’s
+simulator; the personal view remains available through Selected team. The league
+overview gives the viewport to the board, hiding the personal hero and picker
+until the user returns to a team view. Uses Medicine Wheel tokens, actual shared
+team-photo preferences, one-line names, compact Inter text and hairline rows.
+No new data requests, worker passes, league settings or trade logic were added.
+
+Expanded rows/scope are preserved within the visit and during refresh. Odds
+update in place without replacing an open row. Back restores the team simulator
+and picks; fresh navigation keeps the existing Path default and Everyone is the
+initial Scenarios scope. Enlarged-text headers wrap onto full-width lines and
+summary counts switch to two columns before labels crowd one another.
+
+Reviewed actual compiled Light/Dark screenshots at 320/390/768px, including the
+league board, open paths, 200% text and selected-team simulator. All 12 summaries,
+individual opening, expand/collapse all, correct-team handoff, retained open rows
+after refresh, keyboard tabs and Back/fresh visit behavior passed; no horizontal
+overflow or browser errors. All 336 test files / 2,824 tests passed, with focused
+scenario/model checks repeated after the final layout refinement. Release,
+theme, type, name and build checks passed. Startup remains 3 modules / Home 4.
+Physical-device screen-reader and battery profiling remain unmeasured. Evidence:
+`/workspace/dfl-playoff-1619/` (final320/390/768, release320/390 and test/check logs).
+
+final result: passed
