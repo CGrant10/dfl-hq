@@ -16,7 +16,7 @@ for(const [route,pattern]of [['golf',/^golf-/],['arena-stadium',/^(stadium-rende
  routes[route]=closure([...(routes[route]||[]),...chunks.filter(chunk=>pattern.test(chunk.fileName)).map(chunk=>chunk.fileName)]);
 }
 routes.arena=routes['arena-stadium'];
-const routeAssets={golf:['./css/golf.css'],sportsbook:['./css/sportsbook.css'],analyzer:['./css/team-analyzer.css'],trade:['./css/team-analyzer.css'],stakes:['./css/stakes.css'],admin:['./css/admin.css']};
+const routeAssets={home:['./css/playoff-race.css'],golf:['./css/golf.css'],sportsbook:['./css/sportsbook.css'],analyzer:['./css/team-analyzer.css'],trade:['./css/team-analyzer.css'],stakes:['./css/stakes.css'],admin:['./css/admin.css']};
 const startup=closure(['app.js','collapse.js','pages/home.js',...chunks.filter(chunk=>/^nav-neutral-/.test(chunk.fileName)).map(chunk=>chunk.fileName)]);
 const local=files=>files.map(file=>'./js/bundle/'+version+'/'+file);
 const html=readFileSync(join(root,'index.html'),'utf8');

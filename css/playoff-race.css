@@ -1,0 +1,16 @@
+.home-playoff-race { border-block:1px solid var(--line); border-left:3px solid var(--accent); margin:16px 0; background:var(--bg-2); }
+.home-playoff-race>a { display:block; padding:12px 14px; color:var(--text); text-decoration:none; }
+.home-playoff-race header,.home-playoff-race footer { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.home-playoff-race header>span { font:700 .6875rem/1.4 var(--font-ui); text-transform:uppercase; letter-spacing:.08em; }
+.home-playoff-race header>small,.home-playoff-race footer { color:var(--body-text); font:450 .625rem/1.5 var(--font-ui); }
+.home-playoff-main { display:flex; align-items:center; gap:12px; margin:8px 0; }
+.home-playoff-main>strong { flex:none; color:var(--accent); font:700 2rem/1 var(--font-sport); font-variant-numeric:tabular-nums; }
+.home-playoff-main>div { min-width:0; flex:1; display:grid; gap:3px; }
+.home-playoff-main b { font:650 .8125rem/1.4 var(--font-ui); }
+.home-playoff-main span { color:var(--body-text); font:400 .6875rem/1.5 var(--font-ui); }
+.home-playoff-main>.ico-sm { flex:none; width:16px; height:16px; }
+.home-playoff-race footer>span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.home-playoff-race footer i { margin-inline:4px; font-style:normal; color:var(--line); }
+.home-playoff-unavailable { display:flex; align-items:center; min-height:44px; color:var(--accent); font:550 .75rem/1.5 var(--font-ui); }
+.home-week-brief .home-brief-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media (max-width:380px) { .home-week-brief .home-brief-grid { grid-template-columns:1fr; } }

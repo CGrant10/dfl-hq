@@ -3755,3 +3755,58 @@ handoff and print layout remain unmeasured. Evidence:
 reader-comparison, reader-focus and verification logs).
 
 final result: passed
+
+
+## 1.617.0 — Playoff Race command center and compact Home entry
+
+Added a compact Medicine Wheel Home playoff card above the broadcast. It owns
+playoff odds, the current seed and win/loss leverage; removed the redundant
+broadcast playoff slide and Week Ahead playoff-summary tile. The full race
+stays behind one link with team selection and Path / Scenarios / Moves / Field
+views. Uses actual shared team-photo preferences, single-line names, compact
+Inter text, existing sliding tab treatment, theme borders and restrained accent
+numbers. No new visual assets or dependencies. No grey card stack or full-screen
+navigation; shared top/bottom navigation remain available.
+
+Verified this league directly through Sleeper: 12 teams, 8 playoff spots,
+regular season through Week 14, playoffs start Week 15, no median/divisions,
+and trade_deadline=99 with trading enabled. Current standings and future fixtures
+come from public Sleeper reads rather than waiting for a manual DFL sync. Odds
+simulate actual opponents and points-for tiebreaks with seeded scoring variance.
+The final two weeks' record tree includes every win/loss/tie combination; clinch
+and elimination claims assume the unfavorable future points tiebreak. Unknown
+schedules or unsupported settings suppress certainty. Estimated 0/100 outcomes
+remain <1%/>99% for mathematically alive teams. Final PF can resolve completed
+standings; an exact unresolved tie is not assigned a fabricated winner.
+
+Path includes finish records, possible seed range, upcoming opponents, points
+at the cutline and a conditional rooting guide. Scenarios include sufficient
+clinching/elimination paths plus a six-game result simulator with reset. Moves
+uses fresh ownership, the existing fair-trade engine, starter gain and current
+protected-player/depth/injury checks; no forced offer when none passes. Complete
+packages transfer into the trade editor, not just a single target player.
+No Sleeper writes, wagers, notifications, schema changes or permissions added.
+
+Calculations run in a terminated-on-completion worker; unchanged facts reuse
+cached results. Member photo payloads stay outside the worker. Refreshes pause
+when hidden, return on focus/online, preserve the active panel and scenarios,
+and reject superseded cache results. New-week scenarios reset. New route visits
+start at Path; Back restores the visit's scenario picks. Home insertion uses the
+existing scroll-preserving helper. Startup remains 3 modules / Home 4 modules.
+
+Inspected actual compiled Light/Dark screenshots at 320/390/768px for Home,
+Path, Scenarios, Field and Moves. No horizontal overflow or browser errors.
+The Home card stays under 210px. Result picking/reset, keyboard tabs, team
+switching, original navigation chrome, 200% text and reduced motion passed.
+Back/fresh navigation and an exact two-for-two transfer into the real analyzer
+also passed. All 335 test files / 2,818 tests passed; focused model/deep-link
+checks passed again after final copy/cache guards. Release/theme/type/name/build
+checks passed. Evidence: `/workspace/dfl-playoff-1617/` (compiled320/390-release/
+768, final320/final390, handoff390, release-smoke and verification logs).
+
+Exact record scenarios are bounded to 12 remaining games for mobile cost;
+earlier weeks use conservative record bounds and schedule-based estimated odds.
+Physical-device battery profiling and commissioner custom seeding are unmeasured;
+custom formats are not given verified scenario claims.
+
+final result: passed
