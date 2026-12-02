@@ -40,8 +40,9 @@ describe('schedule-based playoff race',()=>{
  });
  it('uses known final points to resolve final standings without inventing an exact-tie winner',()=>{
   const input=fixture();input.completed=14;input.week=15;input.games=[];input.teams.forEach(t=>{t.wins=7;t.losses=7});
-  const race=buildPlayoffRace(input,{runs:50});expect(race.rows.map(r=>r.status)).toEqual(['clinched','clinched','eliminated','eliminated']);
-  input.teams[1].points=input.teams[2].points;const tied=buildPlayoffRace(input,{runs:50});expect(tied.rows[1].status).toBe('alive');expect(tied.rows[1].playoffOdds).toBeNull();expect(tied.rows[2].playoffOdds).toBeNull();
+  const race=buildPlayoffRace(input,{runs:50});expect(race.rows.map(r=>r.status)).toEqual(['clinched','clinched','eliminated','eliminated']);expect(race.rows.map(r=>[r.bestSeed,r.worstSeed])).toEqual([[1,1],[2,2],[3,3],[4,4]]);
+  input.teams[1].points=input.teams[2].points;const tied=buildPlayoffRace(input,{runs:50});expect(tied.rows[1].status).toBe('alive');expect(tied.rows[1].playoffOdds).toBeNull();expect(tied.rows[2].playoffOdds).toBeNull();expect([tied.rows[1].bestSeed,tied.rows[1].worstSeed]).toEqual([2,3]);
+  input.teams[1].points=input.teams[0].points;const inside=buildPlayoffRace(input,{runs:50});expect(inside.rows[0].status).toBe('clinched');expect(inside.rows[1].status).toBe('clinched');
  });
  it('counts existing ties as half wins, not wins or losses',()=>{
   const input=fixture();input.teams[0]={...input.teams[0],wins:6,losses:6,ties:1};const race=buildPlayoffRace(input,{runs:100});

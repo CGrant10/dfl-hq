@@ -105,7 +105,13 @@ export function buildPlayoffRace(input,{runs=6000,exactLimit=12}={}){
    canClinchThisWeek:exact&&p.clinch.some(Boolean),canEliminateThisWeek:exact&&p.out.some(Boolean)};
  });
  // With no games left the known final PF order decides all non-identical ties.
- if(complete&&!games.length)for(const row of rows){const equal=teams.filter(t=>units(t)===units(row)&&t.points===row.points);row.status=equal.length===1?(row.currentSeed<=berths?'clinched':'eliminated'):row.status;row.playoffOdds=row.status==='clinched'?1:row.status==='eliminated'?0:null;}
+ if(complete&&!games.length)for(const row of rows){
+  const better=teams.filter(t=>units(t)>units(row)||units(t)===units(row)&&t.points>row.points).length;
+  const equal=teams.filter(t=>units(t)===units(row)&&t.points===row.points).length;
+  row.bestSeed=better+1;row.worstSeed=better+equal;row.averageSeed=(row.bestSeed+row.worstSeed)/2;
+  row.status=row.worstSeed<=berths?'clinched':row.bestSeed>berths?'eliminated':'alive';
+  row.playoffOdds=row.status==='clinched'?1:row.status==='eliminated'?0:null;
+ }
  return {...input,rows,firstGames,exact,prefixes,proofs:exact?proofs.map(p=>({clinch:p.clinch,out:p.out})):null,runs,berths};
 }
 export function conditionedRace(race,index,picks={}){
