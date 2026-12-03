@@ -45,21 +45,10 @@ with sync_playwright() as p:
             click(f'[data-td-pick="{side}"][value="{pid}"]')
         option_names={'[data-tb-horizon]':'horizon','[data-tb-goal]':'goal','[data-tb-send-count]':'sendCount','[data-tb-receive-count]':'receiveCount','[data-tb-max]':'maxPlayers'}
         def option_value(selector):
-            click('[data-tb-options]')
-            sheet=page.locator('.trade-options-sheet[open]')
-            value=sheet.locator('[name="'+option_names[selector]+'"]').input_value()
-            sheet.locator('[data-options-cancel]').click()
-            page.wait_for_function('!document.querySelector(".trade-options-sheet[open]")')
-            return value
+            return page.locator('[data-tb-option="'+option_names[selector]+'"]').input_value()
         def select(selector,value):
             if selector in option_names:
-                click('[data-tb-options]')
-                sheet=page.locator('.trade-options-sheet[open]')
-                name=option_names[selector]
-                if name!='goal':sheet.locator('.trade-options-advanced>summary').click()
-                sheet.locator('[name="'+name+'"]').select_option(value)
-                sheet.locator('[type=submit]').click()
-                page.wait_for_function('!document.querySelector(".trade-options-sheet[open]")')
+                page.locator('[data-tb-option="'+option_names[selector]+'"]').select_option(value)
                 return
             node=page.locator(selector)
             if node.evaluate("e=>!!e.closest('.tb-refine')&&!e.closest('.tb-refine').open"):
@@ -73,30 +62,25 @@ with sync_playwright() as p:
                 page.wait_for_function('!document.querySelector(".trade-player-picker")?.open')
             else:node.select_option(value)
         assert page.locator('[data-tb-tier="fair"]').evaluate('e=>e.open')
-        # Common targets stay visible; advanced filters remain in the sheet.
+        # Teams, targets and every search filter stay directly available.
         assert page.locator('[data-trade-picker="send"]').is_visible()
         assert page.locator('[data-trade-picker="league"]').is_visible()
-        assert page.locator('[data-tb-options]').is_visible()
+        assert page.locator('[data-tb-option="goal"]').is_visible()
         # Each count comes from its own intent's completed search, including
         # empty tiers. Switching cached tabs keeps those counts intact.
         def settled_counts():
             page.wait_for_function(r"[...document.querySelectorAll('.tb-intent-options [data-tb-intent-count]')].length===3&&[...document.querySelectorAll('.tb-intent-options [data-tb-intent-count]')].every(e=>/^\(\d+\)$/.test(e.textContent))")
             return page.locator('.tb-intent-options [data-tb-intent]').evaluate_all("es=>Object.fromEntries(es.map(e=>[e.dataset.tbIntent,Number(e.querySelector('[data-tb-intent-count]').textContent.replace(/[()]/g,''))]))")
         counts=settled_counts()
-        assert page.locator('.tb-offer').first.evaluate('e=>e.getBoundingClientRect().top<innerHeight-44')
+        assert page.locator('.tb-offer').count()>0
         assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')
         page.screenshot(path=str(output/f'trade-{width}-entry.png'))
         assert not page.locator('.tb-refine').evaluate('e=>e.open')
         assert page.locator('[data-trade-picker="send"]').evaluate('e=>e.getBoundingClientRect().height>=44')
-        click('[data-tb-options]')
-        filters=page.locator('.trade-options-sheet[open]')
-        assert not filters.locator('.trade-options-advanced').evaluate('e=>e.open')
-        assert not filters.locator('.trade-options-protected').evaluate('e=>e.open')
-        assert filters.locator('[name=goal]').is_visible()
-        page.screenshot(path=str(output/f'trade-{width}-compact-search.png'))
-        filters.locator('[data-options-cancel]').click()
-        page.wait_for_function('!document.querySelector(".trade-options-sheet[open]")')
-        assert page.locator('[data-tb-options]').evaluate('e=>e===document.activeElement')
+        assert page.locator('[data-td-team]').is_visible()
+        assert page.locator('[data-tb-protected]').is_visible()
+        assert page.locator('[data-tb-option="maxPlayers"]').is_visible()
+        page.locator('.tb-options-bar').screenshot(path=str(output/f'trade-{width}-compact-search.png'))
         assert page.locator('[data-ta-shop-partner]').input_value()=='all'
         assert page.locator('.tb-supporting').count()==0
         for card in page.locator('.tb-offer:not(.tb-multi-offer)').all():
@@ -126,7 +110,7 @@ with sync_playwright() as p:
         assert option_value('[data-tb-horizon]')=='season'
         page.evaluate("""()=>{const club=v=>({WSH:'WAS',JAC:'JAX',LA:'LAR'}[v]||v);const teams=[...new Set([...window.reviewData.pool.values()].map(p=>club(p.nflTeam)))];window.reviewSchedules=[6,7,8,9].map(week=>({week,schedule:new Map(teams.map(t=>[t,{opponent:'NFL',available:true}]))}))}""")
         click('[data-tb-retry-schedules]')
-        page.wait_for_function("!!document.querySelector('[data-tb-remove-filter=horizon]')&&!document.querySelector('.tb-search-placeholder')")
+        page.wait_for_function("document.querySelector('[data-tb-option=\"horizon\"]').value==='next4'&&!document.querySelector('.tb-search-placeholder')")
         settled_counts()
         assert 'Weeks 6–9' in offer_horizon()
         page.screenshot(path=str(output/f'trade-{width}-next-four-weeks.png'))

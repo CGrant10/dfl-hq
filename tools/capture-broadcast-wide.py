@@ -180,5 +180,17 @@ with sync_playwright() as p:
  assert page.locator('[data-bx-pause]').get_attribute('aria-label')=='Play the broadcast'
  assert page.locator('.bx-layer').evaluate('e=>e.getAnimations({subtree:true}).filter(a=>a.playState==="running").length')==0
  page.evaluate('reducedStage.stop()');assert not errors,errors
+ # Every daily saying must fit too, including tomorrow's and enlarged type.
+ if os.environ.get('DFL_STUDIO_REVIEW'):
+  page.evaluate('''async()=>{artStage.stop();const {homeBroadcastDeck}=await import('/js/home-presentation.js');window.dailyDeck=Array.from({length:64},(_,i)=>({...homeBroadcastDeck([],{now:new Date(Date.UTC(2026,9,i+1,18))})[0],key:'daily:'+i}));}''')
+  records=[]
+  for font in [16,32]:
+   for width in [320,390]:
+    for mode in ['light','dark']:
+     page.set_viewport_size({'width':width,'height':844});page.evaluate('m=>reviewSetTheme(m)',mode)
+     result=page.evaluate('''async font=>{document.documentElement.style.fontSize=font+'px';window.dailyStage?.stop();const {renderStage,startStage,renderItem}=await import('/js/broadcast-stage.js');const host=document.querySelector('.home-broadcast');host.innerHTML=renderStage(dailyDeck,{editorial:true,wide:true});const root=host.querySelector('.bx-stage');window.dailyStage=startStage(root,dailyDeck);dailyStage.suspend('review',true);await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const layer=root.querySelector('.bx-layer'),issues=[];for(const [i,item] of dailyDeck.entries()){layer.innerHTML=renderItem(item,{editorial:true,wide:true});const title=layer.querySelector('.bx-home-title'),r=title.getBoundingClientRect(),box=layer.querySelector('.bx-slide').getBoundingClientRect(),transport=root.querySelector('.bx-controls').getBoundingClientRect();if(r.left<box.left-1||r.right>box.right+1||r.top<box.top-1||r.bottom>transport.top+1||title.scrollWidth>title.clientWidth+1)issues.push({i,headline:item.headline,subtitle:item.subtitle,r:r.toJSON(),box:box.toJSON(),transport:transport.top})}return {height:root.clientHeight,issues}}''',font)
+     assert not result['issues'],(font,width,mode,result)
+     records.append({'font':font,'width':width,'theme':mode,'days':64,'height':result['height']});print('PASS daily',font,width,mode,result['height'],flush=True)
+  (OUT/'daily-editions.json').write_text(json.dumps(records,indent=2))
  browser.close()
 server.shutdown();print(json.dumps({'layouts':len(checks),'enlargedLayouts':len(enlarged),'onePass':True,'manualReplay':True,'reducedMotion':True,'errors':errors}))

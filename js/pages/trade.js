@@ -1,5 +1,5 @@
 import {readPlayoffOffer} from '../trade-playoff-link.js';
-import {openTradeOptions,applyTradeOptions,tradeOptionsMarkup} from '../trade-search-options.js';
+import {applyTradeOptions,tradeOptionsMarkup} from '../trade-search-options.js';
 import {readTradeWatch,writeTradeWatch,tradeWatchMarkup,tradeWatchSearch} from '../trade-watchlist.js';
 import {mountTradeOfferMenus} from '../trade-offer-menus.js';
 import {mountTradeOfferBoard} from '../trade-offer-board.js';
@@ -8,7 +8,7 @@ import {animateUi} from '../ui-motion.js';
 import {tradeOpportunities,scoutSnapshot,readScoutBaseline,saveScoutBaseline} from '../trade-opportunities.js';
 import {tradeOpportunitiesMarkup} from '../trade-opportunities-ui.js';
 import {tradeOfferKey,availableTradeOffers,tradeOfferAnchors} from '../trade-offer-actions.js';
-import {normalizeReceivePositions,setReceivePositions,receivePositionsMarkup} from '../trade-receive-controls.js';
+import {normalizeReceivePositions,setReceivePositions} from '../trade-receive-controls.js';
 import {readProtectedPlayers,writeProtectedPlayers,setProtectedPlayers,protectedPlayerIds} from '../trade-protected-players.js';
 import {openProtectedPlayers,protectedPlayersButton} from '../trade-protected-ui.js';
 import {createTradeIntentions} from '../trade-intentions-ui.js';
@@ -226,6 +226,7 @@ function tradeLab(team, teams, pool, shop) {
     ${tradeBoardHeader(shop.mode,shop.leagueId,shop.scoutCount)}
     <section class="tb-workbench-card tb-setup" aria-label="Trade targets"><div class="tb-setup-body">
         <div class="tb-team-choices">
+          <label class="tb-team-select tb-identity-select"><span>Trading as</span><span class="tb-team-choice" aria-hidden="true">${teamPortrait(team)}<strong data-ui-name title="${esc(teamName(team))}">${esc(teamName(team))}</strong><i>⌄</i></span><select aria-label="Trading as" data-td-team>${teams.map(item => `<option value="${esc(item.id)}" ${String(item.id) === String(team.id) ? "selected" : ""}>${esc(teamName(item))}</option>`).join("")}</select></label>
 
           <label class="tb-team-select tb-identity-select"><span>Trade with</span><span class="tb-team-choice" aria-hidden="true">${teamPortrait(partner || {team_name:"DFL",ownerName:"All teams"})}<strong data-ui-name title="${esc(allPartners ? "All teams" : teamName(partner))}">${esc(allPartners ? "All teams" : teamName(partner))}</strong><i>⌄</i></span><select aria-label="Trade with" data-ta-shop-partner><option value="all" ${allPartners ? "selected" : ""}>All teams · Shop league-wide</option>${otherTeams.map(item => `<option value="${esc(item.id)}" ${!allPartners && String(item.id) === String(partner?.id) ? "selected" : ""}>${esc(teamName(item))}</option>`).join("")}</select></label>
         </div>
@@ -235,12 +236,12 @@ function tradeLab(team, teams, pool, shop) {
       ${allPartners ? `<section class="tb-league-return" data-tb-receive-targets><header><small>Want</small></header><div class="tb-anchor-chips"><span class="tb-anchor-empty">Best league-wide return</span></div><select aria-label="Choose a player you want from any team" data-tb-league-target><option value="">Add player…</option>${otherTeams.map(owner => `<optgroup label="${esc(teamName(owner))}">${anchorOptions((owner.playerIds || []).map(id => pool.get(String(id))).filter(player=>player&&receivePositions.includes(player.position)).sort((a,b) => b.tradeValue-a.tradeValue), [], null)}</optgroup>`).join('')}</select></section>`
         : `<section data-tb-receive-targets><header><small>Want</small></header><div class="tb-anchor-chips">${anchorChips(shop.receiveAnchors, pool, "receive")}</div><select aria-label="Add a player you want to receive" data-tb-add-anchor="receive">${anchorOptions(theirPlayers, shop.receiveAnchors, "Add player…")}</select></section>`}
     </div>
-    <div class="tb-filter-toolbar"><details class="tb-refine"${shop.refineOpen?' open':''}><summary><span class="tb-refine-action">Teams &amp; routing<i aria-hidden="true"></i></span></summary>          <label class="tb-team-select tb-identity-select"><span>Trading as</span><span class="tb-team-choice" aria-hidden="true">${teamPortrait(team)}<strong data-ui-name title="${esc(teamName(team))}">${esc(teamName(team))}</strong><i>⌄</i></span><select aria-label="Trading as" data-td-team>${teams.map(item => `<option value="${esc(item.id)}" ${String(item.id) === String(team.id) ? "selected" : ""}>${esc(teamName(item))}</option>`).join("")}</select></label>
+    <div class="tb-filter-toolbar"><details class="tb-refine"${shop.refineOpen?' open':''}><summary><span class="tb-refine-action">Multi-team trade<i aria-hidden="true"></i></span></summary>
         <div class="tb-members">${shop.memberIds.map((id, index) => `<div class="td-member-control"><label class="tb-team-select"><span>Member ${index + 3}</span><select data-tb-member="${index}">${otherTeams.filter(t => String(t.id) !== String(partner?.id) && (!shop.memberIds.includes(t.id) || String(t.id) === String(id))).map(t => `<option value="${esc(t.id)}" ${String(t.id) === String(id) ? "selected" : ""}>${esc(teamName(t))}</option>`).join("")}</select></label><button type="button" class="td-remove-member" data-tb-remove-member="${index}" aria-label="Remove ${esc(teamName(parties[index + 2]))}">×</button></div>`).join("")}${parties.length < Math.min(8, teams.length) ? `<button type="button" class="btn ghost small" data-tb-add-member>+ Add member</button>` : ""}</div>
         ${multi ? `<div class="tb-trade-route"><button type="button" class="btn ghost small" data-td-mode="manual">Choose destinations</button></div>` : ""}
 </details>
-    ${tradeOptionsMarkup(shop,pool)}
-    </div></div></section>
+    </div>
+    ${tradeOptionsMarkup(shop,pool)}</div></section>
     <div class="tb-intent" aria-label="Offer type"><span>SHOW ME</span><div class="tb-intent-options" data-intent="${intent}"><i aria-hidden="true"></i>${[["fair", "Fair"], ["aggressive", "Aggressive"], ["steal", "Steal"]].map(([value, label]) => `<button type="button" data-tb-intent="${value}" aria-pressed="${intent === value}" aria-label="${esc(intentLabel(value,label))}" class="${intent === value ? "is-active" : ""}"><span>${label}</span><span class="tb-intent-count" data-tb-intent-count>(${intentCount(value)})</span></button>`).join("")}</div></div>
     <div data-tb-board-tools hidden></div>
     <section class="tb-layout-section" data-tb-offers tabindex="-1">
@@ -314,11 +315,11 @@ function page(data, tradeAlerts = []) {
     wire(view) {
       stopOffers?.();
       const body = view.querySelector("[data-td-body]");
-      let catalog,activeOfferKey=null,offerReturn=null,pendingReturn=null,stopDesk=()=>{},stopPickers=()=>{},stopProtected=()=>{},stopOptions=()=>{};
+      let catalog,activeOfferKey=null,offerReturn=null,pendingReturn=null,stopDesk=()=>{},stopPickers=()=>{},stopProtected=()=>{};
       const connection=createTradeConnection(),openPreviews=new Set(),offerMenus=mountTradeOfferMenus(body);
       let stopped=false;
       const current=()=>!stopped&&view.isConnected;
-      stopOffers=()=>{stopped=true;shop.intentStamp=(shop.intentStamp||0)+1;offerBoard.stop();offerMenus.stop();connection.stop();stopDesk();stopPickers();stopProtected();stopOptions();catalog.stop();negotiation.stop();intentions.stop();};
+      stopOffers=()=>{stopped=true;shop.intentStamp=(shop.intentStamp||0)+1;offerBoard.stop();offerMenus.stop();connection.stop();stopDesk();stopPickers();stopProtected();catalog.stop();negotiation.stop();intentions.stop();};
       const intentions=createTradeIntentions({member:me,getData:()=>data,
         onChange:context=>{if(!current())return;shop.intentions=context;shop.intentionsStamp=(shop.intentionsStamp||0)+1;shop.visibleCount=OFFER_BATCH_SIZE;if(catalog)paintOffers();},
         onTarget:id=>{const mine=data.teams.find(t=>String(t.sleeper_user_id)===String(me?.sleeper_user_id));if(mine)selectedId=mine.id;shop.partnerId=id;shop.anchorPartnerId='';shop.receiveAnchors=[];shop.sendAnchors=[];shop.memberIds=[];shop.mode='offers';draw();body.querySelector('[data-tb-offers]')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}});
@@ -505,7 +506,8 @@ function page(data, tradeAlerts = []) {
       const loadSchedules=async()=>{
         if(shop.scheduleLoading)return;
         const request=shop.scheduleRequest=(shop.scheduleRequest||0)+1;
-        shop.scheduleLoading=true;shop.scheduleError=false;draw();
+        shop.scheduleLoading=true;shop.scheduleError=false;
+        if(shop.mode==='offers')paintOffers({updateControls:true});else draw();
         const scheduleKey=`${data.projectionSeason}:${data.liveWeek}`;
         const rows=await loadTradeWeekSchedules(data.projectionSeason,data.liveWeek);
         if(!current()||request!==shop.scheduleRequest)return;
@@ -513,7 +515,7 @@ function page(data, tradeAlerts = []) {
         shop.scheduleLoading=false;shop.scheduleStamp=(shop.scheduleStamp||0)+1;
         if(!rows.length||rows.some(row=>!row.schedule)){shop.scheduleError=true;shop.horizon='season';shop.weekSchedules=[];}
         else{shop.weekSchedules=rows;shop.weekScheduleKey=scheduleKey;shop.horizon='next4';}
-        refreshOffers();
+        if(shop.mode==='offers')paintOffers({updateControls:true,preservePrevious:false});saveDraft?.();
       };
       const resetBlueprint = () => {
         shop.partnerId = "all"; shop.memberIds = []; shop.anchorPartnerId = ""; shop.sendAnchors = []; shop.receiveAnchors = [];
@@ -525,6 +527,7 @@ function page(data, tradeAlerts = []) {
         paintOffers({updateControls:true,preservePrevious:false});saveDraft?.();
       };
       body.addEventListener("change", event => {
+        if(event.target.matches('[data-tb-option]')){updateOptions({...shop,[event.target.dataset.tbOption]:event.target.value});return;}
         if(event.target.matches('[data-tb-receive-position]')){updateReceivePositions([...body.querySelectorAll('[data-tb-receive-position]:checked')].map(input=>input.value));return;}
         if(event.target.matches('[data-tb-horizon]')){shop.horizon=event.target.value;if(shop.horizon==='next4'&&!shop.weekSchedules?.length)void loadSchedules();else refreshOffers();return;}
         if(event.target.matches('[data-tb-goal]')){shop.goal=event.target.value;refreshOffers();return;}
@@ -603,13 +606,12 @@ function page(data, tradeAlerts = []) {
       const updateOptions=options=>{
         const team=data.teams.find(t=>String(t.id)===String(selectedId));if(!team)return;
         applyTradeOptions(shop,options,{team,pool:data.pool});if(shop.horizon!=='next4'&&(shop.scheduleLoading||shop.scheduleError)){shop.scheduleRequest=(shop.scheduleRequest||0)+1;shop.scheduleLoading=false;shop.scheduleError=false;}writeProtectedPlayers(me?.id,data.projectionSeason,team,shop.excludedSendIds);shop.visibleCount=OFFER_BATCH_SIZE;
-        if(shop.horizon==='next4'&&shop.weekScheduleKey!==`${data.projectionSeason}:${data.liveWeek}`)void loadSchedules();else refreshOffers();saveDraft?.();
+        if(shop.horizon==='next4'&&!shop.scheduleLoading&&shop.weekScheduleKey!==`${data.projectionSeason}:${data.liveWeek}`)void loadSchedules();else paintOffers({updateControls:true,preservePrevious:false});saveDraft?.();
       };
       body.addEventListener("click", async event => {
-        const optionsButton=event.target.closest('[data-tb-options]');
-        if(optionsButton){const team=data.teams.find(t=>String(t.id)===String(selectedId));stopOptions();stopOptions=openTradeOptions({source:optionsButton,root:body,shop,team,pool:data.pool,onApply:options=>{if(current()&&String(selectedId)===String(team.id))updateOptions(options)}});return;}
+        if(event.target.closest('[data-tb-reset-options]')){updateOptions({...shop,receivePositions:normalizeReceivePositions(),excludedSendIds:[],goal:'best',horizon:'season',maxPlayers:8,sendCount:'any',receiveCount:'any'});return;}
         const removeFilter=event.target.closest('[data-tb-remove-filter]');
-        if(removeFilter){const key=removeFilter.dataset.tbRemoveFilter,options={...shop};if(key==='positions')options.receivePositions=normalizeReceivePositions();else if(key==='size')options.maxPlayers=8;else if(key==='horizon')options.horizon='season';else if(key==='goal')options.goal='best';else if(key.startsWith('protect:'))options.excludedSendIds=(shop.excludedSendIds||[]).filter(id=>String(id)!==key.slice(8));else options[key]='any';updateOptions(options);body.querySelector('[data-tb-options]')?.focus({preventScroll:true});return;}
+        if(removeFilter){const key=removeFilter.dataset.tbRemoveFilter,options={...shop};if(key==='positions')options.receivePositions=normalizeReceivePositions();else if(key==='size')options.maxPlayers=8;else if(key==='horizon')options.horizon='season';else if(key==='goal')options.goal='best';else if(key.startsWith('protect:'))options.excludedSendIds=(shop.excludedSendIds||[]).filter(id=>String(id)!==key.slice(8));else options[key]='any';updateOptions(options);body.querySelector('[data-tb-protected]')?.focus({preventScroll:true});return;}
         const protectButton=event.target.closest('[data-tb-protected]');
         if(protectButton){const team=data.teams.find(t=>String(t.id)===String(selectedId));stopProtected();stopProtected=openProtectedPlayers({source:protectButton,root:body,team,pool:data.pool,ids:shop.excludedSendIds,onChange:ids=>{if(!current()||String(selectedId)!==String(team.id))return;const currentTeam=data.teams.find(t=>String(t.id)===String(selectedId));const selected=protectedPlayerIds(ids,currentTeam);setProtectedPlayers(shop,selected,currentTeam);const saved=writeProtectedPlayers(me?.id,data.projectionSeason,currentTeam,selected);shop.visibleCount=OFFER_BATCH_SIZE;if(shop.mode==='offers')paintOffers({updateControls:true,preservePrevious:false});else draw();saveDraft?.();toast(saved?'Don’t trade updated':'Exclusions set for this visit');}});return;}
 

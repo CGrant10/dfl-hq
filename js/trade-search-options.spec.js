@@ -3,7 +3,7 @@ import {applyTradeOptions,tradeOptionsChips,tradeOptionsMarkup} from './trade-se
 import {resetTradeSearch} from './trade-draft.js';
 const team={playerIds:['rb','qb','wr']},pool=new Map([['rb',{id:'rb',name:'Running Back',position:'RB'}],['qb',{id:'qb',name:'Quarterback',position:'QB'}],['wr',{id:'wr',name:'Wide Receiver',position:'WR'}]]);
 const shop=()=>({memberIds:[],receivePositions:['QB','RB','WR','TE'],sendAnchors:['rb'],receiveAnchors:['qb'],excludedSendIds:[],goal:'best',horizon:'season',sendCount:'any',receiveCount:'any',maxPlayers:8});
-describe('one staged trade-options commit',()=>{
+describe('visible, validated trade search settings',()=>{
  it('invalidates pending schedule work when resetting the search to the whole league',()=>{
   const state={...shop(),horizon:'next4',scheduleRequest:4,scheduleLoading:true,scheduleError:true};resetTradeSearch(state);
   expect(state).toMatchObject({scheduleRequest:5,scheduleLoading:false,scheduleError:false,horizon:'season',partnerId:'all'});
@@ -20,7 +20,7 @@ describe('one staged trade-options commit',()=>{
  it('shows removable active options without manufacturing a restriction for defaults',()=>{
   const state=shop();expect(tradeOptionsChips(state,pool)).toEqual([]);
   applyTradeOptions(state,{...state,excludedSendIds:['wr'],receivePositions:['RB','WR'],maxPlayers:4,horizon:'next4'},{team,pool});
-  const html=tradeOptionsMarkup(state,pool);expect(html).toContain('data-tb-options');expect(html).toContain('data-tb-remove-filter="protect:wr"');expect(html).toContain('Keep Wide Receiver');expect(html).toContain('Up to 4 players');expect(html).toContain('RB + WR');
+  const html=tradeOptionsMarkup(state,pool);expect(html).toContain('data-tb-option="goal"');expect(html).toContain('data-tb-remove-filter="protect:wr"');expect(html).toContain('Keep Wide Receiver');expect(html).toContain('value="4" selected>4');expect(html).toContain('RB + WR');
  });
  it('does not accept forged goals, horizons, sizes or package counts',()=>{
   const state=shop();applyTradeOptions(state,{receivePositions:[],excludedSendIds:['other'],maxPlayers:999,sendCount:'oops',receiveCount:'-3',goal:'invented',horizon:'never'},{team,pool});
