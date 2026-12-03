@@ -44,17 +44,17 @@ with sync_playwright() as p:
     }''',route)
     page.wait_for_function('''()=>{
      const active=document.querySelector('#tabbar .on'),marker=getComputedStyle(document.querySelector('#tabbar'),'::before');
-     return active&&marker.backgroundColor===getComputedStyle(active).color&&Math.abs(new DOMMatrix(marker.transform).m41-active.offsetLeft)<1;
+     return active&&marker.backgroundImage!=="none"&&Math.abs(new DOMMatrix(marker.transform).m41-active.offsetLeft)<1;
     }''')
     result=page.evaluate('''()=>{
      const header=document.querySelector('.topbar'),bar=document.querySelector('#tabbar'),active=bar.querySelector('.on'),marker=getComputedStyle(bar,'::before'),ink=getComputedStyle(active).color;
-     return {header:header.getBoundingClientRect().height,nav:bar.getBoundingClientRect().height,headerControls:[...header.querySelectorAll('.topbar-actions>button')].map(e=>{const b=e.getBoundingClientRect();return {left:b.left,right:b.right,height:b.height}}),labelsFit:[...bar.querySelectorAll('a>span,.tabmore>span')].every(e=>{const a=e.parentElement.getBoundingClientRect(),b=e.getBoundingClientRect();return b.left>=a.left-.5&&b.right<=a.right+.5}),targets:[...bar.querySelectorAll('a,.tabmore')].every(e=>e.getBoundingClientRect().height>=44),markerVisible:marker.display==='block'&&Number(marker.opacity)>0,markerMatches:marker.backgroundColor===ink,markerHeight:parseFloat(marker.height),markerWidth:parseFloat(marker.width),targetWidth:active.offsetWidth,overflow:document.documentElement.scrollWidth>innerWidth+1};
+     return {header:header.getBoundingClientRect().height,nav:bar.getBoundingClientRect().height,headerControls:[...header.querySelectorAll('.topbar-actions>button')].map(e=>{const b=e.getBoundingClientRect();return {left:b.left,right:b.right,height:b.height}}),labelsFit:[...bar.querySelectorAll('a>span,.tabmore>span')].every(e=>{const a=e.parentElement.getBoundingClientRect(),b=e.getBoundingClientRect();return b.left>=a.left-.5&&b.right<=a.right+.5}),targets:[...bar.querySelectorAll('a,.tabmore')].every(e=>e.getBoundingClientRect().height>=44),markerVisible:marker.display==='block'&&Number(marker.opacity)>0,markerMatches:marker.backgroundImage!=="none"&&parseFloat(marker.borderTopWidth)===1,targetHeight:active.offsetHeight,markerHeight:parseFloat(marker.height),markerWidth:parseFloat(marker.width),targetWidth:active.offsetWidth,overflow:document.documentElement.scrollWidth>innerWidth+1};
     }''')
     assert result['header']==(56 if width<=360 else 64),(mode,width,route,result)
     assert 44<=result['nav']<=(50 if width>=900 else 60),(mode,width,route,result)
     assert result['labelsFit'] and result['targets'] and not result['overflow'],(mode,width,route,result)
     assert all(c['height']>=44 and c['left']>=0 and c['right']<=width for c in result['headerControls']),result
-    assert result['markerVisible'] and result['markerMatches'] and result['markerHeight']==3 and abs(result['markerWidth']-result['targetWidth'])<1,result
+    assert result['markerVisible'] and result['markerMatches'] and abs(result['markerHeight']-(result['targetHeight']-8))<1 and abs(result['markerWidth']-(result['targetWidth']-8))<1,result
     dimensions={k:result[k] for k in ['header','nav','headerControls']}
     if reference is None:reference=dimensions
     assert dimensions==reference,(mode,width,route,'Shared chrome changed across routes')
