@@ -1,3 +1,84 @@
+# Studio Daily Home — v1.621.0
+
+final result: passed
+
+Integration follow-up: shared stadium-light positioning also covers older Home
+preview contexts; 96 broadcast layouts plus 60 enlarged layouts pass. The review
+fixtures now import current navigation/playoff helpers and verify the existing
+two-tab Sportsbook lineboard, single-line team names, claim and slip behavior,
+instead of expecting the retired NFL props screen. The first-launch fixture now
+mocks the HTTP boundary for the bundled SDK as well as source imports; real
+startup, compact catalog reuse, fallback, focus refresh and reel cleanup pass.
+
+## Selected visual target
+
+The second displayed image in the most recent dashboard ideation set:
+`/workspace/generated_images/exec-7d7500a9-12df-4a54-9f6c-627df476c7e6.png`.
+This is the open stadium broadcast, flat two-team matchup, compact circular
+playoff accent and small next-move action. It is not either earlier option 2.
+Source dimensions are 852×1846, compared at a 390×844 CSS viewport.
+
+## Implementation and comparison
+
+Home now leads with a panoramic broadcast, then Your week / League. Your week
+contains the real matchup, a compact playoff link and the current advice/action;
+League contains the existing power rankings. Highlights, detailed Week Ahead,
+league news, injuries and archive remain below, with Wall last. Live refreshes
+retain nodes and selection. Back restores the visit’s tab; fresh navigation
+starts on Your week. Existing section links reveal a hidden target panel before
+scrolling. Matchup entry includes the exact season, week and matchup ID.
+
+Barlow Condensed ExtraBold Italic matches the editorial headline; Inter remains
+the interface face. Actual member/Sleeper image preferences and the existing
+round DFL seal remain. Two individually generated transparent WebP assets create
+the portrait and stadium light; a small decorative ring accompanies the actual
+playoff percentage. The ring does not encode probability. Long percentages use
+a smaller value to fit. New artwork plus ring/font total 256,730 bytes versus
+the old hero alone at 572,870 bytes. Assets and font are precached.
+
+The shared moving selection controller drives the crimson dashboard pill and
+its swipe behavior; the common bottom-nav surface now has the matching soft
+rim. No timer or scroll-frame visual loop was added. Existing reduced/off
+motion and native keyboard controls are retained. The typography-size probe
+lets the broadcast remeasure changes to rem size even when its fixed outer box
+would otherwise hide the change. Measurement reserves the transport padding,
+so longer daily sayings do not run beneath the controls.
+
+Intentional production differences from the illustrative source: the daily
+saying continues to change on the Chicago calendar, scores/odds/advice are live
+rather than the mock’s sample values, and the optional existing trade alert and
+anniversary marker remain. The complete ten-story deck retains pause, previous,
+next and story selection rather than showing only three decorative dots. Theme
+Light keeps the same composition with its Medicine Wheel cream and readable
+red tokens. Detailed roster advice is retained rather than replaced by a fixed
+“Find a fair offer” message. The advice heading/action align side by side and
+stack when text is enlarged.
+
+## Findings and verification
+
+Corrected an inherited yellow marker rule overriding the intended crimson
+selection; removed the old square bottom-nav override. Reflowed large text,
+kept team rows single-line with titles, and fixed the long-headline/transport
+overlap. Current screenshots are under `/workspace/dfl-soft-halo-1621/`:
+checked390, release320, final768, and final390 (shared Clubhouse/Book checks).
+All ten broadcast stories were exercised in Light/Dark (release390).
+
+Reviewed source and actual compiled Light/Dark at 320/390/768px, enlarged text,
+selected League and Your week, optional alert, artwork fading, press/selection
+states and common nav. Tested rapid tab changes, keyboard selection, correct
+Clubhouse handoff, hidden-section reveal, Back/fresh defaults and shared page
+refresh behavior. No horizontal overflow or browser errors in completed runs.
+No remaining actionable P0/P1/P2 findings. Finite transitions were checked in
+headless Chromium; physical-device animation pacing and battery profiling
+remain follow-up measurements. Release/name/theme/type/build and full/focused
+regression checks are recorded alongside captures. All 337 files / 2,835 tests
+passed; focused checks were repeated after the final layout fix. The final
+320/390px checks (checked320/checked390) verify normal and enlarged headlines
+stay above their transport controls. Startup remains 3 modules
+and Home 4.
+
+---
+
 # DFL Rule Book — selected cover and chapter reader
 
 Source visual truth: the user-approved combined mock in this conversation

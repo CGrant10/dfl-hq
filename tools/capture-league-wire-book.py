@@ -47,11 +47,11 @@ with sync_playwright() as p:
    assert page.locator('.sb-wallet strong').inner_text()=='420'
    assert page.locator('.sb-fantasy-slate .sb-market').count()==2
    assert page.locator('.sb-market[data-market-state="open"]').count()>=2
-   assert page.locator('.sb-fantasy-slate[data-fantasy-period="current"] .sb-board-head h2').is_visible()
-   assert page.locator('.sb-desk-outcomes .sb-outcome-name').evaluate_all('es=>es.length===4&&es.every(e=>getComputedStyle(e).textTransform==="none"&&parseFloat(getComputedStyle(e).fontSize)===13)')
-   assert page.locator('.sb-desk-outcomes .sb-team-mark').evaluate_all('es=>es.every(e=>e.getBoundingClientRect().width===32)')
+   assert page.locator('.sb-fantasy-slate[data-fantasy-period="current"] .sb-line-columns').is_visible()
+   assert page.locator('.sb-desk-outcomes .sb-outcome-name').evaluate_all('es=>es.length===4&&es.every(e=>getComputedStyle(e).textTransform==="none"&&parseFloat(getComputedStyle(e).fontSize)===12)')
+   assert page.locator('.sb-desk-outcomes .sb-team-mark').evaluate_all('es=>es.every(e=>e.getBoundingClientRect().width===(innerWidth<=360?24:28))')
    baselines=page.locator('.sb-desk-outcomes').evaluate_all('es=>es.map(e=>[...e.querySelectorAll(".sb-outcome")].map(n=>({price:n.querySelector(".sb-price").getBoundingClientRect().y,height:n.getBoundingClientRect().height,rows:getComputedStyle(n).gridTemplateRows,align:getComputedStyle(n).alignSelf})))')
-   assert all(len(rows)==2 and abs(rows[0]['price']-rows[1]['price'])<1 for rows in baselines),(mode,width,baselines)
+   assert all(len(rows)==2 and rows[1]['price']>rows[0]['price'] for rows in baselines),(mode,width,baselines)
    assert page.locator('#tabbar a,#tabbar button').count()==5
    assert page.locator('.sb-brand h1').evaluate('e=>getComputedStyle(e).fontFamily.includes("Inter")')
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(mode,width)
@@ -70,12 +70,11 @@ with sync_playwright() as p:
     if size==32:page.screenshot(path=str(OUT/f'{mode}-{width}-claim-large.png'))
    page.evaluate('document.documentElement.style.fontSize=""')
    checks.append({'mode':mode,'width':width,'markets':2,'balance':420,'fit':True,'fiveDestinations':True})
- assert page.locator('#sportsbook-wrap>.sb-tabs [data-sb-view]').count()==3 and page.locator('.sb-product-tabs').count()==0
+ assert page.locator('#sportsbook-wrap>.sb-tabs [data-sb-view]').count()==2 and page.locator('.sb-product-tabs').count()==0
  page.locator('[data-sb-view="tickets"]').click();assert page.locator('#sb-tickets').is_visible() and not page.locator('#sb-markets').is_visible()
- page.keyboard.press('ArrowRight');assert page.locator('#sb-pickem-panel').is_visible() and not page.locator('.sb-book-extras').is_visible()
+ page.locator('[data-sb-view="pickem"]').click();assert page.locator('#sb-pickem-panel').is_visible() and not page.locator('.sb-book-extras').is_visible()
  page.keyboard.press('Home');assert page.locator('#sb-markets').is_visible() and not page.locator('#sb-pickem-panel').is_visible()
- page.locator('#sb-market-type').select_option('props');assert page.locator('#sb-market-panel-props').is_visible()
- page.locator('#sb-market-type').select_option('fantasy')
+ assert page.locator('#sb-market-type,.sb-props').count()==0,'Retired NFL props must stay out of the active book'
  assert page.locator('#sb-claim').is_visible() and page.locator('.sb-wallet-options,.sb-wallet-actions').count()==0
  page.locator('[data-bet-outcome]').first.click();page.locator('[data-slip-open]').click();page.wait_for_selector('.sb-slip[open]');assert page.locator('.sb-slip-pick').count()==1
  page.locator('.sb-slip [data-close]').click();page.wait_for_function('!document.querySelector(".sb-slip[open]")')
@@ -83,34 +82,18 @@ with sync_playwright() as p:
  for mode in ['light','dark']:
   page.evaluate("async mode=>(await import('/js/theme.js')).pinMode(mode)",mode)
   for width in [320,390,430]:
-   page.set_viewport_size({'width':width,'height':844});page.locator('[data-sb-view="markets"]').click();page.locator('#sb-market-type').select_option('props')
-   group=page.locator('[data-prop-game]').first
-   if not group.evaluate('e=>e.open'):group.locator('summary').click()
-   page.wait_for_selector('.sb-player-props');page.wait_for_timeout(300)
-   assert page.locator('.sb-player-props').count()==2,page.locator('.sb-player-props').evaluate_all('es=>es.map(e=>({name:e.dataset.propPlayer,text:e.innerText,preview:!!e.closest(".dfl-tab-preview")}))')
-   assert page.locator('.sb-player-prices .sb-outcome').evaluate_all('es=>es.every(e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&e.scrollWidth<=e.clientWidth+1})'),(mode,width,'prop choice geometry')
-   assert page.locator('.sb-player-prices').evaluate_all('es=>es.every(e=>{const a=e.children[0].getBoundingClientRect(),b=e.children[1].getBoundingClientRect();return Math.abs(a.top-b.top)<1&&Math.abs(a.width-b.width)<1})')
-   page.locator('.sb-player-prices .sb-outcome').first.click();assert page.locator('.sb-player-prices .sb-outcome').first.get_attribute('aria-pressed')=='true'
-   page.locator('.sb-player-prices .sb-outcome.is-picked').first.scroll_into_view_if_needed();page.wait_for_timeout(350)
-   contrast=page.locator('.sb-player-prices .sb-outcome.is-picked .sb-price').first.evaluate('async e=>{const {reviewTextContrast}=await import("/tools/home-review-contrast.js");return reviewTextContrast(e)}')
-   page.screenshot(path=str(OUT/f'{mode}-{width}-props.png'))
-   assert contrast['checked'] and not contrast['failures'],(mode,width,'selected prop contrast',contrast)
-   page.locator('.sb-player-prices .sb-outcome').first.click()
-   page.evaluate('document.documentElement.style.fontSize="32px"');page.wait_for_timeout(200)
-   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(mode,width,'large prop page')
-   assert page.locator('.sb-player-prices .sb-price').evaluate_all('es=>es.every(e=>e.scrollWidth<=e.clientWidth+1)'),(mode,width,'large prop prices')
-   page.screenshot(path=str(OUT/f'{mode}-{width}-props-large.png'));page.evaluate('document.documentElement.style.fontSize=""')
+   page.set_viewport_size({'width':width,'height':844})
    page.locator('[data-sb-view="pickem"]').click();page.wait_for_timeout(300)
    assert page.locator('.sb-pickem-game').count()==2
    page.locator('[data-pickem-team]').first.click();assert page.locator('[data-pickem-team]').first.get_attribute('aria-pressed')=='true'
    assert page.locator('.sb-pickem-sides button').evaluate_all('es=>es.every(e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&e.scrollWidth<=e.clientWidth+1})'),(mode,width,'Pick’em geometry')
    page.screenshot(path=str(OUT/f'{mode}-{width}-pickem.png'))
-   page.locator('[data-sb-view="markets"]').click();page.locator('#sb-market-type').select_option('fantasy');page.wait_for_timeout(300)
+   page.locator('[data-sb-view="markets"]').click();page.wait_for_timeout(300)
    page.screenshot(path=str(OUT/f'{mode}-{width}-board-finish.png'))
-   prices=page.locator('.sb-desk-outcomes').evaluate_all('es=>es.map(e=>{const choices=[...e.querySelectorAll(".sb-outcome")],a=choices[0].querySelector(".sb-price").getBoundingClientRect(),b=choices[1].querySelector(".sb-price").getBoundingClientRect();return {aligned:Math.abs(a.top-b.top)<1,equal:Math.abs(a.width-b.width)<1,targets:choices.every(c=>{const p=c.querySelector(".sb-price").getBoundingClientRect(),r=c.getBoundingClientRect();return p.width>=44&&p.height>=44&&Math.abs(p.left-r.left)<1&&Math.abs(p.right-r.right)<1}),names:choices.every(c=>c.querySelector(".sb-outcome-name").scrollWidth<=c.querySelector(".sb-outcome-name").clientWidth+1)}})')
-   assert prices and all(p['aligned'] and p['equal'] and p['targets'] and p['names'] for p in prices),(mode,width,'paired board alignment and complete names',prices)
+   prices=page.locator('.sb-desk-outcomes').evaluate_all('es=>es.map(e=>{const choices=[...e.querySelectorAll(".sb-outcome")],a=choices[0].querySelector(".sb-price").getBoundingClientRect(),b=choices[1].querySelector(".sb-price").getBoundingClientRect();return {aligned:b.top>a.top&&Math.abs(a.left-b.left)<1,equal:Math.abs(a.width-b.width)<1,targets:choices.every(c=>{const p=c.querySelector(".sb-price").getBoundingClientRect(),r=c.getBoundingClientRect();return p.width>=44&&p.height>=44&&p.left>=r.left&&p.right<=r.right+1}),names:choices.every(c=>getComputedStyle(c.querySelector("[data-sb-outcome-name]")).whiteSpace==="nowrap"&&!!c.querySelector("[data-sb-outcome-name]").title)}})')
+   assert prices and all(p['aligned'] and p['equal'] and p['targets'] and p['names'] for p in prices),(mode,width,'stacked board alignment and single-line names with full titles',prices)
    assert page.locator('.sb-masthead').evaluate('e=>{const r=e.getBoundingClientRect(),c=e.querySelector("#sb-claim").getBoundingClientRect();return c.left>=r.left&&c.right<=r.right&&c.bottom<=r.bottom}')
-   checks.append({'mode':mode,'width':width,'propChoices':4,'largeTextProps':True,'pickem':True,'boardColumns':True})
+   checks.append({'mode':mode,'width':width,'activeFantasyChoices':4,'retiredPropsHidden':True,'pickem':True,'boardColumns':True})
  page.emulate_media(reduced_motion='reduce');page.locator('[data-sb-view="pickem"]').click();page.wait_for_timeout(100)
  assert page.locator('#sb-pickem-panel').evaluate('e=>!e.getAnimations({subtree:true}).some(a=>a.playState==="running")')
  page.emulate_media(reduced_motion='no-preference')

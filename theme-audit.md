@@ -3896,3 +3896,42 @@ battery profiling remain unmeasured. Evidence: `/workspace/dfl-playoff-1620/`
 (final320/390/768, review390, full-test and check logs).
 
 final result: passed
+
+
+## 2026-12-03 — 1.621.0 Studio Daily dashboard
+
+Implemented the user-selected latest option 2, the open stadium Home mock
+(`/workspace/generated_images/exec-7d7500a9-12df-4a54-9f6c-627df476c7e6.png`).
+Home leads with the broadcast, followed by Your week / League. Your week keeps
+actual matchup totals, a compact playoff link and current roster advice;
+League contains the existing rankings. Lower Home features remain, with Wall
+last. Current dates, daily sayings, photos, projections, odds and action links
+continue to come from their original sources. The alert and anniversary stay.
+
+Shared Medicine Wheel tokens drive Light/Dark, crimson selected controls and
+readable status text. Generated transparent player/stadium assets replace the
+old splatter hero; no shield branding or replacement member mascots were added.
+New artwork/ring/font total256,730 bytes versus572,870 for the former hero alone.
+Inter UI and a self-hosted licensed Barlow Condensed italic headline follow the
+selected source. The shared tab/swipe controller supplies the moving selection;
+the common nav uses its existing moving surface with a matching soft rim.
+
+Reviewed compiled Light/Dark at320/390/768px, 200% text and reduced motion,
+including alert visible/dismissed, both dashboard tabs, next move, playoff status,
+all10 broadcast stories and shared Clubhouse/Book navigation. Corrected inherited
+square/yellow selection rules, kept long team names single-line, aligned advice
+with its action, and reserved the broadcast transport area for longer sayings.
+A rem-size observer lets enlarged text remeasure even in a fixed-height stage.
+Both normal/enlarged headlines now remain above the transport. Larger percentages
+fit their decorative ring without implying a measured chart.
+
+Tested keyboard/rapid tab switching, correct matchup route, section links into
+hidden panels, Back tab restoration, fresh-entry defaults and background refresh
+on shared pages. No horizontal overflow or browser errors in final captures.
+337 files /2,835 tests passed; focused regressions repeated after the layout fix.
+Release, name, theme, type and build checks passed. Startup remains3 modules and
+Home4. Physical-device motion pacing and battery measurement remain unverified.
+Evidence: `/workspace/dfl-soft-halo-1621/` (checked320/390, final768,
+release390 stories, final390 Clubhouse/Book, full-final and check logs).
+
+final result: passed
