@@ -1,3 +1,67 @@
+# Studio visual system — v1.622.0
+
+final result: passed
+
+The approved reference is the Studio Daily dashboard shipped in 1.621.0,
+selected from `exec-7d7500a9-12df-4a54-9f6c-627df476c7e6.png`. This extends that
+visual direction into the existing production app; it is not a new prototype.
+Current before/after captures are in `/workspace/dfl-studio-system-1622/`.
+
+## Reviewed steps
+
+1. **Update, retry and handoff — passed.** The previous screen used its own
+   Rajdhani typography, fixed black palette and oversized shield/button spacing.
+   The new plate uses the dashboard's editorial face, Inter controls, compact
+   shield, crimson action, shared theme tokens and a masked soft halo. Light
+   gets readable pre-boot ink before the app's theme module runs. The shield
+   axis, logo-glow timing and actual installation/readiness logic are retained.
+   Evidence: `update-before/gate-{light,dark}.png` and
+   `update-checked/gate-{light,dark}.png`; enlarged-text screens and handoff JSON
+   are in `update-checked/`. Minimum measured text contrast 5.88:1, controls
+   reachable at 320px/200% text, no stale chrome or console errors. Installation
+   took 2.07s/1.59s locally; the deliberate 3.5s app stub delay remains separate.
+2. **Entire broadcast — passed.** Later slides previously had a hard top rule,
+   small headings and unrelated empty layouts. They now share the opener's
+   stadium-light asset, editorial headings, open canvas and deliberate score/
+   figure hierarchy. Championship and Chip Eater artwork remains a complete
+   contained illustration, separate from the headline and action. Trade routing,
+   injury controls, real metrics, daily sayings and exact destinations remain.
+   Evidence: `before/390-*-story-*.png`, `after390/390-*-story-*.png` and
+   `fixtures/wide-*.png`. The Studio fixture passes 96 normal plus 60 enlarged
+   layouts including long names, three-team receipts, injury lists and records;
+   stage height stays fixed during rotation. Contrast, touch targets, no text/
+   art intersections, native swipes, manual reversal and reduced motion pass.
+3. **Clubhouse, Trade, Sportsbook, Analyzer, Profile and History — passed.**
+   Shared page titles, edge spacing, 44px actions and crimson moving surfaces
+   replace mixed underline/box treatments. Clubhouse's controller measures the
+   full marker and animates from its visible bounds, avoiding a vertical jump.
+   Evidence: `before/`, `final320/`, `final390/` and `motion-checked/`. Real
+   compiled pages pass in both themes, with no horizontal overflow or uncaught
+   errors. Rapid reversal, a level Clubhouse marker throughout motion, reduced
+   motion, Back restoration and fresh navigation defaults pass.
+4. **Secondary pages — passed.** Activity, Finances, Calendar, Polls, Proposals,
+   Wall, Keepers and the Arena lobby retain their content and purpose while
+   adopting shared controls/type. The official rulebook keeps its book layout.
+   Evidence: `secondary/`, `secondary-contact.png` and `final320/*-rules.png`.
+   Empty/populated states fit mobile edges in Light and Dark. The Arena change
+   is lobby typography; race rendering and camera behavior are preserved.
+
+## Scope and limits
+
+No new artwork download or timer was added: the stadium art is reused and the
+font was already supplied/precached. Shared CSS remains one request. All 337 files /2,836 tests and the release,
+theme, name, type and build checks pass. Startup remains 3 compiled modules
+and Home 4. The updated broadcast fixture is now also
+part of CI. The contrast helper counts the real moving surface only when its
+painted bounds cover text; gradients and imagery also received visual review.
+
+Physical-device Safari pacing and battery consumption were not measured.
+WebKit masks are included for soft edges. No league/provider data was changed.
+The captured views and deterministic fixtures cover the named states, not every
+possible future message, injury or league record.
+
+---
+
 # Studio Daily Home — v1.621.0
 
 final result: passed
