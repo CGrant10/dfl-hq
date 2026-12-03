@@ -17,6 +17,7 @@ window.rows=people.map(m=>({roster_id:m.id,matchup_id:Math.ceil(m.id/2),points:1
 window.week={season:2026,week:7,leagueId:'fixture',completed:true,voteClosesAt:'2026-12-01T00:00:00Z',games:Array.from({length:6},(_,i)=>({matchup_id:i+1,user1:String(i*2+1),user2:String(i*2+2),roster1:i*2+1,roster2:i*2+2,score1:100+i*2+1,score2:100+i*2+2}))};
 const table=name=>name==='app_settings'?[]:name==='members'?people:name==='sleeper_leagues'?[{season:2026,sleeper_league_id:'fixture',scoring_settings:{rec:1},status:'in_season'}]:name==='sleeper_rosters'?rows.map(r=>({...r,season:2026,sleeper_user_id:String(r.roster_id)})):name==='nfl_highlight_clips'?(window.launchHighlightRows||[]):name==='nfl_player_directory'?(catalogMissing?null:{players:catalog,fetched_at:new Date().toISOString()}):[];
 const rpc=name=>name==='home_bootstrap'?{events:[],announcements:[],polls:[],leagues:[{season:2026,sleeper_league_id:'fixture',status:'in_season'}],golf:[],standings:[],golf_done:[]}:name==='clubhouse_week_index'?[{season:2026,week:7,completed:true}]:name==='clubhouse_week_data'?week:name==='nfl_live_week'?[]:null;
+window.fixtureTable=name=>{if(name==='nfl_player_directory')catalogReads++;return table(name)};window.fixtureRpc=rpc;
 const builder=(data,object=false)=>{const q={then:(a,b)=>Promise.resolve({data,error:null}).then(a,b)};for(const name of ['select','order','limit','eq','neq','gte','gt','lte','lt','in','not','is','match','range','abortSignal','contains'])q[name]=()=>q;q.single=q.maybeSingle=()=>q;for(const name of ['insert','update','upsert','delete'])q[name]=()=>builder(null);return q};
 window.fixtureDb={from:name=>{if(name==='nfl_player_directory')catalogReads++;return builder(table(name))},rpc:name=>builder(rpc(name)),functions:{invoke:async()=>({data:null,error:null})},channel:()=>{const c={on:()=>c,subscribe:()=>c,track:async()=>{},presenceState:()=>({})};return c},removeChannel:async()=>{}};
 for(const event of ['dfl:app-ready','dfl:route-performance'])addEventListener(event,e=>bootEvents.push({event,at:performance.now()}));
@@ -29,6 +30,17 @@ with sync_playwright() as p:
  for route in ['', '#/home']:
   c=browser.new_context(viewport={'width':390,'height':844},has_touch=True,service_workers='block');c.add_init_script(fixture)
   c.route('**/npm/@supabase/supabase-js@*/+esm',lambda r:r.fulfill(content_type='text/javascript',headers={'Access-Control-Allow-Origin':'*'},body='export const createClient=()=>window.fixtureDb;'))
+  # Compiled releases bundle the SDK. Intercept its HTTP boundary as well as
+  # the source-module import, keeping this fixture isolated in both builds.
+  def database(r):
+   path=r.request.url.split('/rest/v1/',1)
+   if len(path)==2:
+    name=path[1].split('?',1)[0]
+    data=r.request.frame.page.evaluate('(name)=>fixtureRpc(name.slice(4))' if name.startswith('rpc/') else '(name)=>fixtureTable(name)',name)
+    if 'vnd.pgrst.object+json' in r.request.headers.get('accept','') and isinstance(data,list):data=data[0] if data else None
+    return r.fulfill(content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},body=json.dumps(data))
+   return r.fulfill(content_type='application/json',headers={'Access-Control-Allow-Origin':'*'},body='null')
+  c.route('https://*.supabase.co/**',database)
   def provider(r):
    url=r.request.url
    if url.endswith('/players/nfl'):

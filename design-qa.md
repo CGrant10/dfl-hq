@@ -6,7 +6,9 @@ Integration follow-up: shared stadium-light positioning also covers older Home
 preview contexts; 96 broadcast layouts plus 60 enlarged layouts pass. The review
 fixtures now import current navigation/playoff helpers and verify the existing
 two-tab Sportsbook lineboard, single-line team names, claim and slip behavior,
-instead of expecting the retired NFL props screen.
+instead of expecting the retired NFL props screen. The first-launch fixture now
+mocks the HTTP boundary for the bundled SDK as well as source imports; real
+startup, compact catalog reuse, fallback, focus refresh and reel cleanup pass.
 
 ## Selected visual target
 
