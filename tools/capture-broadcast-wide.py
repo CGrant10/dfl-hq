@@ -17,6 +17,8 @@ with sync_playwright() as p:
  page=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.route('https://**/*',lambda r:r.fulfill(content_type='image/png',body=(ROOT/'tools/fixtures/player-portrait.png').read_bytes()) if 'sleepercdn.com/' in r.request.url else r.abort())
  page.goto('http://127.0.0.1:'+str(server.server_port)+'/',wait_until='domcontentloaded');page.wait_for_function('!!window.reviewDeck');page.evaluate('document.fonts.ready')
+ if os.environ.get('DFL_STUDIO_REVIEW'):
+  page.evaluate('''async()=>{window.reviewStudio=true;const css=document.createElement('link');css.rel='stylesheet';css.href='/css/home-studio.css';await new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=reject;document.head.append(css)});await document.fonts.ready}''')
  page.evaluate('''async()=>{
   reviewStage.stop();typeof reviewPageMotion==='function'?reviewPageMotion():reviewPageMotion?.stop?.();reviewInjuryPanel?.stop();reviewWeekFlow?.stop();reviewVfx?.stop();
   const {renderStage,startStage}=await import('./js/broadcast-stage.js');
@@ -31,6 +33,7 @@ with sync_playwright() as p:
   artDeck.unshift(reviewDeck[0]);artDeck.push(reviewDeck.find(s=>s.id==='fixture:archive-record'),reviewDeck.find(s=>s.generator==='nextMove'),reviewDeck.find(s=>s.id==='fixture:golf'),{...champ,key:'long',headline:'The Bastards of the Very Long Championship Team Name'},{key:'news',kind:'news',treatment:'announcement',kicker:'LEAGUE NEWS',headline:'The league gets the last word.',body:'Weekly awards, matchup conversations and the stories everyone will be talking about.',href:'#/clubhouse'},{key:'season',kind:'season',figure:10,headline:'Seasons',subtitle:'2017 → 2026',href:'#/history'});
   artDeck.push({key:'player-news',kind:'news',kicker:'LEAGUE WIRE',headline:'A statement week.',body:'One performance. A whole league talking.',image:'tools/fixtures/player-portrait.png',href:'#/clubhouse?season=2026&week=5&tab=leaders'});
   const view=document.querySelector('#view');view.innerHTML='<div id="home-wrap" data-home-layout="wire" data-home-edition="sports-desk"><div class="home-frontpage"><div class="home-broadcast"></div></div></div>';
+  if(window.reviewStudio)document.querySelector('#home-wrap').dataset.homeStudio='';
   document.querySelector('.home-broadcast').innerHTML=renderStage(artDeck,{editorial:true,wide:true});
   window.artStage=startStage(document.querySelector('[data-bx-stage]'),artDeck);artStage.suspend('art-review',true);scrollTo(0,0);
  }''')
@@ -43,7 +46,7 @@ with sync_playwright() as p:
     slide=page.locator('.bx-layer>.bx-slide:not(.bx-leaving)');stage=page.locator('[data-bx-stage]')
     metrics=slide.evaluate('''e=>{
      const r=e.getBoundingClientRect(),s=e.closest('.bx-stage'),transport=s.querySelector('.bx-controls').getBoundingClientRect(),art=e.querySelector('.bx-brief-art,.bx-brief-number,.bx-brief-value')?.getBoundingClientRect();
-     const children=[...e.children].filter(n=>n.getClientRects().length&&getComputedStyle(n).clipPath!=='inset(50%)'&&!n.matches('.bx-home-art,.bx-home-shade,.bx-home-lights')),copy=[...e.querySelectorAll(':scope>.bx-kicker,:scope>.bx-head,:scope>.bx-brief-body,:scope>.bx-brief-action')];
+     const children=[...e.children].filter(n=>n.getClientRects().length&&getComputedStyle(n).clipPath!=='inset(50%)'&&!n.matches('.bx-home-art,.bx-home-shade,.bx-home-lights,.bx-brief-stadium')),copy=[...e.querySelectorAll(':scope>.bx-kicker,:scope>.bx-head,:scope>.bx-brief-body,:scope>.bx-brief-action')];
      return {children:children.map(n=>({class:n.className,rect:n.getBoundingClientRect().toJSON(),scroll:[n.scrollWidth,n.scrollHeight],client:[n.clientWidth,n.clientHeight]})),bounds:r.toJSON(),transport:transport.top,headline:e.querySelector('h2')?.textContent,height:s.clientHeight,cardWidth:r.width,cardHeight:r.height,overflow:document.documentElement.scrollWidth>innerWidth+1,within:children.every(n=>{const b=n.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=Math.min(r.bottom,transport.top)+1&&n.scrollWidth<=n.clientWidth+1}),separated:!art||copy.every(n=>{const b=n.getBoundingClientRect();return b.right<=art.left+1||b.left>=art.right-1||b.bottom<=art.top+1||b.top>=art.bottom-1}),artContained:[...e.querySelectorAll('.bx-brief-art>img')].every(n=>n.complete&&n.naturalWidth>0&&getComputedStyle(n).objectFit==='contain'),headFont:parseFloat(getComputedStyle(e.querySelector('h2')).fontSize)};
     }''')
     page.screenshot(path=str(OUT/f'wide-{mode}-{width}-{i}.png'))
@@ -68,7 +71,7 @@ with sync_playwright() as p:
     targets=stage.locator('[data-bx-step],[data-bx-pause],.bx-story-picker>summary').evaluate_all('nodes=>nodes.every(n=>n.getBoundingClientRect().width>=43.5&&n.getBoundingClientRect().height>=43.5)')
     assert targets,(mode,width,i,'small transport target')
     assert stage.locator('.bx-page-count').inner_text()==f'{i+1} / {page.locator("[data-bx-go]").count()}',(mode,width,i,'story counter lost the active slide')
-    assert metrics['height']<=(290 if width<700 else 350),(mode,width,i,'too tall',metrics)
+    assert metrics['height']<=(390 if os.environ.get('DFL_STUDIO_REVIEW') else 290 if width<700 else 350),(mode,width,i,'too tall',metrics)
     if i:assert metrics['cardWidth']+1>metrics['cardHeight']*1.3,(mode,width,i,'not wide',metrics)
     if height is None:height=metrics['height']
     assert metrics['height']==height,'Rotation moved the page'
@@ -108,13 +111,15 @@ with sync_playwright() as p:
     result=page.locator('.bx-layer>.bx-slide:not(.bx-leaving)').evaluate('''e=>{
      const r=e.getBoundingClientRect(),art=e.querySelector('.bx-brief-art,.bx-brief-number,.bx-brief-value')?.getBoundingClientRect();
      const copy=[...e.querySelectorAll(':scope>.bx-kicker,:scope>.bx-head,:scope>.bx-brief-body,:scope>.bx-brief-action')];
-     const within=[...e.children].filter(n=>n.getClientRects().length&&getComputedStyle(n).clipPath!=='inset(50%)').every(n=>{const b=n.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1&&n.scrollWidth<=n.clientWidth+1});
+     const within=[...e.children].filter(n=>n.getClientRects().length&&getComputedStyle(n).clipPath!=='inset(50%)'&&!n.matches('.bx-brief-stadium')).every(n=>{const b=n.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1&&n.scrollWidth<=n.clientWidth+1});
      const separate=!art||copy.every(n=>{const b=n.getBoundingClientRect();return b.right<=art.left+1||b.left>=art.right-1||b.bottom<=art.top+1||b.top>=art.bottom-1});
      const series=e.querySelector('.bx-brief-series')?.getBoundingClientRect(),names=[...e.querySelectorAll('.bx-brief-rivals strong')];
      return {children:[...e.children].map(n=>({class:n.className,rect:n.getBoundingClientRect().toJSON(),scroll:[n.scrollWidth,n.scrollHeight],client:[n.clientWidth,n.clientHeight]})),bounds:r.toJSON(),within,separate,seriesSeparate:!series||names.every(n=>n.getBoundingClientRect().bottom<=series.top+1),overflow:document.documentElement.scrollWidth>innerWidth+1};
     }''')
     if not result['within'] or not result['separate']:page.screenshot(path=str(OUT/'enlarged-failure.png'))
     assert result['within'] and result['separate'] and result['seriesSeparate'] and not result['overflow'],(mode,font_size,i,result)
+    if os.environ.get('DFL_STUDIO_REVIEW') and page.locator('.bx-layer>.bx-slide:not(.bx-leaving) .bx-brief-package').count():
+     assert page.locator('.bx-layer>.bx-slide:not(.bx-leaving) .bx-brief-package').evaluate_all('es=>es.every(e=>e.querySelector("small").getBoundingClientRect().width>=e.getBoundingClientRect().width*.9&&e.querySelector("strong").getBoundingClientRect().width>=e.getBoundingClientRect().width*.5)'),(mode,font_size,i,'trade team or player names lost their reading width')
     if font_size==32 and i in [1,4,6,12]:page.screenshot(path=str(OUT/f'wide-{mode}-200pct-{i}.png'))
     current_height=page.locator('[data-bx-stage]').evaluate('e=>e.clientHeight')
     if enlarged_height is None:enlarged_height=current_height

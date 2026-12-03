@@ -86,5 +86,7 @@
   "css/onair-motion.css",
   "css/trade-offer-review.css",
   "css/trade-search-controls.css",
-  "css/identity-names.css"
+  "css/identity-names.css",
+  "css/studio-system.css",
+  "css/studio-broadcast.css"
 ]

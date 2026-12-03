@@ -1,5 +1,5 @@
 // Browser evidence: measure actual visible text against composited CSS surfaces.
-// Raster illustration contrast still requires the accompanying visual review.
+// Gradients and raster illustration contrast still need the visual review.
 export function reviewTextContrast(root=document.body) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 1;
@@ -33,6 +33,13 @@ export function reviewTextContrast(root=document.body) {
     let bg = [255, 255, 255];
     for (const a of ancestors.reverse()) {
       bg = over(rgba(getComputedStyle(a).backgroundColor), bg);
+      // Shared tab surfaces are siblings behind the ink. Only count a marker
+      // when its current painted bounds actually cover this text's center.
+      const marker=a.querySelector(':scope>.dfl-selection-rail,:scope>.clubhouse-tab-indicator');
+      if(marker){
+        const b=marker.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+        if(cx>=b.left&&cx<=b.right&&cy>=b.top&&cy<=b.bottom)bg=over(rgba(getComputedStyle(marker).backgroundColor),bg);
+      }
       // The Scores selector paints its moving pill behind the button, on the
       // parent's pseudo-element. Count that surface only where it covers ink.
       if(a.matches('.nfl-scores-segments')&&e.closest('button[aria-pressed="true"]')){

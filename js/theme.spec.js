@@ -1,4 +1,5 @@
 import {beforeEach,describe,expect,it,vi} from 'vitest';
+import {readFileSync} from 'node:fs';
 import {contrast} from './team-theme.js';
 const state=vi.hoisted(()=>{
  const storage=new Map(),tokens=new Map(),attrs=new Map();
@@ -43,6 +44,15 @@ describe('canonical theme preferences',()=>{
  });
 });
 describe('Medicine Wheel theme colors',()=>{
+ it('keeps Light first-paint ink and surfaces aligned with the applied theme',()=>{
+  saveMode('light');
+  const css=readFileSync(new URL('../css/studio-system.css',import.meta.url),'utf8');
+  const block=css.match(/:root\[data-mode="light"\]\s*\{([^}]+)\}/)?.[1];
+  expect(block).toBeTruthy();
+  const tokens=[...block.matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-f]{6})/gi)];
+  expect(tokens.length).toBeGreaterThanOrEqual(12);
+  for(const [,name,value] of tokens)expect(value.toUpperCase(),name).toBe(state.tokens.get(name).toUpperCase());
+ });
  it.each(['dark','light'])('%s uses Medicine fills and readable text on every base surface',mode=>{
   saveMode(mode);
   expect(state.tokens.get('--accent-fill')).toBe('#C8102E');

@@ -3935,3 +3935,32 @@ Evidence: `/workspace/dfl-soft-halo-1621/` (checked320/390, final768,
 release390 stories, final390 Clubhouse/Book, full-final and check logs).
 
 final result: passed
+
+
+## 2026-12-03 — Studio system, 1.622.0
+
+Extended the selected Home direction into all broadcast treatments, the update/
+opening screens, shared page headings, actions and tab controls. All new visual
+roles use shared theme tokens. Light's pre-boot ink/surface/accent values match
+its runtime palette; the cross-layer theme regression checks that alignment.
+Medicine Wheel remains the Light/Dark default, with no duplicate theme options.
+NFL/member identity and semantic grades/statuses retain their existing roles.
+
+Reviewed compiled mobile Light and Dark at 320px and 390px: Home's ten live
+stories, Clubhouse, Trade, Sportsbook, Analyzer, Profile, History and Rules;
+Activity, Finances, Calendar, Polls, Proposals, Wall, Keepers and Arena lobby at
+390px. Normal, selected, pressed, empty/populated, Back/fresh entry, reduced
+motion and enlarged Home text were checked. Update/retry/opening preserves the
+shield and decoded-logo sweep; contrast minimum 5.88:1, 200% type fits its scroll
+surface and keeps the action reachable. Halo masks remove rectangular edges.
+The theme-aware initial opening keeps its existing short loading bar.
+
+Studio broadcast fixtures pass 96 normal layouts and 60 enlarged layouts,
+including long names and multi-team receipts, without overlap or page movement.
+The legacy broadcast fixture and 71 tab/swipe/reversal checks also pass. Clubhouse
+marker geometry stays level during transitions and rapid reversals. No app data
+writes were used. Evidence: `/workspace/dfl-studio-system-1622/`; detailed step
+captures and limits are recorded in `design-qa.md`.
+
+Physical Safari motion and device battery usage remain unmeasured. Shared CSS
+still loads in one request; startup modules remain 3 and Home modules remain 4.
