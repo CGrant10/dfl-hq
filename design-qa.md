@@ -2,6 +2,12 @@
 
 final result: passed
 
+Integration follow-up: shared stadium-light positioning also covers older Home
+preview contexts; 96 broadcast layouts plus 60 enlarged layouts pass. The review
+fixtures now import current navigation/playoff helpers and verify the existing
+two-tab Sportsbook lineboard, single-line team names, claim and slip behavior,
+instead of expecting the retired NFL props screen.
+
 ## Selected visual target
 
 The second displayed image in the most recent dashboard ideation set:

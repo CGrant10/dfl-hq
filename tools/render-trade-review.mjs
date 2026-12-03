@@ -11,6 +11,7 @@ const receiptFixtures=[makeReceipt(receiptTx),makeReceipt({...receiptTx,transact
 const source=readFileSync(new URL('../js/pages/trade.js',import.meta.url),'utf8');
 const production=source.slice(source.indexOf('const teamName'),source.indexOf('export async function render('));
 const imports=`
+import {readPlayoffOffer} from "/js/trade-playoff-link.js";
 import {openTradeOptions,applyTradeOptions,tradeOptionsMarkup} from "/js/trade-search-options.js";
 import {readTradeWatch,writeTradeWatch,tradeWatchMarkup,tradeWatchSearch} from "/js/trade-watchlist.js";
 import {mountTradeOfferMenus} from "/js/trade-offer-menus.js";
@@ -50,7 +51,7 @@ import {createTradeOfferCatalog} from '/js/trade-offer-catalog.js';
 import {playerIdentity,playerPortrait} from '/js/player-presentation.js';
 import {teamIdentity,teamPortrait} from '/js/team-presentation.js';
 import {recommendationOutcomes,tradeModelHealth,tradeModelHealthMarkup} from '/js/trade-model-health.js';
-import {readViewMemory,writeViewMemory} from '/js/view-memory.js';
+import {pageEntry,visitMemoryName,readViewMemory,writeViewMemory} from '/js/view-memory.js';
 import {tradeDraft,restoreTradeDraft,resetTradeSearch,tradeSearchRestricted} from '/js/trade-draft.js';
 import {tradePerspective,tradeTransfers} from '/js/trade-routing.js';
 import {evaluateTradeDeal,readTradeProposals,writeTradeProposals,savedTradeProposal,restoreTradeProposal,applyTradeDeal} from '/js/trade-workspace.js';

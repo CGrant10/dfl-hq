@@ -9795,6 +9795,9 @@ body:has(.breaking-trade-dock:not([hidden])) #home-wrap :is(.home-broadcast,[dat
  #view.view #home-wrap[data-home-edition="sports-desk"] .bx-edition-progress>span { transition:none; }
 }
 
+/* Atmospheric art stays out of text flow in every Home/preview context. */
+.bx-home-feature>.bx-home-lights { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; }
+
 
 /* Source: css/clubhouse-sports-desk.css */
 /* The Home reading rhythm, applied to the live matchup workspace. */
