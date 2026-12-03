@@ -119,7 +119,7 @@ with sync_playwright() as p:
     if not result['within'] or not result['separate']:page.screenshot(path=str(OUT/'enlarged-failure.png'))
     assert result['within'] and result['separate'] and result['seriesSeparate'] and not result['overflow'],(mode,font_size,i,result)
     if os.environ.get('DFL_STUDIO_REVIEW') and page.locator('.bx-layer>.bx-slide:not(.bx-leaving) .bx-brief-package').count():
-     assert page.locator('.bx-layer>.bx-slide:not(.bx-leaving) .bx-brief-package').evaluate_all('es=>es.every(e=>e.querySelector("small").getBoundingClientRect().width>=e.getBoundingClientRect().width*.9)'),(mode,font_size,i,'trade team names lost their reading width')
+     assert page.locator('.bx-layer>.bx-slide:not(.bx-leaving) .bx-brief-package').evaluate_all('es=>es.every(e=>e.querySelector("small").getBoundingClientRect().width>=e.getBoundingClientRect().width*.9&&e.querySelector("strong").getBoundingClientRect().width>=e.getBoundingClientRect().width*.5)'),(mode,font_size,i,'trade team or player names lost their reading width')
     if font_size==32 and i in [1,4,6,12]:page.screenshot(path=str(OUT/f'wide-{mode}-200pct-{i}.png'))
     current_height=page.locator('[data-bx-stage]').evaluate('e=>e.clientHeight')
     if enlarged_height is None:enlarged_height=current_height
