@@ -1,3 +1,34 @@
+## 1.623.0 — Visible trade workbench and individual broadcast stories
+
+Reviewed Trades at 320/390px in Light/Dark, including current compiled rosters,
+200% text, selected position checkboxes, native select focus, protected-player
+search/cancel/save/reset, fresh-visit exclusions and explicit multi-team routing.
+The full search is on the page: trading identity, partner, Want/Offer targets,
+positions on both sides, goal, sender/receiver counts, eight-player limit, planning
+window, exclusions and the existing real-market link. Native controls keep their
+44px targets; the legacy negative trade margin no longer consumes the page gutter.
+Schedule updates patch the workbench in place and stale responses cannot restore
+a cancelled planning window.
+
+Reviewed all 16 broadcast compositions in both themes at 320/390/768px, plus
+20px/32px text, supplied champion/toilet illustrations, player portrait fallbacks,
+exact story links, two/three-way received packages, actual balance and score rails,
+soft glow edges, one-pass playback, reversal and reduced motion. Champion, Chip
+Eater, scouting, rivalry, results, receipts, availability, records, anniversaries,
+news and events have individual layouts within the shared Studio typography.
+The old Home danger-ink alias now inherits the real theme status ink. Shared
+semantic palette tokens remain authoritative; no duplicate theme choices or
+palette additions were introduced.
+
+The 64 Chicago-calendar daily editions were checked across both phone sizes,
+both themes and normal/200% text. Adult banter remains league-wide and deterministic
+for the day. Unit date/DST/year rollover coverage and a recurring browser check
+protect the complete daily rotation. No new animation loop, API, dependency or
+provider write was added. Evidence: /workspace/dfl-trade-broadcast-1623/.
+Physical-device battery/frame timing and spoken screen-reader output remain
+unverified; headless keyboard, focus, contrast, touch geometry and reduced-motion
+checks were exercised.
+
 ## 1.593.0 — Compact search and Don’t trade
 
 Reviewed fresh before/final search controls and roster sheets at 320/390px in

@@ -1,3 +1,29 @@
+## 1.623.0 — Search controls and story-specific broadcasts
+
+Trade filters now share one visible workbench rather than a separate settings
+sheet and nested drawers. Every previous setting is retained. Protected players
+still use the staged, searchable roster picker and persist per member/season/team.
+Positions apply to every trade leg, incompatible goals reset, package options
+honor selected anchors and all participating teams, and normal filter refreshes
+preserve connected controls and keyboard focus. Multi-team addition still enters
+the explicit routing builder. Real trades still open FantasyCalc's actual database;
+no exact-format import or new data feed is claimed.
+
+The daily opener has 64 short adult editions, changing at Chicago midnight.
+Secondary broadcasts use purpose-built compositions with supplied whole artwork,
+proper head-to-head scores, real incoming trade routes, contained scouting portraits,
+ranked injury rows, archival imagery and a separate anniversary treatment. Exact
+links and accessible trade packages remain intact. The graphic accents are
+static, masked and decorative; existing compositor swipe/settle and visibility
+controllers retain ownership of movement.
+
+Validation evidence lives in /workspace/dfl-trade-broadcast-1623/: full Vitest,
+release/theme/type/name/build checks; 116 workbench interactions; schedule
+cancellation/retry and focus checks; counteroffer/repair and complete receipt
+routing checks; 96 regular and 60 enlarged broadcast layouts; all 64 daily editions
+at 320/390px in Light/Dark and 100%/200%; read-only compiled/public Home and Trades.
+Reviewed screenshots and the physical-device limits are recorded in theme-audit.md.
+
 # Studio visual system — v1.622.0
 
 final result: passed

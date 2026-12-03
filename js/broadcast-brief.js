@@ -1,4 +1,5 @@
 import {esc} from './ui.js';
+import {teamPortrait} from './team-presentation.js';
 import {playerPortrait} from './player-presentation.js';
 const arrow='<svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg>';
 const short=value=>String(value||'').trim();
@@ -20,7 +21,7 @@ function tradePreview(story){
 }
 export function renderBroadcastBrief(item){
  if(!item)return '';
- let kind='news',heading=item.headline||'',body='',media='',detail='',decoration='',tradeSummary='',tradeReading='',action=item.actionLabel||'Read story',href=item.href||'',tag=href?'a':'section';
+ let kind=item.treatment==='event'?'event':'news',heading=item.headline||'',body='',media='',detail='',decoration='',tradeSummary='',tradeReading='',action=item.actionLabel||'Read story',href=item.href||'',tag=href?'a':'section';
  if(item.treatment==='champion'){
   kind='award';const chip=item.variant==='chip';media=art(`assets/dfl-daily-${chip?'chip-eater':'champion'}.webp`);
   const year=String(item.kicker||'').match(/\b20\d{2}\b/)?.[0];
@@ -42,12 +43,12 @@ export function renderBroadcastBrief(item){
  }else if(item.sides?.length===2){
   kind='result';action=item.kind==='golf'?'Open golf day':'View matchup';
   const values=item.sides.map(s=>s.score==null||String(s.score).trim()===''?NaN:Number(s.score)),total=values.reduce((a,b)=>a+b,0),chart=item.kind!=='golf'&&values.every(v=>Number.isFinite(v)&&v>=0)&&total>0&&item.temporal!=='upcoming';
-  body=`<div class="bx-brief-scores${chart?' bx-brief-score-chart':''}">${item.sides.map((s,i)=>`<div${s.up?' class="is-winner"':''}${chart?` style="--bx-score-share:${(values[i]/total*100).toFixed(1)}%"`:''}><strong data-ui-name title="${esc(s.name)}">${esc(s.name)}</strong><b>${esc(s.score)}</b>${chart?'<i class="bx-brief-score-rail" aria-hidden="true"></i>':''}</div>`).join('')}</div>`;
+  body=`<div class="bx-brief-scores${chart?' bx-brief-score-chart':''}">${item.sides.map((s,i)=>`<div${s.up?' class="is-winner"':''}${chart?` style="--bx-score-share:${(values[i]/total*100).toFixed(1)}%"`:''}>${s.identity?teamPortrait(s):''}<strong data-ui-name title="${esc(s.name)}">${esc(s.name)}</strong><b>${esc(s.score)}</b>${chart?'<i class="bx-brief-score-rail" aria-hidden="true"></i>':''}</div>`).join('')}</div>`;
   const scores=item.sides.map(s=>s.score===null||s.score===undefined||String(s.score).trim()===''?NaN:Number(s.score));
   if(item.kind!=='golf'&&item.temporal==='final'&&scores.every(Number.isFinite))detail=`<b>${Math.abs(scores[0]-scores[1]).toFixed(2)}</b> pt margin`;
  }else if(item.treatment==='injuries'){
   kind='injury';heading='Injury watch';tag='section';href='';action='Full injury report';
-  body=`<div class="bx-brief-injuries">${(item.players||[]).slice(0,2).map(p=>`<div><strong>${esc(p.name)}</strong><b>${esc(p.tag||p.availability)}</b></div>`).join('')||'<p>No injury updates available.</p>'}</div>`;
+  body=`<div class="bx-brief-injuries">${(item.players||[]).slice(0,2).map(p=>`<div>${playerPortrait({...p,id:p.sleeperId||p.id})}<span><strong>${esc(p.name)}</strong>${p.position||p.nflTeam?`<small>${esc([p.position,p.nflTeam].filter(Boolean).join(' · '))}</small>`:''}</span><b>${esc(p.tag||p.availability)}</b></div>`).join('')||'<p>No injury updates available.</p>'}</div>`;
  }else if(item.storyKind==='rivalry'){
   kind='rivalry';heading=item.headline||'The rivalry';body=`<div class="bx-brief-rivals">${(item.storyNames||[]).map(n=>`<strong>${esc(n)}</strong>`).join('<span>vs</span>')}</div>${item.storySeries?`<b class="bx-brief-series" aria-label="Series ${esc(item.storySeries)}">${esc(item.storySeries)}</b>`:''}`;action='Open the ledger';
  }else if(item.kind==='season'){
@@ -59,14 +60,17 @@ export function renderBroadcastBrief(item){
   const displayFigure=typeof item.figure==='number'&&!Number.isInteger(item.figure)?item.figure.toFixed(2):String(item.figure);
   kind='metric';media=`<div class="bx-brief-value" style="--bx-digits:${displayFigure.length}"><strong>${esc(displayFigure)}</strong>${item.figureLabel?`<small>${esc(item.figureLabel)}</small>`:''}</div>`;body=item.subtitle?`<p>${esc(short(item.subtitle))}</p>`:'';
  }else if(item.generator==='nextMove'&&item.scoutPlayer){
-  kind='scout';media=`<span class="bx-brief-art">${playerPortrait(item.scoutPlayer,{size:128})}</span>`;heading=item.scoutPlayer.name;body=`<p>${esc(short(item.subtitle||item.headline))}</p>`;action=item.scoutAction==='player'?'View player':'Open Auto Scout';
+  kind='scout';media=`<span class="bx-brief-art">${playerPortrait(item.scoutPlayer,{size:128})}</span>`;heading=item.scoutPlayer.name;decoration=`<span class="bx-brief-scout-position" aria-hidden="true">${esc(item.scoutPlayer.position||'')}</span>`;body=`<p>${esc(short(item.subtitle||item.headline))}</p>`;action=item.scoutAction==='player'?'View player':'Open Auto Scout';
  }else{
   if(item.image)media=art(item.image);
   body=item.body||item.subtitle?`<p>${esc(short(item.body||item.subtitle))}</p>`:'';
  }
+ const scene=kind==='award'?(item.variant==='chip'?'shame':'champion'):kind==='metric'&&item.kind==='record'?'record':kind;
+ const backdrop=['award','result'].includes(kind)?'<img class="bx-brief-stadium" src="assets/studio-stadium-lights.webp" alt="" aria-hidden="true" decoding="async" draggable="false">':'';
+ const graphic=kind==='result'?'<svg class="bx-brief-design bx-brief-field" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20h400M0 120h400M40 20v100m40-100v100m40-100v100m40-100v100m40-100v100m40-100v100m40-100v100m40-100v100m40-100v100"/><path d="M0 50h400M0 90h400" stroke-dasharray="2 18"/></svg>':kind==='rivalry'?'<img class="bx-brief-design bx-brief-helmets" src="assets/dfl-daily-rivalry.webp" alt="" aria-hidden="true" decoding="async">':kind==='metric'&&item.kind==='record'?'<img class="bx-brief-design bx-brief-archive" src="assets/dfl-daily-archive.webp" alt="" aria-hidden="true" decoding="async">':'';
  const phase=(kind==='result'||item.treatment==='event')&&['live','upcoming','final'].includes(item.temporal)&&!new RegExp(item.temporal,'i').test(item.kicker||'')?item.temporal:'';
  const title=`<h2 class="bx-head">${esc(heading)}</h2>`,content=body?`<div class="bx-brief-body">${body}</div>`:'';
- const category=item.kicker||{injury:'Player availability',season:'DFL archive',news:'League wire',metric:item.kind==='record'?'Record book':'By the numbers',scout:'Auto Scout',rivalry:'The ledger',trade:'Trade receipt',award:item.variant==='chip'?'Chip Eater':'League champion',result:'Around the league'}[kind];
+ const category=item.kicker||{injury:'Player availability',season:'DFL archive',news:'League wire',event:'League calendar',metric:item.kind==='record'?'Record book':'By the numbers',scout:'Auto Scout',rivalry:'The ledger',trade:'Trade receipt',award:item.variant==='chip'?'Chip Eater':'League champion',result:'Around the league'}[kind];
  const label=kind==='trade'?heading+'. '+item.tradeStory.packages.map(p=>p.teamName+' sends '+(p.players||[]).map(player=>player.name).join(', ')).join('. ')+tradeReading+(tradeSummary?'. '+String(item.figure)+(typeof item.figure==='number'?'%':'')+' '+(item.tradeStory.balanceLabel||'value balance'):''):'';
- return `<${tag} data-bx-temporal="${esc(item.temporal||'none')}" class="bx-slide bx-brief bx-brief-${kind}${kind==='award'&&item.variant==='chip'?' bx-brief-chip':''}${kind==='award'&&heading.length>38?' bx-brief-award-long':''}${tradeSummary?' bx-brief-rated-trade':''}${media?' bx-brief-with-art':''}"${href?` href="${esc(href)}"`:''}${kind==='scout'&&item.scoutAction==='player'&&item.scoutPlayer?.id?` data-player-card="${esc(item.scoutPlayer.id)}"`:''}${label?` aria-label="${esc(label)}"`:''}><img class="bx-brief-stadium" src="assets/studio-stadium-lights.webp" alt="" aria-hidden="true" decoding="async" draggable="false"><span class="bx-kicker">${mark(kind)}${esc(category)}${phase?` <span class="bx-brief-phase">· ${esc(phase)}</span>`:''}</span>${kind==='result'?content+title:title+content}${decoration}${media}${tradeSummary}${kind==='injury'?`<button type="button" class="bx-brief-action" data-open-injury-report>${esc(action)} ${arrow}</button>`:href?footer(action,detail):''}</${tag}>`;
+ return `<${tag} data-bx-temporal="${esc(item.temporal||'none')}" data-bx-scene="${scene}" class="bx-slide bx-brief bx-brief-${kind}${kind==='award'&&item.variant==='chip'?' bx-brief-chip':''}${kind==='award'&&heading.length>38?' bx-brief-award-long':''}${tradeSummary?' bx-brief-rated-trade':''}${media?' bx-brief-with-art':''}"${href?` href="${esc(href)}"`:''}${kind==='scout'&&item.scoutAction==='player'&&item.scoutPlayer?.id?` data-player-card="${esc(item.scoutPlayer.id)}"`:''}${label?` aria-label="${esc(label)}"`:''}>${backdrop}${graphic}<span class="bx-kicker">${mark(kind)}${esc(category)}${phase?` <span class="bx-brief-phase">· ${esc(phase)}</span>`:''}</span>${kind==='result'?content+title:title+content}${decoration}${media}${tradeSummary}${kind==='injury'?`<button type="button" class="bx-brief-action" data-open-injury-report>${esc(action)} ${arrow}</button>`:href?footer(action,detail):''}</${tag}>`;
 }
