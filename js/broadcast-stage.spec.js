@@ -26,7 +26,7 @@ describe("editorial Home broadcast", () => {
         const html=renderItem({...item,background:'logo'},options);expect(html).not.toContain('bx-art-logo');expect(html).not.toContain('bx-editorial-illustration');expect(html).not.toContain('dfl-seal');expect(html).not.toContain('dfl-daily-crest');expect(html).not.toContain('splatter');expect(html).not.toContain('icons/dfl-logo');
       }
     }
-    expect(renderItem({homeFeature:true,treatment:'announcement',headline:'Win your',subtitle:'matchup',href:'#/clubhouse'},{editorial:true})).toContain('assets/dfl-daily-hero.webp');
+    expect(renderItem({homeFeature:true,treatment:'announcement',headline:'Win your',subtitle:'matchup',href:'#/clubhouse'},{editorial:true})).toContain('assets/studio-hero-player.webp');
   });
   it('uses the scouted player rather than a cropped editorial wordmark, with an initials fallback', () => {
     const move = {week:5,need:{position:'WR',urgent:true},mine:{sleeper_user_id:'u1'},trade:{player:{id:'6794',name:'Justin Jefferson',position:'WR',team:'MIN'},team:{name:'Rival'}}};

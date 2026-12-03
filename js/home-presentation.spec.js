@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { homeBroadcastDeck, homeThermalLeaders, homeThermalBoard, homeGameDayMatchup, homeGameDayPhase, homeLeagueFile } from './home-presentation.js';
+import { homeNewspaperMasthead, homeBroadcastDeck, homeThermalLeaders, homeThermalBoard, homeGameDayMatchup, homeGameDayPhase, homeLeagueFile } from './home-presentation.js';
 import { playerScoreTemperature } from './score-temperature.js';
 import { leaguePlayers } from './game-day-league.js';
 
@@ -7,6 +7,7 @@ const player = (id, points, state = 'final', position = 'WR', afterHalftime = fa
   ({ id, roster: '1', name: `Player ${id}`, points, state, position, afterHalftime });
 
 describe('selected Home presentation', () => {
+  it('dates the masthead on the same Chicago calendar as its daily headline',()=>{const html=homeNewspaperMasthead({now:new Date('2026-12-03T03:30:00Z')});expect(html).toContain('datetime="2026-12-02"');expect(html).toContain('Wednesday, Dec 2, 2026')});
   it('leads with current stories and keeps a fuller, stable mix of awards and history', () => {
     const current=[{id:'trade',pinned:true,kind:'trade'},{id:'custom',source:'manual',kind:'record'},{id:'featured',featured:true,kind:'record'}];
     const archive=['champion','chip','past','record','fact','season'].map(kind=>({id:kind,kind}));
@@ -77,7 +78,7 @@ describe('selected Home presentation', () => {
       { roster: '2', name: 'Opponent', score: 118.2, identity: { display_name: 'Mike' } },
     ] }] });
     expect(html).toContain('124.80');
-    expect(html).toContain('<strong>Team</strong>');
+    expect(html).toContain('<strong title="Team">Team</strong>');
     expect(html).toContain('https://example.com/grant.webp');
     expect(html).not.toContain('data-score-temperature="hot"');
     expect(homeGameDayMatchup({ games: [] })).toBe('');

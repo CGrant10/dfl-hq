@@ -74,7 +74,7 @@ const routes = {
    the route that owns them instead; the shared shell and Home remain in the
    document so the default screen still paints without a style flash. */
 const routeStyles = {
-  home: [{href:"css/playoff-race.css",anchor:'link[rel="stylesheet"][href*="css/update-gate.css"]'}],
+  home: [{href:"css/home-studio.css",anchor:'link[rel="stylesheet"][href*="css/update-gate.css"]'},{href:"css/playoff-race.css",anchor:'link[rel="stylesheet"][href*="css/update-gate.css"]'}],
   rules: [{ href: "css/rulebook.css", anchor: 'link[rel="stylesheet"][href*="css/update-gate.css"]' }],
   golf: [{ href: "css/golf.css", anchor: 'link[rel="stylesheet"][href*="css/ui.css"]' }],
   sportsbook: [{ href: "css/sportsbook.css", anchor: 'link[rel="stylesheet"][href*="css/marquee.css"]' }],

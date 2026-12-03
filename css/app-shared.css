@@ -2380,10 +2380,9 @@ body:has(#view[data-route="home"]) { background: #0b0e0f; }
 #tabbar :is(a,.tabmore)::before, #tabbar :is(a,.tabmore)::after { display: none !important; }
 #tabbar::before {
   content: ''; display: block; position: absolute; z-index: 0;
-  left: 0; top: var(--tab-y,0px); width: var(--tab-w,0px); height: var(--tab-h,48px);
-  transform: translateX(var(--tab-x,0px)); border-radius: 0; box-shadow: none;
-  background: linear-gradient(var(--nav-active),var(--nav-active)) center top / 52% 3px no-repeat,
-    color-mix(in srgb,var(--nav-active) 10%,var(--nav-bg));
+  left: 4px; top: calc(var(--tab-y,0px) + 4px); width: calc(var(--tab-w,0px) - 8px); height: calc(var(--tab-h,48px) - 8px);
+  transform: translateX(var(--tab-x,0px)); border-radius: 10px; border:1px solid color-mix(in srgb,var(--accent-fill) 65%,var(--nav-active)); box-sizing:border-box; box-shadow:inset 0 1px 0 color-mix(in srgb,var(--nav-active) 25%,transparent),0 0 8px color-mix(in srgb,var(--accent-fill) 10%,transparent);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent-fill) 28%,var(--nav-bg)),color-mix(in srgb,var(--accent-fill) 12%,var(--nav-bg)));
   opacity: 0; pointer-events: none;
   transition: transform 280ms cubic-bezier(.2,.75,.25,1), width 280ms cubic-bezier(.2,.75,.25,1) !important;
 }
@@ -8763,7 +8762,7 @@ html[data-ui-motion="off"] #view.view[data-page-system][data-route="sportsbook"]
 .topbar .brand-lockup :is(.creed,.brand-word>span) { display:none; }
 .topbar .topbar-inner .topbar-actions { width:auto; }
 #tabbar.is-in-season :is(a,.tabmore) { font:500 .6875rem/1.3 var(--font-ui); }
-#tabbar::before { border-radius:0; }
+
 
 /* Home is a media-led league daily. Reading order also follows this order. */
 #view #home-wrap[data-home-layout="wire"] { --home-section-gap:24px; padding-top:0; }
@@ -9632,7 +9631,7 @@ html[data-ui-motion="off"] :is(.dfl-player-portrait,.dfl-team-mark,.home-reel-po
 .topbar .topbar-inner .topbar-actions > button.notification-bell { padding:11px; }
 #tabbar.is-in-season :is(a,.tabmore) { gap:3px; min-height:56px; font:500 .6875rem/1.3 var(--font-ui); }
 #tabbar.is-in-season :is(a,.tabmore) .ico { width:22px; height:22px; flex-basis:22px; }
-#tabbar::before { background:var(--nav-active); height:3px; }
+
 #home-wrap :is(.home-broadcast,[data-home-gameday-slot],.home-week-desk,.home-league-desk,[data-home-lore-slot]) { scroll-margin-top:calc(var(--topbar-h) + 16px); }
 body:has(.breaking-trade-dock:not([hidden])) #home-wrap :is(.home-broadcast,[data-home-gameday-slot],.home-week-desk,.home-league-desk,[data-home-lore-slot]) { scroll-margin-top:calc(var(--topbar-h) + 60px); }
 @media(min-width:900px) {

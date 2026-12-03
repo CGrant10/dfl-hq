@@ -123,6 +123,7 @@ export function startUiMotion() {
 // Explicitly opt in ordinary control strips. Clubhouse and the event stages
 // keep their own motion controllers; no live score mutation is an entrance.
 const rails = [
+  { bar: '.home-studio-tabs' },
   { bar: '.home-week-tabs' }, { bar: '.home-position-tabs', panel: '[data-position-panel]:not([hidden])' },
   { bar: '.home-feed-tabs' }, { bar: '.gd-watch-tabs' },
   { bar: '.sb-product-tabs' }, { bar: '.sb-tabs' }, { bar: '.page-activity-tabs' },

@@ -10,11 +10,12 @@ import { isDefensePlayer, playerScoreTemperature, thermalScore } from './score-t
 
 /** The front page is dated at render time, rather than frozen to the mock. */
 export function homeNewspaperMasthead({ now = new Date(), founded = 2017 } = {}) {
-  const year = now.getFullYear();
+  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).filter(part=>part.type!=='literal').map(part=>[part.type,part.value]));
+  const year=Number(parts.year),date=`${parts.year}-${parts.month}-${parts.day}`;
   const season = year - founded + 1;
   const anniversary = season > 0 && season % 10 === 0;
   return `<header class="home-newspaper-masthead">
-    <div class="home-newspaper-date"><time datetime="${esc(`${year}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`)}">${esc(now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' }))}</time></div>
+    <div class="home-newspaper-date"><time datetime="${esc(date)}">${esc(now.toLocaleDateString('en-US', { timeZone:'America/Chicago',weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' }))}</time><span data-home-edition-week hidden></span></div>
     <div class="home-newspaper-name"><h1>The DFL Daily</h1><p class="home-newspaper-edition${anniversary ? ' is-anniversary dfl-anniversary' : ''}">${anniversary ? `<span class="dfl-anniversary__number">${season}</span> <span class="dfl-anniversary__label">SEASONS</span>` : `Season ${season} · Est. ${esc(founded)}`}</p></div>
   </header>`;
 }
@@ -94,12 +95,12 @@ export function homeGameDayMatchup(model, weekly = null) {
       ? `${team.remaining} left${team.live > 0 ? ` · ${team.live} playing` : ''}` : '';
     return `<span class="gameday-faceoff-team" data-gameday-team="${esc(team.roster)}">
     ${teamPortrait({ team_name: team.name, identity: team.identity }, { className: 'gameday-faceoff-mark' })}
-    <span class="home-team-name"><small class="home-team-record">${esc(record)}</small><strong>${esc(team.identity?.team_name || team.name || team.identity?.display_name)}</strong><small class="home-team-progress">${esc(remaining)}</small></span>
+    <span class="home-team-name"><small class="home-team-record">${esc(record)}</small><strong title="${esc(team.identity?.team_name || team.name || team.identity?.display_name)}">${esc(team.identity?.team_name || team.name || team.identity?.display_name)}</strong><small class="home-team-progress">${esc(remaining)}</small></span>
     <span class="home-team-total"${projected ? '' : ` data-gameday-total-key="${esc(team.roster)}"`}><small${projected ? '' : ' class="sr-only"'}>${scoreLabel}</small>${projected ? `<strong class="home-projected-total">${forecasts[index].projection.toFixed(1)}</strong>` : thermalScore(team.score, 'neutral')}</span>
   </span>`;
   }).join('<i aria-hidden="true">vs</i>');
   const summary=matchupSummary(game.sides[0],game.sides[1],{completed:model.completed,memberId:model.memberId,compact:true});
-  return `<p class="home-matchup-score-label sr-only">${scoreLabel} scores · points</p><a data-gameday-watch data-matchup-id="${esc(game.id)}" class="gameday-matchup${projected ? ' is-projected' : ''}" aria-label="${esc(`Open matchup. ${scoreLabel} scores. ${game.sides.map((team,index)=>`${team.identity?.team_name||team.name}: ${projected?forecasts[index].projection.toFixed(1):team.score==null?'pending':Number(team.score).toFixed(2)}`).join('. ')}`)}" href="#/clubhouse?season=${esc(model.season)}&week=${esc(model.week)}&tab=matchups">${teams}<span class="home-matchup-entry"><strong>${esc(['live','ongoing','final'].includes(homeGameDayPhase(model).key)?summary:'Matchup details')} <svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></strong></span><span class="sr-only">Open matchup. ${scoreLabel} scores in points.</span></a>`;
+  return `<p class="home-matchup-score-label sr-only">${scoreLabel} scores · points</p><a data-gameday-watch data-matchup-id="${esc(game.id)}" class="gameday-matchup${projected ? ' is-projected' : ''}" aria-label="${esc(`Open matchup. ${scoreLabel} scores. ${game.sides.map((team,index)=>`${team.identity?.team_name||team.name}: ${projected?forecasts[index].projection.toFixed(1):team.score==null?'pending':Number(team.score).toFixed(2)}`).join('. ')}`)}" href="#/clubhouse?season=${esc(model.season)}&week=${esc(model.week)}&tab=matchups${game.id?'&matchup='+encodeURIComponent(game.id):''}">${teams}<span class="home-matchup-entry"><strong>Open Clubhouse <svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></strong></span><span class="sr-only">${projected?'':esc(summary)+'. '}Open matchup. ${scoreLabel} scores in points.</span></a>`;
 }
 
 export function homeThermalBoard(model) {
@@ -163,6 +164,8 @@ export function homeLeagueFile({ fact = null, rivalry = null, facts = [] } = {})
 export function wireHomeNewspaperSections(root) {
   root.querySelectorAll('[data-home-jump]').forEach(button => button.addEventListener('click', () => {
     const selectors = { lead: '.home-broadcast', scores: '[data-home-gameday-slot]', week: '.home-week-desk', league: '.home-league-desk', archive: '[data-home-lore-slot]' };
-    root.querySelector(selectors[button.dataset.homeJump])?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const target=root.querySelector(selectors[button.dataset.homeJump]),panel=target?.closest('[data-home-studio-panel]');
+    if(panel?.hidden)root.querySelector('[data-home-studio-tab="'+panel.dataset.homeStudioPanel+'"]')?.click();
+    target?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }));
 }

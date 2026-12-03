@@ -7,7 +7,7 @@
 .topbar .brand-lockup :is(.creed,.brand-word>span) { display:none; }
 .topbar .topbar-inner .topbar-actions { width:auto; }
 #tabbar.is-in-season :is(a,.tabmore) { font:500 .6875rem/1.3 var(--font-ui); }
-#tabbar::before { border-radius:0; }
+
 
 /* Home is a media-led league daily. Reading order also follows this order. */
 #view #home-wrap[data-home-layout="wire"] { --home-section-gap:24px; padding-top:0; }

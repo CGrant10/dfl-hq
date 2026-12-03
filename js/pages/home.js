@@ -1,3 +1,4 @@
+import {homeStudioTabs,mountHomeStudio} from '../home-studio.js';
 import {replaceStableContent,updateStableContent} from '../stable-content.js';
 import {placeBreakingTradeCoverage} from '../breaking-trade.js';
 import {mountHomeRhythm} from '../home-rhythm.js';
@@ -443,8 +444,8 @@ export async function render(view) {
   /*
     THE ORDER IS THE EDIT.
 
-    The selected Sports Desk leads with the personal matchup, then broadcast,
-    rankings. Active trade coverage sits above the masthead; highlights and weekly decisions follow.
+    The selected Studio Daily leads with the broadcast, then a tabbed weekly
+    desk with matchup, compact playoff race and next move. League holds rankings. Active trade coverage sits above the masthead; highlights and weekly decisions follow.
     This reading order stays fixed for the visit. League news follows.
     The compact injury preview follows Around the league.
     Archive stories come after current information, then the Wall closes.
@@ -459,21 +460,26 @@ export async function render(view) {
     Calendar and Polls each have their own add control, so deleting the
     sections loses nothing and takes the CSS hack with it.
   */
-  view.innerHTML = `<div id="home-wrap" data-home-layout="wire" data-home-edition="sports-desk">
+  view.innerHTML = `<div id="home-wrap" data-home-layout="wire" data-home-edition="sports-desk" data-home-studio>
     <div class="home-alert-slot" data-home-alert-slot></div>
     ${homeNewspaperMasthead({ founded: LEAGUE_FOUNDED })}
-    <div class="home-frontpage">
-    <div class="home-personal-desk">
-    <div data-home-gameday-slot data-home-personal-part="matchup"></div>
-    <div data-home-focus-slot data-home-personal-part="decisions">${homeWeeklyFocus(null,null,{loading:true})}</div>
-    </div>
-    </div>
-    <div data-home-playoff-slot hidden></div>
-    <div data-home-rhythm-flow>
     <section class="home-broadcast is-loading" data-content-state="loading" aria-busy="true" aria-label="League broadcast">
       <div class="home-broadcast-loading" role="status"><span></span><strong>Loading league broadcast</strong></div>
     </section>
+    ${homeStudioTabs()}
+    <section id="home-studio-panel-week" role="tabpanel" aria-labelledby="home-studio-tab-week" data-home-studio-panel="week">
+    <div class="home-frontpage">
+    <div class="home-personal-desk">
+    <div data-home-gameday-slot data-home-personal-part="matchup"></div>
+    <div data-home-playoff-slot hidden></div>
+    <div data-home-focus-slot data-home-personal-part="decisions">${homeWeeklyFocus(null,null,{loading:true})}</div>
+    </div>
+    </div>
+    </section>
+    <section id="home-studio-panel-league" role="tabpanel" aria-labelledby="home-studio-tab-league" data-home-studio-panel="league" hidden>
     <div data-home-rankings-slot data-content-state="loading" aria-busy="true">${powerRankingsLoading()}</div>
+    </section>
+    <div data-home-rhythm-flow>
     <div data-home-highlights-slot data-home-rhythm-part="highlights"></div>
     <section class="home-week-desk" data-home-rhythm-part="week" aria-label="Your week">
     <div data-home-week-flow>
@@ -501,6 +507,7 @@ export async function render(view) {
     <p class="version-line">DFL HQ v${esc(APP_VERSION)} · <button class="linkbtn" id="check-update">Check for updates</button>${isInstalled() ? "" : ` · <button class="linkbtn" id="install-app">Install app</button>`}</p>
   </div>`;
   placeBreakingTradeCoverage();
+  const studio=mountHomeStudio(view,{memberId:me?.id});deferredStops.push(studio.stop);
 
   /* Projection data is intentionally second paint. One shared request feeds
      both the cold open and Power Pulse, so making Home livelier does not make
@@ -558,7 +565,7 @@ export async function render(view) {
     if(phase?.layoutAllowed)weekFlow.update(homeEdition,{phase});
   };
   homeHighlightReel=mountHomeHighlights(view.querySelector('[data-home-highlights-slot]'),{previewLayout:'feature',getContext:()=>({...homeEdition.model,playerDirectory:homeEdition.playerDirectory}),active:()=>mine===generation&&view.isConnected&&location.hash.startsWith('#/home'),getPlayers:()=>homeEdition.model?.games.flatMap(game=>game.sides.flatMap(side=>[...side.lineup,...side.bench]))||[]});deferredStops.push(homeHighlightReel.stop);
-  deferredStops.push(mountHomeMatchupPreview(view.querySelector("[data-home-gameday-slot]"),{members:memberRows,member:myMember,standings:standings.data||[],weekly:weeklyPromise,onModel:edition=>{homeEdition=edition;homeHighlightReel?.updatePlayers();updateWeekFlow();refreshEdition?.();requestAnimationFrame(()=>requestAnimationFrame(startAnalysis))},active:()=>mine===generation&&view.isConnected&&location.hash.startsWith("#/home")}));
+  deferredStops.push(mountHomeMatchupPreview(view.querySelector("[data-home-gameday-slot]"),{members:memberRows,member:myMember,standings:standings.data||[],weekly:weeklyPromise,onModel:edition=>{homeEdition=edition;studio.update(edition.model);homeHighlightReel?.updatePlayers();updateWeekFlow();refreshEdition?.();requestAnimationFrame(()=>requestAnimationFrame(startAnalysis))},active:()=>mine===generation&&view.isConnected&&location.hash.startsWith("#/home")}));
   // Archive stories load independently of the live weekly model.
   lorePromise.then(got => {
     if (mine !== generation || !view.isConnected || got?.error) return;

@@ -352,7 +352,8 @@ function renderStoryItem(item, { editorial = false } = {}) {
   if (editorial && item.homeFeature) {
     const tag=item.href?'a':'section';
     return `<${tag} class="bx-slide bx-home-feature is-announcement"${item.href?` href="${esc(item.href)}"`:''}>
-      <img class="bx-home-art" src="assets/dfl-daily-hero.webp" width="1555" height="1011" alt="" fetchpriority="high">
+      <img class="bx-home-lights" src="assets/studio-stadium-lights.webp" width="1600" height="700" alt="" aria-hidden="true" decoding="async">
+      <img class="bx-home-art" src="assets/studio-hero-player.webp" width="1000" height="1000" alt="" fetchpriority="high">
       <span class="bx-home-shade" aria-hidden="true"></span>
       <span class="bx-home-week">${esc(item.kicker)}</span>
       <h2 class="bx-home-title">${esc(item.headline)}<span>${esc(item.subtitle)}</span></h2>
@@ -489,7 +490,7 @@ function arrows(editorial = false, wide = false) {
       ${wide?'<span>Previous</span>':''}
     </button>
     <button type="button" class="bx-arrow bx-next" data-bx-step="1" aria-label="Next slide">
-      ${wide?'<span>Next</span>':''}<svg class="ico-sm" aria-hidden="true"><use href="${editorial ? '#home-ui-chevron-right' : '#i-chev-right'}"></use></svg>
+      ${wide?'<span>Next</span>':''}<svg class="ico-sm" aria-hidden="true"><use href="${wide ? '#home-ui-arrow-right' : editorial ? '#home-ui-chevron-right' : '#i-chev-right'}"></use></svg>
     </button>`;
 }
 
@@ -699,7 +700,10 @@ export function startStage(root, deck, { refresh } = {}) {
           for(const candidate of probe.querySelectorAll('.bx-brief,.bx-home-feature')){
             const box=candidate.getBoundingClientRect(),flow=[...candidate.children].filter(node=>!['absolute','fixed'].includes(getComputedStyle(node).position));
             const bottom=Math.max(box.top,...flow.map(node=>node.getBoundingClientRect().bottom));
-            deckHeight=Math.max(deckHeight,base+Math.max(0,bottom-box.bottom+2));
+            // The story's bottom padding is reserved for the transport. A
+            // headline can fit the outer box yet still overlap those controls.
+            const safeBottom=box.bottom-(parseFloat(getComputedStyle(candidate).paddingBottom)||0);
+            deckHeight=Math.max(deckHeight,base+Math.max(0,bottom-safeBottom+2));
           }
         }finally{probe.remove();}
         layoutKey=key;
@@ -756,6 +760,10 @@ export function startStage(root, deck, { refresh } = {}) {
   const scheduleLayout = () => { if (!dead && !layoutFrame) layoutFrame = requestAnimationFrame(fitLayout); };
   const resize = typeof ResizeObserver === "function" ? new ResizeObserver(scheduleLayout) : null;
   resize?.observe(root);
+  // A text-size change can leave a fixed-height stage's box unchanged. A rem
+  // probe observes typography itself, so accessibility reflow gets measured.
+  const textSizeProbe=wide?document.createElement('span'):null;
+  if(textSizeProbe){textSizeProbe.setAttribute('aria-hidden','true');textSizeProbe.style.cssText='position:absolute;width:1rem;height:1rem;visibility:hidden;pointer-events:none';root.append(textSizeProbe);resize?.observe(textSizeProbe)}
   document.fonts?.ready.then(() => { layoutKey = ""; scheduleLayout(); });
   /* Looked up on demand, never cached: the controls are re-rendered whenever
      the deck length changes, so a captured reference would go stale and the
@@ -1310,7 +1318,7 @@ export function startStage(root, deck, { refresh } = {}) {
       storyMedia.removeEventListener('change',settleStoryMotion);
       window.removeEventListener('dfl:ui-motion-change',settleStoryMotion);
       cancelAnimationFrame(layoutFrame);
-      resize?.disconnect();
+      resize?.disconnect();textSizeProbe?.remove();
       intersection?.disconnect();
       cancelAnimationFrame(visibilityFrame);
       window.removeEventListener('scroll', scheduleVisibility);
