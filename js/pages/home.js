@@ -463,16 +463,16 @@ export async function render(view) {
   view.innerHTML = `<div id="home-wrap" data-home-layout="wire" data-home-edition="sports-desk" data-home-studio>
     <div class="home-alert-slot" data-home-alert-slot></div>
     ${homeNewspaperMasthead({ founded: LEAGUE_FOUNDED })}
+    <div data-home-gameday-slot data-home-personal-part="matchup"></div>
+    ${homeStudioTabs()}
     <section class="home-broadcast is-loading" data-content-state="loading" aria-busy="true" aria-label="League broadcast">
       <div class="home-broadcast-loading" role="status"><span></span><strong>Loading league broadcast</strong></div>
     </section>
-    ${homeStudioTabs()}
     <section id="home-studio-panel-week" role="tabpanel" aria-labelledby="home-studio-tab-week" data-home-studio-panel="week">
     <div class="home-frontpage">
     <div class="home-personal-desk">
-    <div data-home-gameday-slot data-home-personal-part="matchup"></div>
-    <div data-home-playoff-slot hidden></div>
     <div data-home-focus-slot data-home-personal-part="decisions">${homeWeeklyFocus(null,null,{loading:true})}</div>
+    <div data-home-playoff-slot hidden></div>
     </div>
     </div>
     </section>

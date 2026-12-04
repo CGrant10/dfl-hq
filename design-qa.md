@@ -1,3 +1,78 @@
+## 1.628.0 — Compact Matchday · 2026-12-04
+
+Source visual truth: selected option1, Inter / Compact Matchday,
+`/workspace/generated_images/exec-2b20e3c7-d649-4bce-b81b-3cc2f1cef6b7.png`.
+Browser-rendered implementation: `/workspace/dfl-compact-1628/qa-final/champion-dark.png`.
+Source852×1846px is normalized to390×844 CSS px for comparison with Chromium's
+390×844 capture, deviceScaleFactor1. Same Dark theme, Friday Dec4, Week13,
+projected matchup and2025 champion story. Real projections/advice update over
+time; the source's invented additional matchups are intentionally not copied.
+
+Full comparison: `/workspace/dfl-compact-1628/comparison-final.jpg`.
+Focused evidence: `/workspace/dfl-compact-1628/comparison-focused.jpg`.
+Secondary screens: `/workspace/dfl-compact-1628/secondary-comparison.jpg`;
+final Book/Profile captures: `/workspace/dfl-compact-1628/secondary-final/`.
+
+Comparison history and resolved findings:
+- P2: the first pass reserved274px for simple broadcast slides. Smaller metric
+  typography and a top-corner link affordance remove the extra CTA row; the real
+  edition now uses218px while preserving complete factual text and transport.
+- P2: award art was constrained by an implicit grid area. An explicit art area
+  occupies the right half and preserves the complete supplied illustration.
+- P2: the first comparison showed an extra44px Clubhouse row and a duplicate
+  next-move shortcut. Clubhouse now shares the matchup heading row; the next
+  move has one primary action. Trade/Clubhouse/lineup tools remain accessible
+  from their main navigation and league tools. No trade filter was removed.
+- P2: a percentage marker height collapsed at320px. Clubhouse's controller now
+  retains ownership of its measured height; the visual treatment is an
+  underline. Rapid reversals, motion-off and Back/fresh entry checks pass.
+- P2: active Dark navigation text initially measured4.46:1. The theme-token mix
+  now measures4.89:1. Other navigation labels measure14.41:1.
+- P2: one long Daily word overflowed at200% after inheriting the old display
+  scale. Enlarged headlines now retain the new Inter scale and reflow fully.
+
+Five fidelity surfaces:
+- Typography: locally hosted Inter variable; upright22px page headings,
+  compact14px copy,12px labels and tabular scores. Body defaults to400; semibold
+  is reserved for titles/data. Team names stay on one line with available width
+  widened before truncation. The official Rule Book cover retains its document
+  hierarchy. Sport-specific display elements inside the Arena remain distinct.
+- Rhythm:16px phone gutters, compact8–16px grouping,44px touch targets. Matchup,
+  tabs, broadcast and next move follow the selected composition. Full figures,
+  long factual stories and accessible type use more height than the illustrative
+  mock; stable deck height prevents movement during rotation.
+- Color: Medicine Wheel Light/Dark, shared tokens and meaningful identity/status
+  inks preserved. Quiet crimson sliding underlines replace filled tab capsules.
+  Book's higher-specificity legacy marker is also neutralized. No new theme.
+- Images: original round DFL mark, real member photos and approved2D broadcast
+  art are reused. Distressed header, matchup and update textures are removed.
+  The complete champion figure is intentionally contained rather than cropping
+  its arm as in the mock. Shield remains on the update/icon surfaces.
+- Copy/content: live names, points, projections and advice remain authoritative.
+  Daily adult banter and story destinations remain functional; no screenshot
+  text, fictional league results or added marketing copy was introduced.
+
+Primary interactions verified: correct Clubhouse matchup deep link, both Home
+views, section jumps, keyboard tabs, rapid reversal, Back/fresh entry, native
+trade controls/protected players/multi-team routing, More navigation, Book view
+switching, update retry/install and app handoff. No browser errors or horizontal
+overflow in the reviewed real-data screens.16 Light/Dark screens at390px, Home
+and Clubhouse at320px,116 trade-control checks,96 normal broadcast layouts,
+60 enlarged layouts,64 Daily sayings and reduced-motion/visibility checks pass.
+Full unit baseline:338 files /2,844 tests. Relevant post-fix tests:57 passed.
+Update contrast minimum5.88:1; enlarged action remains reachable. The updater
+review allows1 CSS px of text/scroll rounding instead of failing on0.125px.
+
+Existing limitation: Arena finish identity containment at320px still fails,
+as it did before this change. Phone Safari and physical battery use are not
+measured. These are not counted as passing checks. No provider writes used.
+
+Implementation checklist: source compared; hierarchy/spacing corrected;
+actual assets loaded; touch/focus/motion checked; both themes inspected.
+Follow-up polish: P3 full-figure framing can be refined separately if desired.
+
+final result: passed
+
 ## 1.627.1 — Remove leftover option spacing · 2026-12-04
 
 User feedback: divider removal left related controls too far apart. Corrected

@@ -18,7 +18,9 @@ with sync_playwright() as p:
  page.route('https://**/*',lambda r:r.fulfill(content_type='image/png',body=(ROOT/'tools/fixtures/player-portrait.png').read_bytes()) if 'sleepercdn.com/' in r.request.url else r.abort())
  page.goto('http://127.0.0.1:'+str(server.server_port)+'/',wait_until='domcontentloaded');page.wait_for_function('!!window.reviewDeck');page.evaluate('document.fonts.ready')
  if os.environ.get('DFL_STUDIO_REVIEW'):
-  page.evaluate('''async()=>{window.reviewStudio=true;const css=document.createElement('link');css.rel='stylesheet';css.href='/css/home-studio.css';await new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=reject;document.head.append(css)});await document.fonts.ready}''')
+  # The production shared stylesheet already contains the Studio rules. Adding
+  # its old source again would override the selected Compact Matchday finish.
+  page.evaluate('''async()=>{window.reviewStudio=true;await document.fonts.ready}''')
  page.evaluate('''async()=>{
   reviewStage.stop();typeof reviewPageMotion==='function'?reviewPageMotion():reviewPageMotion?.stop?.();reviewInjuryPanel?.stop();reviewWeekFlow?.stop();reviewVfx?.stop();
   const {renderStage,startStage}=await import('./js/broadcast-stage.js');

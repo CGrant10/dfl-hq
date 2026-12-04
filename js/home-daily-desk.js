@@ -17,7 +17,7 @@ export function dailyHomeDesk({outlook=null,briefing=null,edition={},now=new Dat
 const actionLabel=d=>d.href.startsWith('#/trade')?'Trade desk':d.href.startsWith('#/clubhouse')?'Clubhouse':d.href.startsWith('https://')?'Open Sleeper':'Review lineup';
 export function homeDailyDeskMarkup(input={}){
  const d=dailyHomeDesk(input),external=d.href.startsWith('https://');
- return `<section class="home-week-focus home-daily-focus" aria-label="Your next move"><header><small>NEXT MOVE</small><h2 data-home-next-title>${esc(d.text)}</h2><span${d.week?'':' hidden'}>${d.week?`Week ${esc(d.week)}`:''}</span></header><a class="home-lineup-primary" data-home-primary${d.advice?' data-daily-action="true"':''}${d.urgent?' data-action-urgent="true"':''} href="${esc(d.href)}"${external?' target="_blank" rel="noopener noreferrer"':''}><span>${actionLabel(d)}</span><svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></a><a class="home-clubhouse-link"${d.secondary.label==='Clubhouse'?' data-home-clubhouse-link':''}${d.href.split('?')[0]===d.secondary.href.split('?')[0]?' hidden':''} href="${d.secondary.href}"><span>${d.secondary.label}</span> <svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></a></section>`;
+ return `<section class="home-week-focus home-daily-focus" aria-label="Your next move"><header><small>NEXT MOVE</small><h2 data-home-next-title>${esc(d.text)}</h2><span${d.week?'':' hidden'}>${d.week?`Week ${esc(d.week)}`:''}</span></header><a class="home-lineup-primary" data-home-primary${d.advice?' data-daily-action="true"':''}${d.urgent?' data-action-urgent="true"':''} href="${esc(d.href)}"${external?' target="_blank" rel="noopener noreferrer"':''}><span>${actionLabel(d)}</span><svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></a></section>`;
 }
 // Keep advice and action updated without replacing a focused link.
 export function updateHomeDailyDesk(host,input){
@@ -28,5 +28,5 @@ export function updateHomeDailyDesk(host,input){
  primary.toggleAttribute('data-daily-action',d.advice);if(d.advice)primary.dataset.dailyAction='true';
  primary.toggleAttribute('data-action-urgent',d.urgent);if(d.urgent)primary.dataset.actionUrgent='true';
  if(d.href.startsWith('https://')){primary.target='_blank';primary.rel='noopener noreferrer'}else{primary.removeAttribute('target');primary.removeAttribute('rel')}
- const secondary=host.querySelector('.home-clubhouse-link');secondary.href=d.secondary.href;secondary.querySelector('span').textContent=d.secondary.label;secondary.hidden=d.href.split('?')[0]===d.secondary.href.split('?')[0];secondary.toggleAttribute('data-home-clubhouse-link',d.secondary.label==='Clubhouse');
+
 }
