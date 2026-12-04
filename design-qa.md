@@ -1,3 +1,12 @@
+## 1.627.1 — Remove leftover option spacing · 2026-12-04
+
+User feedback: divider removal left related controls too far apart. Corrected
+existing spacing only; three independent font/layout mocks remain proposals
+until the user chooses a direction. Before/after geometry and real mobile
+captures: `/workspace/dfl-spacing-16271/`. Native44px controls preserved; trade
+setup shrinks667→607px and Search settings heading moves529→473px at390px.
+No font or global visual redesign is included in this release.
+
 ## 1.627.0 — Quieter sections and readable broadcast · 2026-12-04
 
 **Source direction:** keep the approved 2D ink artwork and motion while removing

@@ -13,6 +13,21 @@
 #view.view[data-route="sportsbook"] #sportsbook-wrap .sb-line-columns { border-top:0!important; }
 .stadium-arena .sr-final :is(.sr-finish-heading,.sr-finish-order>li) { border-top-width:0!important; border-bottom-width:0!important; }
 
+/* Removed rules no longer need a padded shelf on each side. Keep related
+   controls close together without reducing their touch or keyboard targets. */
+#view.view[data-page-system][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row.page-identity,.dfl-page-title) { padding-bottom:8px; margin-bottom:12px; }
+#view.view[data-page-system][data-route="trade"] .td-entry-actions { margin-bottom:8px; }
+#view.view[data-page-system][data-route="trade"] .trade-watch { margin:4px 0; }
+#view.view[data-page-system][data-route="trade"] .trade-watch>summary { min-height:44px; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-setup { margin:4px 0 8px; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-setup-body { padding:6px 0; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-setup-body>.tb-team-choices { margin:4px 0; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-player-pickers.tb-quick-targets { margin:6px 0; }
+#view.view[data-page-system][data-route="trade"] .tb-options-bar { gap:8px; margin:4px 0 8px; padding-top:4px; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-week-focus { padding-block:8px; min-height:72px; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-daily-focus { padding-block:8px; margin-bottom:8px; }
+#view.view[data-route="clubhouse"] .clubhouse-command-center .clubhouse-header { padding-bottom:8px; margin-bottom:8px; }
+
 /* Broadcast information uses the interface face. The Daily's illustrated
    quote keeps its display face; literal category/units explain other cards. */
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-kicker { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 10px; color:var(--body-text); font:500 .6875rem/1.4 var(--font-ui); letter-spacing:0; text-transform:none; }

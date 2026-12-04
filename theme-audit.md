@@ -1,3 +1,19 @@
+## 1.627.1 — Compact spacing after divider removal · 2026-12-04
+
+Tightened the unused margins/padding below shared page headings and between
+Trades' Targets, team selectors, player pickers, multi-team routing and Search
+settings. Search settings starts 56px higher at390px; the setup occupies60px less
+height. Native controls retain44px targets, keyboard focus and the same filters.
+Home's next-move rows and Clubhouse's heading spacing follow the same rhythm.
+No font, color token, theme option, identity ink or motion controller changed.
+
+Reviewed compiled Home, Clubhouse, Trades and Sportsbook at390px in Light/Dark;
+Trades and Clubhouse also at320px. No horizontal overflow or browser errors.
+Startup, selected tabs, rapid tab reversals, More navigation and touch/keyboard
+states were checked using read-only league data. Build, release, type and color
+checks pass;49 focused theme/control tests pass. Evidence:
+`/workspace/dfl-spacing-16271/`. Physical Safari remains unmeasured.
+
 ## 1.627.0 — Section/divider and broadcast reading cleanup · 2026-12-04
 
 Reviewed Home, Clubhouse, Trades, Sportsbook, Analyzer, History, Profile, Rules
