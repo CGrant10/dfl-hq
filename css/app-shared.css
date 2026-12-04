@@ -12152,12 +12152,12 @@ body dialog.dfl-player-card .gameday-stat-grid dt { min-width:0; }
 :root[data-mode="light"] #splash.has-soft-halo .sp-inner::before { opacity:.12; animation:none; }
 
 
-/* Source: css/broadcast-photo-edition.css */
+/* Source: css/broadcast-ink-edition.css */
 .bx-brief[data-bx-art-edition]>.bx-brief-art[data-bx-supporting] { display:none; }
 /* Real status inks replace the legacy newspaper accent alias. */
 #home-wrap[data-home-edition] { --danger-ink:inherit; }
-/* Photographic broadcast package. Real assets own the graphics; live HTML
-   owns names, scores and actions. The opening Daily stays untouched. */
+/* Illustrated broadcast package. Real assets own the graphics; live HTML
+   owns names, scores and actions. The opening Daily shares the same ink artwork. */
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition] { display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); grid-template-rows:max-content minmax(max-content,1fr) max-content max-content; align-items:start; inset:0 0 44px; gap:8px 14px; padding:20px var(--desk-edge) 12px; background:transparent; border:0; border-radius:0; isolation:isolate; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]::before,#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]::after { content:none; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-kicker { grid-column:1/-1; grid-row:1; display:block; width:100%; max-width:100%; min-height:0; margin:0; padding:0; border:0; color:var(--accent); font:700 .625rem/1.4 var(--font-ui); letter-spacing:.065em; }
@@ -12261,7 +12261,7 @@ body dialog.dfl-player-card .gameday-stat-grid dt { min-width:0; }
 
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-brief-art[data-bx-supporting] { display:block; }
 
-/* Give the campaign photography the same visual weight as the Daily hero. */
+/* Give the campaign illustrations the same visual weight as the Daily hero. */
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]:is(.bx-brief-award,.bx-brief-news,.bx-brief-event) { grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr); }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-scout { grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr); }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-award>.bx-head { align-self:center; }
@@ -12284,7 +12284,7 @@ body dialog.dfl-player-card .gameday-stat-grid dt { min-width:0; }
 @media(max-width:360px) {
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"]:not([data-bx-large-text]) .bx-brief[data-bx-art-edition].bx-brief-scout>.bx-head { font-size:1.625rem; }
 }
-/* Article headlines span the frame; copy and photography sit side by side. */
+/* Article headlines span the frame; copy and illustrations sit side by side. */
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]:is(.bx-brief-news,.bx-brief-event) { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); grid-template-rows:max-content max-content minmax(max-content,1fr) max-content; align-content:stretch; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]:is(.bx-brief-news,.bx-brief-event)>.bx-head { grid-column:1/-1; grid-row:2; align-self:start; font-size:1.875rem; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]:is(.bx-brief-news,.bx-brief-event)>.bx-brief-body { grid-column:1; grid-row:3; }
@@ -12312,3 +12312,72 @@ body dialog.dfl-player-card .gameday-stat-grid dt { min-width:0; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"][data-bx-large-text] .bx-brief[data-bx-art-edition].bx-brief-injury .bx-brief-injuries>div>.dfl-player-portrait { grid-column:1; grid-row:1/3; width:40px; min-width:40px; height:44px; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"][data-bx-large-text] .bx-brief[data-bx-art-edition].bx-brief-injury .bx-brief-injuries>div>span:not(.dfl-player-portrait) { grid-column:2; grid-row:1; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"][data-bx-large-text] .bx-brief[data-bx-art-edition].bx-brief-injury .bx-brief-injuries>div>b { grid-column:2; grid-row:2; }
+
+
+/* Source: css/football-ink-system.css */
+/* Underground football ink. Illustration carries the grit; live data stays
+   crisp. Static raster textures never intercept a touch or run a paint loop. */
+:root { --studio-fill:var(--accent-fill); --studio-radius:8px; }
+
+#view.view[data-page-system][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-masthead,.dfl-page-title),
+#view.view[data-route="clubhouse"][data-route] .clubhouse-command-center .clubhouse-header {
+ position:relative; isolation:isolate;
+}
+#view.view[data-page-system][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-masthead,.dfl-page-title)::after,
+#view.view[data-route="clubhouse"][data-route] .clubhouse-command-center .clubhouse-header::after {
+ content:""; display:block; position:absolute; inset:0 0 0 auto;
+ width:min(48%,200px); height:100%; z-index:-1;
+ background:url('../assets/football-ink-edge.webp') right center / auto 100% no-repeat;
+ opacity:.18; pointer-events:none;
+}
+:root[data-mode="light"] #view.view[data-page-system][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-masthead,.dfl-page-title)::after,
+:root[data-mode="light"] #view.view[data-route="clubhouse"][data-route] .clubhouse-command-center .clubhouse-header::after { opacity:.12; }
+#view.view[data-page-system][data-route][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-brand) h1,
+#view.view[data-page-system][data-route][data-daily-desk="sportsbook"] #sportsbook-wrap .sb-brand h1,
+#view.view[data-route="clubhouse"][data-route] .clubhouse-command-center .clubhouse-header h1 {
+ font:italic 800 1.75rem/1.1 "DFL Editorial",var(--font-sport);
+ text-transform:uppercase; letter-spacing:.015em; overflow-wrap:normal;
+}
+/* Keep only one edge treatment where title plates contain their own header. */
+#view.view[data-page-system][data-route] :is(.tb-head-row,.sb-masthead) :is(.page-head,.utility-head)::after { display:none; }
+
+:is(#view.view[data-page-system],#more) .btn:not(.ghost):not(.danger):not(.is-danger),
+#view.view[data-page-system][data-route] :is(.home-week-tabs,.home-position-tabs,.home-feed-tabs,.sb-tabs,.page-activity-tabs,.td-entry-actions,#hist-tabs,#rule-tabs,#cal-tabs,#year-tabs,#fin-years)>.dfl-selection-rail,
+#view.view[data-route="clubhouse"] .clubhouse-command-center .clubhouse-tab-indicator {
+ box-shadow:none;
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-lineup-primary,
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-studio-tabs>button[aria-selected="true"] {
+ background:var(--accent-fill); box-shadow:none;
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-studio-tabs>.dfl-selection-rail {
+ background:var(--accent-fill)!important; box-shadow:none;
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-studio-tabs[data-ui-rail]>button { background:transparent; }
+
+/* Same hand-inked treatment in every broadcast frame, including the Daily. */
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-package="ink"] .bx-home-lights { opacity:.28; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-package="ink"] .bx-brief>.bx-brief-stadium { opacity:.28; }
+:root[data-mode="light"] #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-package="ink"] :is(.bx-home-lights,.bx-brief>.bx-brief-stadium) { opacity:.16; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .bx-stage[data-bx-package="ink"]:not([data-bx-large-text]) .bx-home-art {
+ inset:-3% -2% auto auto; width:100%; height:110%;
+ -webkit-mask-image:linear-gradient(90deg,transparent 42%,black 65%);
+ mask-image:linear-gradient(90deg,transparent 42%,black 65%);
+}
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-package="ink"] .bx-brief-art>img { filter:none; }
+
+/* The update shield stays the supplied logo. The surrounding material joins
+   the ink package without adding a delay, another reveal or a render loop. */
+:is(#update,#splash).update-gate::before {
+ width:100%; height:100%; aspect-ratio:auto; inset:0; transform:none;
+ background:url('../assets/football-ink-edge.webp') right center / auto 100% no-repeat;
+ opacity:.2; -webkit-mask-image:none; mask-image:none;
+}
+:root[data-mode="light"] :is(#update,#splash).update-gate::before { opacity:.12; }
+.update-gate__button { border-radius:8px; box-shadow:none; }
+
+@media (forced-colors:active) {
+ #view.view[data-page-system][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-masthead,.dfl-page-title)::after,
+ #view.view[data-route="clubhouse"][data-route] .clubhouse-command-center .clubhouse-header::after,
+ :is(#update,#splash).update-gate::before { display:none; }
+}

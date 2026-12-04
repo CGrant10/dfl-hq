@@ -1,0 +1,66 @@
+/* Underground football ink. Illustration carries the grit; live data stays
+   crisp. Static raster textures never intercept a touch or run a paint loop. */
+:root { --studio-fill:var(--accent-fill); --studio-radius:8px; }
+
+#view.view[data-page-system][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-masthead,.dfl-page-title),
+#view.view[data-route="clubhouse"][data-route] .clubhouse-command-center .clubhouse-header {
+ position:relative; isolation:isolate;
+}
+#view.view[data-page-system][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-masthead,.dfl-page-title)::after,
+#view.view[data-route="clubhouse"][data-route] .clubhouse-command-center .clubhouse-header::after {
+ content:""; display:block; position:absolute; inset:0 0 0 auto;
+ width:min(48%,200px); height:100%; z-index:-1;
+ background:url('../assets/football-ink-edge.webp') right center / auto 100% no-repeat;
+ opacity:.18; pointer-events:none;
+}
+:root[data-mode="light"] #view.view[data-page-system][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-masthead,.dfl-page-title)::after,
+:root[data-mode="light"] #view.view[data-route="clubhouse"][data-route] .clubhouse-command-center .clubhouse-header::after { opacity:.12; }
+#view.view[data-page-system][data-route][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-brand) h1,
+#view.view[data-page-system][data-route][data-daily-desk="sportsbook"] #sportsbook-wrap .sb-brand h1,
+#view.view[data-route="clubhouse"][data-route] .clubhouse-command-center .clubhouse-header h1 {
+ font:italic 800 1.75rem/1.1 "DFL Editorial",var(--font-sport);
+ text-transform:uppercase; letter-spacing:.015em; overflow-wrap:normal;
+}
+/* Keep only one edge treatment where title plates contain their own header. */
+#view.view[data-page-system][data-route] :is(.tb-head-row,.sb-masthead) :is(.page-head,.utility-head)::after { display:none; }
+
+:is(#view.view[data-page-system],#more) .btn:not(.ghost):not(.danger):not(.is-danger),
+#view.view[data-page-system][data-route] :is(.home-week-tabs,.home-position-tabs,.home-feed-tabs,.sb-tabs,.page-activity-tabs,.td-entry-actions,#hist-tabs,#rule-tabs,#cal-tabs,#year-tabs,#fin-years)>.dfl-selection-rail,
+#view.view[data-route="clubhouse"] .clubhouse-command-center .clubhouse-tab-indicator {
+ box-shadow:none;
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-lineup-primary,
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-studio-tabs>button[aria-selected="true"] {
+ background:var(--accent-fill); box-shadow:none;
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-studio-tabs>.dfl-selection-rail {
+ background:var(--accent-fill)!important; box-shadow:none;
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-studio-tabs[data-ui-rail]>button { background:transparent; }
+
+/* Same hand-inked treatment in every broadcast frame, including the Daily. */
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-package="ink"] .bx-home-lights { opacity:.28; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-package="ink"] .bx-brief>.bx-brief-stadium { opacity:.28; }
+:root[data-mode="light"] #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-package="ink"] :is(.bx-home-lights,.bx-brief>.bx-brief-stadium) { opacity:.16; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .bx-stage[data-bx-package="ink"]:not([data-bx-large-text]) .bx-home-art {
+ inset:-3% -2% auto auto; width:100%; height:110%;
+ -webkit-mask-image:linear-gradient(90deg,transparent 42%,black 65%);
+ mask-image:linear-gradient(90deg,transparent 42%,black 65%);
+}
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-package="ink"] .bx-brief-art>img { filter:none; }
+
+/* The update shield stays the supplied logo. The surrounding material joins
+   the ink package without adding a delay, another reveal or a render loop. */
+:is(#update,#splash).update-gate::before {
+ width:100%; height:100%; aspect-ratio:auto; inset:0; transform:none;
+ background:url('../assets/football-ink-edge.webp') right center / auto 100% no-repeat;
+ opacity:.2; -webkit-mask-image:none; mask-image:none;
+}
+:root[data-mode="light"] :is(#update,#splash).update-gate::before { opacity:.12; }
+.update-gate__button { border-radius:8px; box-shadow:none; }
+
+@media (forced-colors:active) {
+ #view.view[data-page-system][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-masthead,.dfl-page-title)::after,
+ #view.view[data-route="clubhouse"][data-route] .clubhouse-command-center .clubhouse-header::after,
+ :is(#update,#splash).update-gate::before { display:none; }
+}

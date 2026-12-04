@@ -352,8 +352,8 @@ function renderStoryItem(item, { editorial = false } = {}) {
   if (editorial && item.homeFeature) {
     const tag=item.href?'a':'section';
     return `<${tag} class="bx-slide bx-home-feature is-announcement"${item.href?` href="${esc(item.href)}"`:''}>
-      <img class="bx-home-lights" src="assets/studio-stadium-lights.webp" width="1600" height="700" alt="" aria-hidden="true" decoding="async">
-      <img class="bx-home-art" src="assets/studio-hero-player.webp" width="1000" height="1000" alt="" fetchpriority="high">
+      <img class="bx-home-lights" src="assets/football-ink-edge.webp" width="1600" height="700" alt="" aria-hidden="true" decoding="async">
+      <img class="bx-home-art" src="assets/studio-hero-ink.webp" width="1000" height="1000" alt="" fetchpriority="high">
       <span class="bx-home-shade" aria-hidden="true"></span>
       <span class="bx-home-week">${esc(item.kicker)}</span>
       <h2 class="bx-home-title">${esc(item.headline)}<span>${esc(item.subtitle)}</span></h2>
@@ -363,7 +363,7 @@ function renderStoryItem(item, { editorial = false } = {}) {
   }
   if(editorial&&item.treatment==='injuries')return `<section class="bx-slide bx-health-story is-injuries">${injurySlideMarkup(item)}</section>`;
   if(editorial&&item.treatment==='champion'){
-    const chipEater=item.variant==='chip',art=chipEater?'assets/dfl-daily-chip-eater.webp':'assets/dfl-daily-champion.webp';
+    const chipEater=item.variant==='chip',art=chipEater?'assets/broadcast-chip-ink.webp':'assets/broadcast-champion-ink.webp';
     return `<a class="bx-slide bx-award-story bx-award-${chipEater?'chip':'champion'} is-champion" href="${esc(item.href||'#/history')}"><span class="bx-kicker"><svg class="ico-sm" aria-hidden="true"><use href="#${chipEater?'i-fire':'i-trophy'}"></use></svg>${esc(item.kicker)}</span><h2 class="bx-name bx-award-heading">${esc(item.headline)}</h2><div class="bx-award-copy">${item.subtitle?`<span class="bx-sub">${esc(item.subtitle)}</span>`:''}<strong class="bx-award-call">${chipEater?'Eat your fucking words.':'Talk your shit.'}</strong>${chip(item)}</div><span class="bx-editorial-illustration" aria-hidden="true"><span class="bx-editorial-subject"><img class="bx-editorial-portrait" src="${esc(art)}" alt="" decoding="async"></span></span><span class="bx-story-action">${chipEater?'The wall of shame':'The title ledger'} <svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></span></a>`;
   }
   if(editorial&&item.kind==='season')return `<a class="bx-slide bx-season-story is-stat" href="${esc(item.href||'#/history')}"><span class="bx-kicker">${Number(item.figure)%10===0?'ANNIVERSARY SEASON':esc(item.kicker)}</span><div class="bx-season-lockup"><strong class="bx-season-number">${esc(item.figure)}</strong><h2 class="bx-head">${esc(item.headline)}</h2></div><div class="bx-season-years"><span>${esc(item.subtitle)}</span><i aria-hidden="true">${Array.from({length:Math.min(20,Math.max(1,Number(item.figure)||1))},()=>'<b></b>').join('')}</i></div><span class="bx-story-action">The league archive <svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></span></a>`;
@@ -429,7 +429,7 @@ function renderStoryItem(item, { editorial = false } = {}) {
   const copy = draw(item, { editorial });
   const illustrated = illustratedChampion;
   const artKind = item.variant === "chip" ? "chip" : "champion";
-  const art = artKind === "chip" ? "assets/dfl-daily-chip-eater.webp" : item.image || "assets/dfl-daily-champion.webp";
+  const art = artKind === "chip" ? "assets/broadcast-chip-ink.webp" : item.image || "assets/broadcast-champion-ink.webp";
   const inner = illustrated
     ? `<span class="bx-editorial-illustration" aria-hidden="true"><span class="bx-editorial-subject"><img class="bx-editorial-portrait" src="${esc(art)}" alt="" decoding="async"></span></span><div class="bx-editorial-copy">${copy}</div>`
     : media + copy;
@@ -470,7 +470,7 @@ export function renderStage(deck, { editorial = false, wide = false } = {}) {
      rotation - a logo that flickers back in every six seconds is the
      thing that makes a broadcast package look cheap. */
   return `
-    <section class="bx-stage" data-bx-stage data-bx-count="${items.length}"${editorial ? ' data-presentation="editorial"' : ''}${wide?' data-bx-format="wide" data-bx-package="photo"':''}>
+    <section class="bx-stage" data-bx-stage data-bx-count="${items.length}"${editorial ? ' data-presentation="editorial"' : ''}${wide?' data-bx-format="wide" data-bx-package="ink"':''}>
       ${editorial ? '<span class="bx-editorial-label">League broadcast</span>'+(!wide?'<span class="bx-page-count" aria-hidden="true">1 of '+items.length+'</span>':'') : '<span class="bx-ident" aria-hidden="true">DFL<i>HQ</i></span>'}
       <div class="bx-layer" data-bx-layer aria-live="off" aria-atomic="true">${renderItem(first, { editorial,wide })}</div>
       ${items.length > 1 ? (wide?'':arrows(editorial)) + controls(items,0,wide) : ""}
