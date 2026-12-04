@@ -4,6 +4,7 @@ import {loadLiveFootball} from './live-football-data.js';
 import {playerPortrait} from './player-presentation.js';
 import {esc} from './ui.js';
 import {animateUi,cancelUiMotion} from './ui-motion.js';
+import {createInkImpact} from './football-ink-motion.js';
 import {team} from './nfl-teams.js';
 
 // Shared across Home, its watch dialog and Clubhouse. This also prevents a
@@ -23,9 +24,10 @@ export function mountLiveFootball(root,{getModel,getHost,getGameId=()=>null,getM
  let stopped=false,request=0,feeds=[],initialized=false,startedAt=Date.now(),scope='',expanded=false,host=null,priorPanel=null,lastHtml='',timer=0,toast=null;const rowEffects=new Map();
  const bindings=new AbortController(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const motion=()=>getMotion()&&!reduced.matches&&document.documentElement.dataset.uiMotion!=='off';
+ const impact=createInkImpact({motion});
  const current=()=>{const liveDialog=document.querySelector('.gameday-watch[open]');return !stopped&&root.isConnected&&active()&&document.visibilityState==='visible'&&(!liveDialog||root===liveDialog||root.closest('dialog')===liveDialog)};
  const clearToast=()=>{clearTimeout(timer);timer=0;if(toast){cancelUiMotion(toast);toast.remove();toast=null}if(toastOwner===clearToast)toastOwner=null};
- const clearEffects=()=>{clearToast();for(const [node,timeout]of rowEffects){clearTimeout(timeout);delete node.dataset.nflPlay;cancelUiMotion(node.querySelector('.dfl-player-portrait'))}rowEffects.clear()};
+ const clearEffects=()=>{clearToast();impact.clear();for(const [node,timeout]of rowEffects){clearTimeout(timeout);delete node.dataset.nflPlay;cancelUiMotion(node.querySelector('.dfl-player-portrait'))}rowEffects.clear()};
  const pause=()=>{clearEffects();initialized=false;startedAt=Date.now()};
  function showPlay(event){
   if(!current())return;
@@ -34,6 +36,7 @@ export function mountLiveFootball(root,{getModel,getHost,getGameId=()=>null,getM
     if(row.getBoundingClientRect().height===0)continue;
     if(rowEffects.has(row))clearTimeout(rowEffects.get(row));row.dataset.nflPlay=event.kind;
     animateUi(row.querySelector('.dfl-player-portrait'),[{transform:'translateY(0) scale(1)'},{transform:'translateY(-3px) scale(1.08)',offset:.42},{transform:'translateY(0) scale(1)'}],{duration:700,motion:motion()});
+    const portrait=row.querySelector('.dfl-player-portrait');if(portrait)impact.burst(row,{anchor:portrait,size:event.kind==='touchdown'?100:76,strength:event.kind==='touchdown'?.42:.24,kind:event.kind});
     rowEffects.set(row,setTimeout(()=>{delete row.dataset.nflPlay;rowEffects.delete(row)},1600));
    }
   }
@@ -46,6 +49,7 @@ export function mountLiveFootball(root,{getModel,getHost,getGameId=()=>null,getM
   toast.innerHTML=`<button type="button" class="nfl-toast-player" data-player-card="${esc(player.id)}" aria-label="View ${esc(player.name)} player card">${playerPortrait(player)}<span><strong>${esc(label)}</strong><b>${esc(event.players.filter(p=>p.isMine).map(p=>p.name).join(' + '))}</b></span></button><button type="button" class="linkbtn nfl-toast-close" aria-label="Dismiss player moment">×</button><p>${esc(detail)}</p>`;
   if(/^\d{1,24}$/.test(String(event.clipId||''))){const model=getModel(),matchup=model.games.find(game=>game.sides.some(side=>String(side.roster)===String(player.roster)));if(matchup){const link=document.createElement('a');link.className='linkbtn nfl-toast-video';link.textContent='▶ Watch clip';link.href=`#/clubhouse?season=${model.season}&week=${model.week}&tab=highlights&matchup=${matchup.id}&moment=nfl:${event.gameId}:${event.id}:${player.roster}&nflGame=${event.gameId}&clip=${event.clipId}`;toast.append(link)}}
   toast.querySelector('.nfl-toast-close').onclick=clearToast;(document.activeElement?.closest('dialog[open]')||[...document.querySelectorAll('dialog[open]')].at(-1)||document.body).append(toast);
+  impact.burst(toast,{anchor:toast.querySelector('.dfl-player-portrait'),size:event.kind==='touchdown'?138:108,strength:.4,kind:event.kind});
   animateUi(toast,[{opacity:0,transform:'translateY(12px) scale(.98)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:260,motion:motion()});
   const announcement=root.querySelector('[data-football-announcement]');if(announcement)announcement.textContent=`${label}. ${event.players.filter(p=>p.isMine).map(p=>p.name).join(' and ')}. ${event.text}`;
   timer=setTimeout(clearToast,5500);
@@ -94,5 +98,5 @@ export function mountLiveFootball(root,{getModel,getHost,getGameId=()=>null,getM
  root.addEventListener('click',click,{signal:bindings.signal});root.addEventListener('dfl:clubhouse-tab',event=>{if(event.detail?.tab!=='matchups')pause()},{signal:bindings.signal});
  document.addEventListener('visibilitychange',pause,{signal:bindings.signal});window.addEventListener('pagehide',pause,{signal:bindings.signal});
  const preference=()=>{if(!motion())clearEffects()};window.addEventListener('dfl:ui-motion-change',preference,{signal:bindings.signal});reduced.addEventListener('change',preference);
- return {update,paint,motionChanged:preference,pause,stop(){stopped=true;request++;bindings.abort();reduced.removeEventListener('change',preference);clearEffects();for(const node of root.querySelectorAll('[data-football-panel],[data-red-zone-badge],[data-football-announcement]'))node.remove()}};
+ return {update,paint,motionChanged:preference,pause,stop(){stopped=true;request++;bindings.abort();reduced.removeEventListener('change',preference);clearEffects();impact.stop();for(const node of root.querySelectorAll('[data-football-panel],[data-red-zone-badge],[data-football-announcement]'))node.remove()}};
 }

@@ -1,3 +1,28 @@
+## 1.626.0 — Shared football ink reactions · 2026-12-04
+
+Reviewed Home, Clubhouse, Trades and Book with live read-only data in Light/Dark,
+plus fixture-backed three-team receipts, fresh verified touchdowns/big plays,
+settled/pending tickets and Arena podium/classification. Standard phone captures
+are 390×844, with 320/768px and 200% text checks on relevant surfaces. Reserved
+portrait tracks prevent name collisions; long receipt/finish names stay one line.
+
+The existing Medicine Wheel semantic tokens own text, rules, focus, balances,
+paid/lost/pending states and controls. Three new 2D alpha WebPs carry ivory,
+crimson/black ink as image content; no palette or legacy alias changed. Effects
+are bounded one-shot transforms/opacity, never loops, and cancellation respects
+hidden views, local/global motion and reduced motion. Exact score, grading,
+trade routing, payout and sealed finish values remain unchanged.
+
+Passed 2,841 tests and 22 focused final tests, theme/release/type/name checks,
+production build (96 modules; startup 3/Home 4), 156 broadcast layouts/512 Daily
+cases, 49 receipt transitions, 48 ticket cases, verified live-play fixtures,
+16 lifecycle checks and six normal/enlarged finish layouts. An initial busy-run
+Arena standings timing sample was checked on a diagnostic rerun: the unmodified
+order assertion and all 337 Arena checks passed, with no browser errors. New
+assets total 553,210 bytes and remain local/cacheable. Evidence and comparison
+history: /workspace/dfl-ink-1626/ and design-qa.md. Physical-device GPU/battery
+and spoken screen-reader measurements remain unverified.
+
 ## 1.625.1 — Sportsbook title consistency · 2026-12-04
 
 The public Book's late-loaded lineboard heading rule overrode the ink package.

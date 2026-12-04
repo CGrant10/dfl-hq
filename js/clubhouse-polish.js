@@ -1,4 +1,5 @@
 import {mountDisclosureMotion} from './disclosure-motion.js';
+import {createInkImpact} from './football-ink-motion.js';
 // Finite presentation effects; never animate score geometry or delay selection.
 export function mountClubhousePolish(root,{getHero=card=>card?.querySelector('.clubhouse-game-teams'),getMotion=()=>true,active=()=>root.isConnected}={}) {
  const tabs=root.querySelector('.clubhouse-tabs'),animations=new Set();
@@ -7,6 +8,7 @@ export function mountClubhousePolish(root,{getHero=card=>card?.querySelector('.c
  const current=()=>!stopped&&root.isConnected&&active();
  const disclosures=mountDisclosureMotion(root,{selector:'.matchup-timeline,.banter-memory,.clubhouse-position-stats,.gd-compare-bench,.clubhouse-profile-awards,.weekly-roast-receipts details',getMotion,active:current});
  const canPlay=()=>current()&&getMotion()&&!reduced.matches&&document.documentElement.dataset.uiMotion!=='off'&&document.visibilityState==='visible';
+ const impact=createInkImpact({motion:canPlay});
  const visible=node=>{
   if(!node||node.closest('[hidden]')||!node.getClientRects().length)return false;
   const box=node.getBoundingClientRect();
@@ -20,7 +22,7 @@ export function mountClubhousePolish(root,{getHero=card=>card?.querySelector('.c
  };
  const stopWaiting=()=>{waiting?.disconnect();waiting=null;clearTimeout(waitTimer);waitTimer=null};
  const stopTransient=()=>{
-  stopWaiting();for(const animation of animations){animation.onfinish=null;animation.cancel()}animations.clear();
+  stopWaiting();impact.clear();for(const animation of animations){animation.onfinish=null;animation.cancel()}animations.clear();
  };
  const indicator=tabs?document.createElement('span'):null;
  if(indicator){indicator.className='clubhouse-tab-indicator';indicator.setAttribute('aria-hidden','true');tabs.append(indicator);tabs.dataset.clubhousePolished='1'}
@@ -63,6 +65,7 @@ export function mountClubhousePolish(root,{getHero=card=>card?.querySelector('.c
    }
    const light=faceoff.querySelector('.clubhouse-stage-light');
    play(light,[{opacity:0,transform:'translateX(-130%)'},{opacity:.5,offset:.28},{opacity:0,transform:'translateX(130%)'}],{duration:1100,easing:'ease-out'});
+   impact.burst(faceoff,{anchor:faceoff.querySelector('.clubhouse-duel-versus')||faceoff,size:100,strength:.25,kind:'faceoff'});
   };
   if(visible(faceoff))reveal();
   else {
@@ -74,6 +77,7 @@ export function mountClubhousePolish(root,{getHero=card=>card?.querySelector('.c
  const motionChanged=()=>{disclosures.motionChanged();if(!canPlay())stopTransient();syncTabs(false)};
  const land=(card,{direction=1}={})=>{
   if(!canPlay()||card?.closest('[hidden]'))return;
+  impact.clear();const faceoff=getHero(card);if(visible(faceoff))impact.burst(faceoff,{anchor:faceoff.querySelector('.clubhouse-duel-versus')||faceoff,size:96,strength:.25,kind:'faceoff'});
   const tile=root.querySelector('.clubhouse-matchup-strip [aria-pressed="true"]');
   const marks=[...(getHero(card)?.querySelectorAll('.clubhouse-team-mark')||[]),...(tile?.querySelectorAll('.dfl-team-mark')||[])];
   marks.filter(visible).forEach((mark,index)=>{
@@ -86,6 +90,6 @@ export function mountClubhousePolish(root,{getHero=card=>card?.querySelector('.c
  syncTabs(false);scheduleTabs();
  return {
   enter,land,stopTransient,motionChanged,
-  stop(){if(stopped)return;stopped=true;disclosures.stop();stopTransient();cancelAnimationFrame(frame);tabObserver.disconnect();resize.disconnect();reduced.removeEventListener('change',motionChanged);document.removeEventListener('visibilitychange',onVisibility);indicator?.remove();if(tabs)delete tabs.dataset.clubhousePolished},
+  stop(){if(stopped)return;stopped=true;disclosures.stop();stopTransient();impact.stop();cancelAnimationFrame(frame);tabObserver.disconnect();resize.disconnect();reduced.removeEventListener('change',motionChanged);document.removeEventListener('visibilitychange',onVisibility);indicator?.remove();if(tabs)delete tabs.dataset.clubhousePolished},
  };
 }
