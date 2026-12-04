@@ -1,3 +1,28 @@
+## 1.625.1 — Sportsbook ink header correction · 2026-12-04
+
+Public verification of 1.625.0 exposed a more-specific late-loaded Book title
+rule overriding the shared ink font. Matched that lineboard selector and added
+explicit Book header decoration rules. This correction changes presentation only.
+
+Source: /workspace/dfl-ink-1625/public/390-dark-clubhouse.png, the shared ink
+heading reference. Before/after: /workspace/dfl-ink-1625/public/390-dark-sportsbook.png
+and /workspace/dfl-ink-1625/book-corrected/390-dark-sportsbook.png, inspected
+together in /workspace/dfl-ink-1625/book-comparison.jpg. Matching 390×844 CSS
+viewports, 1x PNGs/deviceScaleFactor 1. Focused header and full-page evidence
+show DFL Editorial italic 800/28px, with the existing Inter rows, wallet, claim
+button, gutters and tab geometry retained. The League/Book content differs by
+route intentionally; only the heading material is the shared reference.
+
+Typography, spacing, Medicine Wheel tokens, raster texture quality and factual
+copy were checked in Light and Dark. Browser assertions now explicitly require
+the Book's computed font family, italic style and 28px size. Both themes pass
+route readiness, overflow, keyboard/navigation and Back/fresh-state checks with
+no page errors. Theme/release checks and the 95-module production build passed.
+The full 2,837-test and 54-test focused results from 1.625.0 still cover the
+unchanged application logic. No animation or asset payload was added.
+
+**final result: passed**
+
 ## 1.625.0 — Illustrated underground football · 2026-12-04
 
 **Source visual truth:** the existing 1.624.0 Home layout at

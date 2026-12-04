@@ -1,3 +1,14 @@
+## 1.625.1 — Sportsbook title consistency · 2026-12-04
+
+The public Book's late-loaded lineboard heading rule overrode the ink package.
+Corrected selector specificity and explicit Book header texture scope. Inspected
+390px Light/Dark renders against the live Clubhouse title in one comparison.
+Computed DFL Editorial italic/28px is asserted; compact factual rows, wallet,
+claim controls, current tabs, edge padding and semantic colors are retained.
+No overflow/page errors; refresh, Back/fresh navigation, theme/release checks
+and production build passed. Evidence: /workspace/dfl-ink-1625/book-corrected/
+and book-comparison.jpg. Physical-device measurements remain unverified.
+
 ## 1.625.0 — 2D football ink direction · 2026-12-04
 
 Reviewed all sixteen broadcast fixture stories at 320/390/768px in Medicine

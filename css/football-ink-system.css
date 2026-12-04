@@ -3,20 +3,24 @@
 :root { --studio-fill:var(--accent-fill); --studio-radius:8px; }
 
 #view.view[data-page-system][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-masthead,.dfl-page-title),
-#view.view[data-route="clubhouse"][data-route] .clubhouse-command-center .clubhouse-header {
+#view.view[data-route="clubhouse"][data-route] .clubhouse-command-center .clubhouse-header,
+#view.view[data-route="sportsbook"] .sb-masthead {
  position:relative; isolation:isolate;
 }
 #view.view[data-page-system][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-masthead,.dfl-page-title)::after,
-#view.view[data-route="clubhouse"][data-route] .clubhouse-command-center .clubhouse-header::after {
+#view.view[data-route="clubhouse"][data-route] .clubhouse-command-center .clubhouse-header::after,
+#view.view[data-route="sportsbook"] .sb-masthead::after {
  content:""; display:block; position:absolute; inset:0 0 0 auto;
  width:min(48%,200px); height:100%; z-index:-1;
  background:url('../assets/football-ink-edge.webp') right center / auto 100% no-repeat;
  opacity:.18; pointer-events:none;
 }
 :root[data-mode="light"] #view.view[data-page-system][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-masthead,.dfl-page-title)::after,
-:root[data-mode="light"] #view.view[data-route="clubhouse"][data-route] .clubhouse-command-center .clubhouse-header::after { opacity:.12; }
+:root[data-mode="light"] #view.view[data-route="clubhouse"][data-route] .clubhouse-command-center .clubhouse-header::after,
+:root[data-mode="light"] #view.view[data-route="sportsbook"] .sb-masthead::after { opacity:.12; }
 #view.view[data-page-system][data-route][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-brand) h1,
-#view.view[data-page-system][data-route][data-daily-desk="sportsbook"] #sportsbook-wrap .sb-brand h1,
+#view.view[data-page-system][data-route][data-route="sportsbook"][data-daily-desk="sportsbook"] #sportsbook-wrap.sb-lineboard .sb-brand h1,
+#view.view[data-route="sportsbook"] #sportsbook-wrap .sb-brand h1,
 #view.view[data-route="clubhouse"][data-route] .clubhouse-command-center .clubhouse-header h1 {
  font:italic 800 1.75rem/1.1 "DFL Editorial",var(--font-sport);
  text-transform:uppercase; letter-spacing:.015em; overflow-wrap:normal;
@@ -62,5 +66,6 @@
 @media (forced-colors:active) {
  #view.view[data-page-system][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-masthead,.dfl-page-title)::after,
  #view.view[data-route="clubhouse"][data-route] .clubhouse-command-center .clubhouse-header::after,
+ #view.view[data-route="sportsbook"] .sb-masthead::after,
  :is(#update,#splash).update-gate::before { display:none; }
 }
