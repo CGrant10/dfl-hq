@@ -1,3 +1,30 @@
+## 1.624.0 — Photographic broadcast art · 2026-12-04
+
+Reviewed all sixteen broadcast fixture cases at 320/390/768px in Medicine Wheel
+Light and Dark, plus 20px/32px text. Compared the opening Daily and old/revised
+supporting cards in one normalized 390px comparison. Inspected six real raster
+assets: intact champion/trophy, complete flaming-chip/toilet, helmet rivalry,
+ring, football/record ledger and press equipment. Award/player heroes now use a
+full-height art column; records/news keep live copy out of the image. No generated
+logo or member mascot was introduced. Existing NFL/member image preferences and
+all exact story links are retained.
+
+One photo-edition stylesheet replaces the older Studio broadcast package rather
+than accumulating another conflicting layer. Existing semantic theme tokens own
+text, status, lines, actions and focus. Photographic red/silver material highlights
+are image content; no new palette or duplicate theme preference was added. The
+legacy Home status-ink alias inherits the real theme status ink. Checked body
+contrast, soft transparent light edges, header/caption/footer separation, long
+names, exact zero/decimal figures, two/three-team receipts and large-text reflow.
+
+The complete 64-day Chicago rotation, finite playback, reversals, replay and
+reduced motion passed browser gates. Images are WebP-optimized (666,478 bytes for
+all six) and only the next local hero is warmed after paint; no animation loop,
+provider service or database write was added. Evidence:
+/workspace/dfl-broadcast-art-1624/, with full comparison history in design-qa.md.
+Physical-device frame/battery measurements and spoken screen-reader testing are
+not claimed. Release 1.624.0 retains the existing navigation/update-screen theme.
+
 ## 1.623.0 — Visible trade workbench and individual broadcast stories
 
 Reviewed Trades at 320/390px in Light/Dark, including current compiled rosters,

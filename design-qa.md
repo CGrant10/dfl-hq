@@ -1,3 +1,79 @@
+## 1.624.0 — Photographic broadcast package · 2026-12-04
+
+**Source visual truth:** the approved opening Daily at
+/workspace/dfl-broadcast-art-1624/before/wide-dark-390-0.png and
+/workspace/dfl-broadcast-art-1624/before/wide-light-390-0.png. This is a visual
+quality/art-direction match across different story types, not a claim that a
+scoreboard or a sourced archive figure should duplicate the opener's content.
+Generated full-quality assets live in /workspace/dfl-broadcast-art-1624/art/;
+production WebP counterparts are assets/broadcast-*-photo.webp.
+
+**Implementation:** /workspace/dfl-broadcast-art-1624/after/wide-dark-390-1.png
+through the matching Light/Dark, 320/390/768px captures. Full-view comparisons:
+/workspace/dfl-broadcast-art-1624/champion-comparison-final.jpg and
+/workspace/dfl-broadcast-art-1624/family-comparison-final.jpg place the actual
+reference and revised implementation together. Focused trophy/arm, chip/toilet,
+record caption, injury metadata and three-team receipt regions were inspected
+from the full-resolution captures. CSS widths are 320/390/768px, viewport height
+844px, deviceScaleFactor 1; PNGs are 1x browser captures. Comparisons use equal
+390px card crops with the original pixels, not differently scaled mockups.
+
+**Findings and comparison history:**
+- [P1, resolved] Old ink-style trophy/toilet art and near-invisible archive imagery
+  did not match the opener's photographic quality. Replaced them with six custom
+  black/silver/crimson photographic assets: champion, Chip Eater, helmet face-off,
+  ring, leather football/record ledger and broadcast press equipment.
+- [P1, resolved] First implementation still painted the new heroes too small.
+  Award/player photography now owns the full height of its own column; helmet,
+  arms and trophy remain intact. Removed redundant year/poster lettering.
+  Post-fix evidence is the final champion/family comparison above.
+- [P2, resolved] News title/caption/footer could crowd one another, and an archive
+  caption could intersect its photo. Max-content tracks reserve real copy height;
+  article headlines span the frame above separate text/photo columns. The browser
+  gate now checks copy-to-copy separation as well as image/text separation.
+- [P2, resolved] Injury name and position metadata ran together; restored separate
+  aligned lines. Removed leftover faux axis ticks from the record figure.
+- [P2, resolved] Alternative wide rendering inherited obsolete size/layout rules.
+  One photographic stylesheet replaces the prior Studio broadcast package across
+  wide renderers. The stage declares its photo package and reserves a stable deck
+  height. Wide-aspect, touch-target, exact-link and non-overlap gates remain active.
+
+**Required fidelity surfaces:**
+- Typography: existing DFL Editorial display and Inter interface families retained;
+  no new font service. Word wrapping stays readable, long award names reflow,
+  exact receipt player names remain accessible, and 200% text gets full-width rows.
+- Spacing/layout: art and factual copy have independent tracks, with standard page
+  gutters and stable carousel height. The opener's illustration and layout remain
+  the reference. Information-heavy scores/receipts use actual team/player portraits
+  and compact factual rows rather than another generic poster background.
+- Colors/tokens: existing Medicine Wheel Light/Dark tokens, real status inks,
+  restrained silver/red photographic highlights and soft supplied stadium lights.
+  No duplicate theme choice, retired red/blue UI accent or hard glow rectangle.
+- Image quality: generated PNGs were inspected before 768px WebP optimization;
+  six assets total 666,478 bytes. Whole subject containment and alpha edges checked
+  in both themes. No custom SVG field, fake decorative chart or CSS illustration
+  substitutes for the photographic assets. Actual bars represent sourced values.
+- Copy/content: daily adult banter and Chicago rollover remain intact. Scores,
+  record decimals, incoming multi-team packages, balances and destinations stay
+  sourced. Champion art never adopts a member's profile picture.
+
+**Interactions/verification:** 2,837 tests; theme/type/name/release/build checks;
+96 normal + 60 enlarged layouts in each wide-renderer review; 512 daily-edition
+readability cases; exact links, contained art, glow edges, contrast, one-pass
+playback, manual replay, reversal, reduced motion and browser console checks.
+Current compiled/public Home reviews are read-only and block provider writes.
+Hero prefetch warms only the next permitted local asset, once per stage, after
+paint; it respects hidden/offscreen/data-saver states and route teardown.
+
+**Open questions:** none blocking. Physical-device GPU frame rate, battery cost
+and spoken screen-reader behavior remain unverified; headless keyboard/focus,
+geometry, contrast and reduced motion were exercised.
+
+**Implementation checklist:** complete — raster production, mobile compositions,
+caption isolation, bounds/link/motion regression gates and release verification.
+
+final result: passed
+
 ## 1.623.0 — Search controls and story-specific broadcasts
 
 Trade filters now share one visible workbench rather than a separate settings

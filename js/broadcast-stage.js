@@ -470,7 +470,7 @@ export function renderStage(deck, { editorial = false, wide = false } = {}) {
      rotation - a logo that flickers back in every six seconds is the
      thing that makes a broadcast package look cheap. */
   return `
-    <section class="bx-stage" data-bx-stage data-bx-count="${items.length}"${editorial ? ' data-presentation="editorial"' : ''}${wide?' data-bx-format="wide"':''}>
+    <section class="bx-stage" data-bx-stage data-bx-count="${items.length}"${editorial ? ' data-presentation="editorial"' : ''}${wide?' data-bx-format="wide" data-bx-package="photo"':''}>
       ${editorial ? '<span class="bx-editorial-label">League broadcast</span>'+(!wide?'<span class="bx-page-count" aria-hidden="true">1 of '+items.length+'</span>':'') : '<span class="bx-ident" aria-hidden="true">DFL<i>HQ</i></span>'}
       <div class="bx-layer" data-bx-layer aria-live="off" aria-atomic="true">${renderItem(first, { editorial,wide })}</div>
       ${items.length > 1 ? (wide?'':arrows(editorial)) + controls(items,0,wide) : ""}
@@ -643,6 +643,20 @@ export function startStage(root, deck, { refresh } = {}) {
   const finishedKey='dfl.broadcast.finished-edition';let editionFinished=false;
   if(wide){try{editionFinished=sessionStorage.getItem(finishedKey)===broadcastEditionKey(items)}catch{}if(editionFinished)userPaused=true}
 
+  const warmedArtwork=new Set();let artworkTimer=null;
+  function warmNextArtwork(){
+    clearTimeout(artworkTimer);
+    if(!wide||dead||items.length<2||document.hidden||navigator.connection?.saveData)return;
+    artworkTimer=setTimeout(()=>{
+      if(dead||document.hidden||!nearViewport)return;
+      const template=document.createElement('template');template.innerHTML=renderItem(items[(i+1)%items.length],{editorial,wide});
+      for(const node of template.content.querySelectorAll('img[src^="assets/broadcast-"]')){
+        const src=node.getAttribute('src');if(warmedArtwork.has(src))continue;warmedArtwork.add(src);
+        const image=new Image();image.decoding='async';image.src=src;image.decode?.().catch(()=>{});
+      }
+    },200);
+  }
+
   const depth = mountBroadcastDepth(root);
   let layoutFrame = 0;
   let layoutKey = "";
@@ -783,6 +797,7 @@ export function startStage(root, deck, { refresh } = {}) {
 
   function paint(drag = null) {
     if (!layer) return;
+    warmNextArtwork();
     if (!drag) restoreDrag(false);
     /*
       A CROSS-FADE, NOT A REPLACEMENT.
@@ -1236,6 +1251,7 @@ export function startStage(root, deck, { refresh } = {}) {
     items = fresh;
     scheduleLayout();
     if (same) return;                       // nothing moved; leave the DOM alone
+    warmNextArtwork();
     const found = fresh.findIndex((it) => currentId!=null?(it.id??it.key)===currentId:sameStageItem(it,currentItem));
     const currentUnchanged = found >= 0 && sameStageItem(currentItem, fresh[found]);
     i = found >= 0 ? found : wide?Math.min(i,fresh.length-1):0;
@@ -1310,7 +1326,7 @@ export function startStage(root, deck, { refresh } = {}) {
     update(next) { update(next); armPoll(); },
     suspend(reason, on = true) { softPause(reason, on); },
     stop() {
-      dead = true;
+      dead = true;clearTimeout(artworkTimer);
       depth.stop(); swipe.stop(); restoreDrag(false); pendingDeck=null;
       if(wide)for(const slide of layer?.querySelectorAll('.bx-brief')||[]){slide.classList.remove('bx-in','bx-enter');for(const animation of slide.getAnimations({subtree:true}))animation.cancel()}
       layer?.removeEventListener('animationend',onStoryAnimation);

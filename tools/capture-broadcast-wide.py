@@ -45,18 +45,20 @@ with sync_playwright() as p:
     page.locator(f'[data-bx-go="{i}"]').evaluate('e=>e.click()');page.wait_for_timeout(450)
     slide=page.locator('.bx-layer>.bx-slide:not(.bx-leaving)');stage=page.locator('[data-bx-stage]')
     metrics=slide.evaluate('''e=>{
-     const r=e.getBoundingClientRect(),s=e.closest('.bx-stage'),transport=s.querySelector('.bx-controls').getBoundingClientRect(),art=e.querySelector('.bx-brief-art,.bx-brief-number,.bx-brief-value')?.getBoundingClientRect();
-     const children=[...e.children].filter(n=>n.getClientRects().length&&getComputedStyle(n).clipPath!=='inset(50%)'&&!n.matches('.bx-home-art,.bx-home-shade,.bx-home-lights,.bx-brief-stadium')),copy=[...e.querySelectorAll(':scope>.bx-kicker,:scope>.bx-head,:scope>.bx-brief-body,:scope>.bx-brief-action')];
+     const r=e.getBoundingClientRect(),s=e.closest('.bx-stage'),transport=s.querySelector('.bx-controls').getBoundingClientRect(),photo=e.querySelector('.bx-brief-art'),hasPhoto=photo?.getClientRects().length>0,art=(hasPhoto?photo:e.querySelector('.bx-brief-number,.bx-brief-value'))?.getBoundingClientRect();
+     const children=[...e.children].filter(n=>n.getClientRects().length&&getComputedStyle(n).clipPath!=='inset(50%)'&&!n.matches('.bx-home-art,.bx-home-shade,.bx-home-lights,.bx-brief-stadium')),copy=[...e.querySelectorAll(':scope>.bx-kicker,:scope>.bx-head,:scope>.bx-brief-body,:scope>.bx-brief-action'+(hasPhoto?',:scope>.bx-brief-value,:scope>.bx-brief-number,:scope>.bx-brief-award-season':''))];
      return {children:children.map(n=>({class:n.className,rect:n.getBoundingClientRect().toJSON(),scroll:[n.scrollWidth,n.scrollHeight],client:[n.clientWidth,n.clientHeight]})),bounds:r.toJSON(),transport:transport.top,headline:e.querySelector('h2')?.textContent,height:s.clientHeight,cardWidth:r.width,cardHeight:r.height,overflow:document.documentElement.scrollWidth>innerWidth+1,within:children.every(n=>{const b=n.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=Math.min(r.bottom,transport.top)+1&&n.scrollWidth<=n.clientWidth+1}),separated:!art||copy.every(n=>{const b=n.getBoundingClientRect();return b.right<=art.left+1||b.left>=art.right-1||b.bottom<=art.top+1||b.top>=art.bottom-1}),artContained:[...e.querySelectorAll('.bx-brief-art>img')].every(n=>n.complete&&n.naturalWidth>0&&getComputedStyle(n).objectFit==='contain'),headFont:parseFloat(getComputedStyle(e.querySelector('h2')).fontSize)};
     }''')
     page.screenshot(path=str(OUT/f'wide-{mode}-{width}-{i}.png'))
     assert metrics['within'] and metrics['separated'] and metrics['artContained'] and not metrics['overflow'],(mode,width,i,metrics)
     assert metrics['headFont']>=18,(mode,width,i,'headline too small',metrics)
+    readable=slide.evaluate('''e=>{const nodes=[...e.querySelectorAll(':scope>.bx-kicker,:scope>.bx-head,:scope>.bx-brief-body,:scope>.bx-brief-action,:scope>.bx-brief-value,:scope>.bx-brief-number')].filter(n=>n.getClientRects().length&&getComputedStyle(n).clipPath!=='inset(50%)');return nodes.every((n,i)=>nodes.slice(i+1).every(m=>{const a=n.getBoundingClientRect(),b=m.getBoundingClientRect();return a.right<=b.left+1||a.left>=b.right-1||a.bottom<=b.top+1||a.top>=b.bottom-1}))}''')
+    assert readable,(mode,width,i,'headline, caption, figure or footer overlap')
     expected=page.evaluate('i=>artDeck[i].href||null',i)
     if expected:assert slide.get_attribute('href')==expected,(mode,width,i,'story destination changed')
     if slide.locator('.bx-brief-rivals').count():
-     ledger=slide.evaluate('''e=>{const body=e.querySelector('.bx-brief-body').getBoundingClientRect(),pair=e.querySelector('.bx-brief-rivals').getBoundingClientRect(),names=[...e.querySelectorAll('.bx-brief-rivals strong')].map(n=>n.getBoundingClientRect()),series=e.querySelector('.bx-brief-series')?.getBoundingClientRect();return names.length===2&&names.every(n=>n.width>=body.width*.35)&&(!series||(series.top>=pair.bottom+4&&Math.abs((series.left+series.right)-(body.left+body.right))<3))}''')
-     assert ledger,(mode,width,i,'rival names squeezed or series not centered below the pair')
+     ledger=slide.evaluate('''e=>{const body=e.querySelector('.bx-brief-body').getBoundingClientRect(),pair=e.querySelector('.bx-brief-rivals').getBoundingClientRect(),names=[...e.querySelectorAll('.bx-brief-rivals strong')].map(n=>n.getBoundingClientRect()),series=e.querySelector('.bx-brief-series')?.getBoundingClientRect();return names.length===2&&(e.hasAttribute('data-bx-art-edition')?names.every(n=>n.width>=body.width*.9)&&(!series||(series.top>=pair.bottom+4&&Math.abs(series.left-body.left)<3)):names.every(n=>n.width>=body.width*.35)&&(!series||(series.top>=pair.bottom+4&&Math.abs((series.left+series.right)-(body.left+body.right))<3)))}''')
+     assert ledger,(mode,width,i,'rival names squeezed or series detached from its team pair')
     if i in [4,5]:
      exchange=slide.evaluate('''e=>{
       const inside=(a,b)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;
@@ -71,7 +73,7 @@ with sync_playwright() as p:
     targets=stage.locator('[data-bx-step],[data-bx-pause],.bx-story-picker>summary').evaluate_all('nodes=>nodes.every(n=>n.getBoundingClientRect().width>=43.5&&n.getBoundingClientRect().height>=43.5)')
     assert targets,(mode,width,i,'small transport target')
     assert stage.locator('.bx-page-count').inner_text()==f'{i+1} / {page.locator("[data-bx-go]").count()}',(mode,width,i,'story counter lost the active slide')
-    assert metrics['height']<=(390 if os.environ.get('DFL_STUDIO_REVIEW') else 290 if width<700 else 350),(mode,width,i,'too tall',metrics)
+    assert metrics['height']<=(390 if os.environ.get('DFL_STUDIO_REVIEW') or stage.get_attribute('data-bx-package')=='photo' else 290 if width<700 else 350),(mode,width,i,'too tall',metrics)
     if i:assert metrics['cardWidth']+1>metrics['cardHeight']*1.3,(mode,width,i,'not wide',metrics)
     if height is None:height=metrics['height']
     assert metrics['height']==height,'Rotation moved the page'
@@ -109,8 +111,8 @@ with sync_playwright() as p:
    for i in range(1,page.locator('[data-bx-go]').count()):
     page.locator(f'[data-bx-go="{i}"]').evaluate('e=>e.click()');page.wait_for_timeout(350)
     result=page.locator('.bx-layer>.bx-slide:not(.bx-leaving)').evaluate('''e=>{
-     const r=e.getBoundingClientRect(),art=e.querySelector('.bx-brief-art,.bx-brief-number,.bx-brief-value')?.getBoundingClientRect();
-     const copy=[...e.querySelectorAll(':scope>.bx-kicker,:scope>.bx-head,:scope>.bx-brief-body,:scope>.bx-brief-action')];
+     const r=e.getBoundingClientRect(),photo=e.querySelector('.bx-brief-art'),hasPhoto=photo?.getClientRects().length>0,art=(hasPhoto?photo:e.querySelector('.bx-brief-number,.bx-brief-value'))?.getBoundingClientRect();
+     const copy=[...e.querySelectorAll(':scope>.bx-kicker,:scope>.bx-head,:scope>.bx-brief-body,:scope>.bx-brief-action'+(hasPhoto?',:scope>.bx-brief-value,:scope>.bx-brief-number,:scope>.bx-brief-award-season':''))];
      const within=[...e.children].filter(n=>n.getClientRects().length&&getComputedStyle(n).clipPath!=='inset(50%)'&&!n.matches('.bx-brief-stadium')).every(n=>{const b=n.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1&&n.scrollWidth<=n.clientWidth+1});
      const separate=!art||copy.every(n=>{const b=n.getBoundingClientRect();return b.right<=art.left+1||b.left>=art.right-1||b.bottom<=art.top+1||b.top>=art.bottom-1});
      const series=e.querySelector('.bx-brief-series')?.getBoundingClientRect(),names=[...e.querySelectorAll('.bx-brief-rivals strong')];
