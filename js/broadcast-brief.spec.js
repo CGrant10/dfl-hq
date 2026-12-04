@@ -24,7 +24,7 @@ describe('wide broadcast previews',()=>{
  });
  it('gives an archive metric a distinct heading rather than repeating its figure',()=>{
   const html=renderBroadcastBrief({kind:'record',storyKind:'blowout',headline:'108.38-point beating',figure:108.38,subtitle:'North 202.76 – 94.38 South',href:'#/history?season=2025'});
-  expect(html.match(/108\.38/g)).toHaveLength(1);expect(html).toContain('Biggest beating');expect(html).toContain('North 202.76 – 94.38 South');expect(html).toContain('href="#/history?season=2025"');
+  expect(html.match(/108\.38/g)).toHaveLength(1);expect(html).toContain('Biggest winning margin');expect(html).toContain('North 202.76 – 94.38 South');expect(html).toContain('href="#/history?season=2025"');
  });
  it('labels only a known final football margin, including a real zero score',()=>{
   const item={kind:'league-story',temporal:'final',sides:[{name:'North',score:'0.26',up:true},{name:'South',score:'0.00'}],href:'#/clubhouse?week=7'};
@@ -86,4 +86,19 @@ it('opens a waiver scout player directly while preserving routed trade targets',
  expect(renderBroadcastBrief({...base,scoutAction:'player'})).toContain('data-player-card="123"');
  expect(renderBroadcastBrief({...base,scoutAction:'trade',href:'#/trade?target=123'})).toContain('href="#/trade?target=123"');
  expect(renderBroadcastBrief({...base,scoutAction:'trade'})).not.toContain('data-player-card="123"');
+});
+
+it('keeps winning and losing streak facts distinct and gives the figure a real unit',()=>{
+ const base={kind:'fact',storyKind:'streak',figure:6,subtitle:'2025',storyPreview:'North · 2025 Weeks 1–6',href:'#/facts?fact=skid'};
+ const loss=renderBroadcastBrief({...base,storyFactId:'skid',headline:'Sat through six losses.'});
+ expect(loss).toContain('Longest losing streak');expect(loss).not.toContain('Longest winning streak');expect(loss).toContain('<small>games</small>');expect(loss).toContain('North · 2025 Weeks 1–6');
+ expect(renderBroadcastBrief({...base,storyFactId:'streak'})).toContain('Longest winning streak');
+});
+it('uses an explicit fact title rather than repeating its number in a sentence and a figure',()=>{
+ const html=renderBroadcastBrief({kind:'fact',storyKind:'low',storyFactId:'low',figure:'51.68',headline:'The lowest score anybody has survived is 51.68.',storyPreview:'North · 2023 Week 4',href:'#/facts?fact=low'});
+ expect(html.match(/51\.68/g)).toHaveLength(1);expect(html).toContain('Lowest team score');expect(html).toContain('<small>fantasy points</small>');expect(html).toContain('North · 2023 Week 4');expect(html).toContain('href="#/facts?fact=low"');
+});
+it('retains the live state when the old source kicker already said live',()=>{
+ const html=renderBroadcastBrief({kind:'golf',treatment:'scoreboard',temporal:'live',kicker:'Round 2 · Live',sides:[{name:'North',score:4},{name:'South',score:0}],href:'#/golf'});
+ expect(html).toContain('Golf score');expect(html).toContain('· live');
 });

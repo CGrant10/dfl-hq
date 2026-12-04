@@ -54,7 +54,7 @@ describe("editorial Home broadcast", () => {
   it('keeps an archive number readable without making a long username the headline', () => {
     const html=renderItem({kind:'record',storyKind:'nailbiter',treatment:'stat',figure:.04000000001,headline:'Won by 0.04',subtitle:'Winner — long_handle 102.00 – 101.96 Opponent',href:'#/history'},{editorial:true});
     expect(html).toContain('>0.04</strong>');
-    expect(html).toContain('Closest finish');
+    expect(html).toContain('Closest winning margin');
     expect(html).toContain('long_handle');
     expect(html).not.toContain('dfl-daily-crest');
   });

@@ -1,3 +1,23 @@
+## 1.627.0 — Section/divider and broadcast reading cleanup · 2026-12-04
+
+Reviewed Home, Clubhouse, Trades, Sportsbook, Analyzer, History, Profile, Rules
+and Activity at390px in Light/Dark. Ordinary page/section headings and dense
+rows use whitespace in place of repeated horizontal rules. Native form and
+checkbox outlines, selected tabs, keyboard focus, playback progress, real data
+columns and meaningful package/group boundaries retain their visual affordance.
+No theme, identity color, legacy alias or preference option changed.
+
+Broadcast keeps the same ink assets and Daily quote style, with Inter factual
+headlines, direct story labels, separate date/source context and actual units.
+Known win/loss streak and record labels remain accurate. Source-derived compact
+fact previews retain exact linked full stories. Reworked narrow record/rivalry
+tracks to avoid taller scrolling cards; no text is clipped and the original
+wide-layout assertions remain active. Before/after comparison, 96 normal/60
+large layouts,512 Daily cases and18 real route/theme checks passed. Full2,844
+Vitest tests plus43 focused final cases, theme/release/type/name checks and
+production build passed. Evidence:/workspace/dfl-reading-1627/. Physical device
+and spoken-screen-reader testing remain unverified.
+
 ## 1.626.0 — Shared football ink reactions · 2026-12-04
 
 Reviewed Home, Clubhouse, Trades and Book with live read-only data in Light/Dark,
