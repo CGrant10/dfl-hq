@@ -19,7 +19,9 @@ export function animateBankroll(node,from,to){
 }
 
 export function revealTicketResult(node,status){
-  return animateUi(node,[{boxShadow:`inset 3px 0 0 ${status==='won'?'var(--milestone)':'var(--accent)'}`,opacity:.8},{boxShadow:'inset 3px 0 0 transparent',opacity:1}],{duration:800});
+  const stamp=node.querySelector('.sb-ticket-result-stamp');
+  if(!stamp)return;
+  return animateUi(stamp,[{opacity:0,transform:'scale(1.16) rotate(-7deg)'},{opacity:1,transform:'scale(.98) rotate(-2deg)',offset:.65},{opacity:1,transform:'scale(1) rotate(-2deg)'}],{duration:380});
 }
 
 // Paint the exact new quote immediately; animate its ink without moving the row.

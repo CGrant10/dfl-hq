@@ -65,8 +65,9 @@ const sayings=[
  ["Five minutes of research.","Forty minutes of shit talk."],
  ["A season of football.","A lifetime of this bullshit."],
 ];
+import {dailyInkArt} from './football-ink-model.js';
 export function dailyBroadcast(now=new Date()){
  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
  const date=`${parts.year}-${parts.month}-${parts.day}`,day=Math.floor(Date.parse(date+'T12:00:00Z')/86400000),line=sayings[((day%sayings.length)+sayings.length)%sayings.length];
- return {date,headline:line[0],subtitle:line[1],kicker:`DFL DAILY · ${new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric'}).format(now)}`};
+ return {date,art:dailyInkArt(date),headline:line[0],subtitle:line[1],kicker:`DFL DAILY · ${new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric'}).format(now)}`};
 }

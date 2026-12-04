@@ -1,4 +1,5 @@
 import {revealSportsbookTicket} from '../sportsbook-ticket-route.js';
+import {ticketAftermath} from '../football-ink-model.js';
 import {fantasyMarketKey,fantasyOutcomeResult,withFantasyLegResult,bookLegResult,bookEntryResult,pendingBookReturn} from '../sportsbook-fantasy-results.js';
 import {mountSheetDrag,enterSheet,exitSheet} from '../sheet-drag.js';
 import { fitDialogToViewport } from '../dialog-viewport.js';
@@ -755,13 +756,14 @@ function ticketCard(b,marketMap,outcomeMap){
     :b.status==="won"?"PAID":b.status==="lost"?"LOST":b.status==="void"?"VOID"
       :live?(behind?"BEHIND":ahead?"WINNING":"LIVE"):blocking?"AWAITING RESULT":"OPEN";
   const preview=ticketPreviewIndices(pulses),omitted=Math.max(0,legs.length-preview.length);
+  const aftermath=ticketAftermath({status:b.status,pulled,pending:pendingResult,id:b.id});
   return `<article id="sb-ticket-${esc(b.id)}" data-ticket-id="${esc(b.id)}" data-ticket-status="${esc(b.status)}" class="card sb-ticket${multi?" is-entry":""}">
     <div class="card-title-row">
       <div>
         <small class="sb-ticket-kicker">${multi?`${legs.length}-pick entry`:"Single"}</small>
         <strong>${fmtOdds(b.odds_american)}</strong>
       </div>
-      <span class="pill ${STATUS_PILL[b.status]||''}${pendingResult?` sb-result-pill is-${entryResult}`:''}"${pendingResult?' aria-label="'+label+'; grading pending"':''}>${esc(label)}</span>
+      <span class="pill ${STATUS_PILL[b.status]||''}${pendingResult?` sb-result-pill is-${entryResult}`:''}${['won','lost'].includes(b.status)?' sb-ticket-result-stamp':''}"${pendingResult?' aria-label="'+label+'; grading pending"':''}>${esc(label)}</span>
     </div>
     <div class="sb-ticket-summary"><span><small>${pulled?'Refunded':'Stake'}</small><b>${num(b.stake)} <em>SIN</em></b></span><span class="sb-ticket-return"><small>${returnLabel}</small><b>${returnValue==='—'?'—':num(returnValue)}${returnValue==='—'?'':' <em>SIN</em>'}</b></span></div>
     <ol class="sb-ticket-legs">${preview.map(i=>{const l=legs[i],pulse=pulses[i],result=bookLegResult(l);return `
@@ -771,6 +773,7 @@ function ticketCard(b,marketMap,outcomeMap){
         <strong class="sb-leg-odds">${fmtOdds(l.odds_american)}</strong>
       </li>`}).join('')}</ol>
     ${omitted?`<p class="sb-ticket-omitted">+${omitted} more pick${omitted===1?'':'s'} in the slip</p>`:''}
+    ${['won','lost'].includes(aftermath.tone)?`<p class="sb-ticket-aftermath" data-ink-ticket="${aftermath.tone}">${esc(aftermath.banter)}</p>`:''}
     <div class="card-meta sb-ticket-foot">
       <span class="sb-ticket-actions">
         ${stuck?`<span class="sb-ticket-stuck">${stuck}</span>`:""}

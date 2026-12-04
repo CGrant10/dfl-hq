@@ -1,3 +1,79 @@
+## 1.626.0 — Football ink reactions · 2026-12-04
+
+**Source direction:** the approved 1.625.1 2D ink football package and the user's
+approved six-part extension: Clubhouse impacts, trade receipts, rotating Daily
+art, scoring effects, ticket aftermath and Arena finish posters. New source
+rasters are /workspace/dfl-ink-1626/art/{football-ink-impact,broadcast-runner-ink,
+broadcast-defender-ink}.png. Existing brand/layout references are in
+/workspace/dfl-ink-1625/public/ and /workspace/dfl-ink-1625/patch/public/.
+
+**Rendered evidence:** /workspace/dfl-ink-1626/compiled/ (real read-only Home,
+Clubhouse, Trades and Book in both themes); receipts-clean/ (320/390px, two and
+three-team routing); live/ (verified-play fixtures); tickets/ (48 real ticket
+presentation checks); finish/ (320/390/768px, normal/200% text); lifecycle/ (16
+finite-motion checks). All standard phone comparisons use 390×844 CSS pixels,
+deviceScaleFactor 1 and original 1x PNGs. Wide fixtures also cover 768px.
+Source/generated art and rendered screenshots were inspected at original detail.
+
+**Findings and fixes:**
+- [P1, resolved] Larger receipt portraits initially occupied the old narrow grid
+  tracks and touched player names. Reserved a 52px image column, explicit 60px
+  image height and high-resolution portrait source. Evidence: receipts/ versus
+  receipts-clean/. Player/team names remain one line with full source titles.
+- [P2, resolved] Late Arena route CSS could override the new finish typography.
+  Scoped the poster rules to the real stadium wrapper and asserted the actual
+  rendered editorial font. Finish names now stay one line, with full titles.
+- [P2, resolved in verification harness] A lifecycle test expression returned a
+  native DOM decode function, which Playwright tried to invoke. The test now
+  uses a scoped callback. Delayed decode, stop, rapid replacement, reduced
+  motion and disposal all pass without reviving removed art.
+- The first broad Arena run sampled changing live rankings during a busy parallel
+  browser run. A diagnostic rerun printed the expected 1–12 order before the
+  assertion and passed all 337 checks. It also waits up to five seconds for a
+  settled rank sample; the original order assertion remains intact. Application
+  race ordering, camera framing and sealed results were not changed.
+
+**Required fidelity surfaces:**
+- Typography: existing bundled DFL Editorial for stamps/poster headlines and Inter
+  for factual rows. No new font request. Long names use one line/ellipsis with
+  complete title/accessible text. Numeric balances and official race times stay
+  separately readable; 32px system text stays within the viewport.
+- Spacing/layout: impacts are absolutely positioned behind content and preserve
+  the measured score/row rectangle. Receipt imagery has reserved tracks. Matchup
+  landing never delays selection or moves scores. Arena retains all numbered
+  finish rows, custom character kits, links and time/gap values.
+- Colors: semantic Medicine Wheel tokens retained. Paid remains green, lost uses
+  danger ink and pending/void stay distinct. Blood is illustration content.
+- Images: three new alpha WebPs total 553,210 bytes. Two new Daily athlete poses
+  rotate with the existing one using the same Chicago date as the headline;
+  refresh and different members see the same art for a given day. The generated
+  ink burst is a real raster, not a new CSS/SVG/particle drawing. Existing custom
+  racer canvases, logos and factual player/member photos remain intact.
+- Copy/content: receipt stamp follows the actual outcome/estimate and never
+  supplies a new grade. Official won/lost tickets get stable adult banter shared
+  with the exported printed slip. Pending hits never say paid. Fantasy points,
+  trade values, routing, payout logic, sync and notification delivery are unchanged.
+
+**Motion and verification:** a reusable controller allows one burst per surface,
+maximum four active per controller, decodes before playing and animates only
+opacity/transform for 520ms. It clears on hidden/pagehide/resize, preference
+changes, replacement and disposal. Late decoding cannot resurrect a stopped
+surface. Clubhouse reuses its current swipe/landing controller. Verified plays
+retain existing freshness, attribution and deduplication; no fake score is
+added. Ticket stamping is 380ms. No new polling, render loop or install delay.
+Startup/Home remain 3/4 modules (96 total).
+
+338 Vitest files / 2,841 tests passed, plus 22 focused final tests; theme,
+release, type, name and production build passed. Browser evidence includes
+96 normal/60 enlarged broadcast layouts and all 512 daily cases, 49 receipt
+motion checks, 48 ticket checks, live TD/big-play/deduplication tests, 16 impact
+lifecycle checks, six finish layouts plus enlarged text, and the 337-check Arena
+diagnostic pass. Compiled four-route Light/Dark smoke has no overflow or page
+errors. No push, bet, wallet or database write was sent by the browser fixtures.
+Physical-device GPU/battery profiling and spoken screen-reader tests are not claimed.
+
+**final result: passed**
+
 ## 1.625.1 — Sportsbook ink header correction · 2026-12-04
 
 Public verification of 1.625.0 exposed a more-specific late-loaded Book title

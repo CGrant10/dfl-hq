@@ -2,6 +2,7 @@ import {broadcastEditionKey} from './broadcast-edition.js';
 import {patchGameDay} from './game-day-dom.js';
 import {updateStableContent} from './stable-content.js';
 import {renderBroadcastBrief,broadcastRecordHeading} from './broadcast-brief.js';
+import {DAILY_INK_ART} from './football-ink-model.js';
 /* =====================================================================
    broadcast-stage.js - the big screen
    ---------------------------------------------------------------------
@@ -353,7 +354,7 @@ function renderStoryItem(item, { editorial = false } = {}) {
     const tag=item.href?'a':'section';
     return `<${tag} class="bx-slide bx-home-feature is-announcement"${item.href?` href="${esc(item.href)}"`:''}>
       <img class="bx-home-lights" src="assets/football-ink-edge.webp" width="1600" height="700" alt="" aria-hidden="true" decoding="async">
-      <img class="bx-home-art" src="assets/studio-hero-ink.webp" width="1000" height="1000" alt="" fetchpriority="high">
+      <img class="bx-home-art" src="${DAILY_INK_ART.includes(item.art)?item.art:DAILY_INK_ART[0]}" width="1000" height="1000" alt="" fetchpriority="high">
       <span class="bx-home-shade" aria-hidden="true"></span>
       <span class="bx-home-week">${esc(item.kicker)}</span>
       <h2 class="bx-home-title">${esc(item.headline)}<span>${esc(item.subtitle)}</span></h2>

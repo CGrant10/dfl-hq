@@ -1,0 +1,37 @@
+/* The response is a finite piece of raster art. Scores and controls keep
+   their geometry; hidden/reduced-motion screens never retain an effect. */
+.football-ink-surface { isolation:isolate; }
+img.football-ink-impact { position:absolute; z-index:-1; max-width:none; object-fit:contain; pointer-events:none; user-select:none; }
+.clubhouse-game-teams,.nfl-play-toast,[data-gameday-row] { isolation:isolate; }
+.clubhouse-duel { background-image:url('../assets/football-ink-edge.webp'); background-position:right center; background-size:auto 100%; background-repeat:no-repeat; background-blend-mode:soft-light; }
+
+/* Factual verdict and balance stay separate. The stamp never supplies a grade. */
+.td-ink-verdict { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; min-height:52px; margin:0 0 4px; padding:10px 0 14px; border-top:1px dashed var(--line); background:url('../assets/football-ink-edge.webp') right center / auto 100% no-repeat; }
+.td-ink-verdict>span { color:var(--body-text); font:700 .625rem/1.4 var(--font-ui); letter-spacing:.08em; }
+.td-ink-verdict>strong { max-width:100%; padding:5px 9px; border:2px solid var(--accent); color:var(--accent); background:var(--bg); font:italic 800 1.125rem/1.1 "DFL Editorial",var(--font-sport); text-transform:uppercase; transform:rotate(-2deg); overflow-wrap:break-word; }
+.td-ink-verdict[data-ink-verdict="estimate"]>strong { border-color:var(--line); color:var(--body-text); }
+.td-receipt-heading h3:has(.td-receipt-party) { display:grid; gap:4px; }
+.td-receipt-party { display:block; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#view.view[data-route="trade"] .td-receipt-player-action .dfl-player { display:grid; grid-template-columns:52px minmax(0,1fr) auto; gap:10px; width:100%; min-width:0; align-items:center; }
+#view.view[data-route="trade"] .td-completed .td-receipt-body .td-receipt-player-action .dfl-player-portrait { display:block; width:52px; min-width:52px; height:60px; border-radius:6px; }
+#view.view[data-route="trade"] .td-receipt-player .dfl-player-copy strong { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html:not([data-ui-motion="off"]) .td-alert-receipt[open] .td-ink-verdict>strong { animation:ink-verdict-land 380ms cubic-bezier(.16,1,.3,1) both; }
+
+/* Only officially settled entries get a paid/lost aftermath. */
+.sb-ticket-result-stamp { border:2px solid currentColor; border-radius:2px; padding:5px 9px; transform:rotate(-2deg); font:italic 800 1rem/1.1 "DFL Editorial",var(--font-sport); }
+.sb-ticket[data-ticket-status="won"] .sb-ticket-result-stamp { color:var(--ok); background:transparent; }
+.sb-ticket[data-ticket-status="lost"] .sb-ticket-result-stamp { color:var(--danger-ink); background:transparent; }
+.sb-ticket-aftermath { margin:12px 0 6px; padding:10px 0 0; border-top:1px dashed var(--line); color:var(--body-text); font:600 .75rem/1.4 var(--font-ui); }
+.sb-ticket-aftermath[data-ink-ticket="lost"] { background:url('../assets/football-ink-edge.webp') right center / auto 100% no-repeat; }
+
+/* A finish poster with the real custom racers and the sealed official order. */
+.stadium-arena .sr-final .sr-finish-heading { padding:14px 0; border-block:1px solid var(--line); background:url('../assets/football-ink-edge.webp') right center / auto 100% no-repeat; }
+.stadium-arena .sr-final .sr-finish-heading h2 { max-width:100%; margin:8px 0 12px; color:var(--text); font:italic 800 1.875rem/1.05 "DFL Editorial",var(--font-sport); text-transform:uppercase; }
+.stadium-arena .sr-final .sr-finish-heading h2>[data-ui-name] { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.stadium-arena .sr-final .sr-finish-heading h2>small { display:block; margin-top:6px; color:var(--accent); font:italic 800 1.125rem/1.15 "DFL Editorial",var(--font-sport); }
+.stadium-arena .sr-final .sr-podium-place[data-place="1"] .sr-podium-art { background:url('../assets/football-ink-impact.webp') center / 180px 180px no-repeat; }
+.stadium-arena .sr-final .sr-finish-name>:is(a,span,small),.stadium-arena .sr-final .sr-podium-identity strong>a,.stadium-arena .sr-final .sr-podium-identity strong>span { display:block; min-width:0; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+@keyframes ink-verdict-land { from { opacity:0; transform:scale(1.12) rotate(-6deg); } 65% { opacity:1; transform:scale(.98) rotate(-2deg); } to { opacity:1; transform:scale(1) rotate(-2deg); } }
+@media(prefers-reduced-motion:reduce) { .td-alert-receipt[open] .td-ink-verdict>strong { animation:none!important; } }
+@media(forced-colors:active) { img.football-ink-impact { display:none; } .clubhouse-duel,.td-ink-verdict,.sb-ticket-aftermath,.stadium-arena .sr-final .sr-finish-heading,.stadium-arena .sr-final .sr-podium-art { background-image:none!important; } }
