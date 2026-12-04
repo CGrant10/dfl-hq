@@ -1,3 +1,26 @@
+## 1.628.0 — Compact Matchday visual system · 2026-12-04
+
+Selected Inter direction now governs shared page headings, body typography,
+quiet sliding tab indicators, navigation, Home and update surfaces. Distressed
+header/duel/update textures and ordinary italic display headings are removed.
+Medicine Wheel Light/Dark and legacy aliases remain unchanged. All authored
+colors use existing tokens; Dark active navigation's crimson/text mix measures
+4.89:1, update text at least5.88:1. NFL/member/status inks remain meaningful.
+
+Reviewed Home, Clubhouse, Trades, Book, Analyzer, Profile, History and Rules at
+390px in Light/Dark; Home/Clubhouse at320px;116 trade control checks at320/390px,
+including enlarged text, native focus, protected players and routing. Broadcast
+checks cover320/390/768px, long names,96 normal and60 enlarged layouts,64 Daily
+sayings, transport, automatic playback, hidden pages and reduced motion. Update
+checks cover modern/legacy workers, retry,200% text and stale-cache handoff.
+Browser captures are in `/workspace/dfl-compact-1628/`; design comparison and
+intentional live-content differences are recorded in design-qa.md.
+
+Build, release, type, names and color checks pass. Full unit baseline:2,844 tests;
+57 relevant post-fix tests pass. Existing Arena finish name containment failure
+remains documented; it is not reported as passing. Physical Safari unmeasured.
+Shared CSS remains one request and startup modules remain3 / Home modules4.
+
 ## 1.627.1 — Compact spacing after divider removal · 2026-12-04
 
 Tightened the unused margins/padding below shared page headings and between

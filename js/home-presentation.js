@@ -165,6 +165,7 @@ export function wireHomeNewspaperSections(root) {
   root.querySelectorAll('[data-home-jump]').forEach(button => button.addEventListener('click', () => {
     const selectors = { lead: '.home-broadcast', scores: '[data-home-gameday-slot]', week: '.home-week-desk', league: '.home-league-desk', archive: '[data-home-lore-slot]' };
     const target=root.querySelector(selectors[button.dataset.homeJump]),panel=target?.closest('[data-home-studio-panel]');
+    if(button.dataset.homeJump==='scores')root.querySelector('[data-home-studio-tab="week"]')?.click();
     if(panel?.hidden)root.querySelector('[data-home-studio-tab="'+panel.dataset.homeStudioPanel+'"]')?.click();
     target?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }));

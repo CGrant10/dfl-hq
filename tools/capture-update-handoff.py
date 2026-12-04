@@ -61,7 +61,8 @@ function observe(){const nav=document.querySelector('#tabbar'),splash=document.q
   page.set_viewport_size({'width':320,'height':740});page.evaluate('document.documentElement.style.fontSize="32px"')
   page.locator('#update-go').scroll_into_view_if_needed()
   assert page.locator('#update').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
-  assert page.locator('#update-go').evaluate('e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.height>=44}')
+  # CSS text metrics and scroll offsets can round to different subpixels.
+  assert page.locator('#update-go').evaluate('e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&r.height>=44}')
   page.screenshot(path=str(OUT/f'gate-large-{mode}.png'))
   page.evaluate('document.documentElement.style.fontSize="";document.querySelector("#update").scrollTop=0');page.set_viewport_size({'width':390,'height':844})
   page.evaluate('sessionStorage.setItem("review.updating","1")')
