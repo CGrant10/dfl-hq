@@ -717,7 +717,7 @@ function recordItems(ctx) {
     kind: "record", treatment: "stat", temporal: "historical", priority: P.HISTORY,
     kicker: m.kind === "high" ? "Highest week ever" : "From the record book",
     figure: m.figure != null ? Number(m.figure).toFixed(Number.isInteger(Number(m.figure)) ? 0 : 2) : null,
-    storyKind: m.kind,
+    storyKind: m.kind, storySeason:m.season,
     headline: m.headline, subtitle: m.detail, href: historyMomentHref(m),
   }));
 }
@@ -771,7 +771,7 @@ function funFactItem(ctx) {
     priority: P.HISTORY + 20,
     kicker: "Did you know?",
     headline: f.headline,
-    storyKind: f.kind, figure: f.figure,
+    storyKind: f.kind, storySeason:f.season, storyFactId:f.id, storyPreview:f.preview||'', figure: f.figure,
     storyNames: f.kind === 'rivalry' ? (f.userIds || []).map(id => ctx.name(id).label) : [],
     storySeries: f.series || '',
     body: f.detail,

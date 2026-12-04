@@ -1,0 +1,43 @@
+/* Space and type separate ordinary sections. Inputs, selected rails, status
+   marks and real data-table boundaries retain their own visible edges. */
+#view.view[data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-masthead,.dfl-page-title,.section-title,.section-head,.card-title,.notification-section-title) { border-top-width:0!important; border-bottom-width:0!important; }
+#view.view[data-route] :is(.section-title,.section-head,.card-title,.notification-section-title)::after { display:none; }
+#view.view[data-route="home"] #home-wrap[data-home-edition] :is(.home-matchup-entry,.home-playoff-race,.home-week-focus,.home-daily-focus) { border-top-width:0!important; border-bottom-width:0!important; }
+#view.view[data-route="trade"] :is(.tb-refine,.tb-options-bar,.tob-tray,.tob-metrics,.td-ink-verdict,.td-receipt-column-head,.td-receipt-sent,.td-receipt-values) { border-top-width:0!important; border-bottom-width:0!important; }
+#view.view[data-route="trade"] :is(.tb-offer,.td-receipt-player,.tob-players>li,.tob-lineup dl>div) { border-top-width:0!important; border-bottom-width:0!important; }
+#view.view[data-route="trade"] :is(.trade-watch,.trade-watch-list>li,.tb-setup,.tb-team-choice,.tb-offer-footer,.tb-offer-summary,.tb-offer-analyze,.tb-preview-slot,.td-lineup-slot,.td-confidence,.td-lineup-impact) { border-top-width:0!important; border-bottom-width:0!important; }
+#view.view[data-route="clubhouse"] :is(.clubhouse-header,.clubhouse-matchup-strip,.gd-lineup-heading,.gd-lineup-check>div,.gd-compare-row,.clubhouse-position-stats,.matchup-finish.is-compact) { border-top-width:0!important; border-bottom-width:0!important; }
+#view.view[data-route="clubhouse"] .clubhouse-duel>.clubhouse-matchup-state::before,#view.view[data-route="clubhouse"] .clubhouse-duel>.clubhouse-matchup-state::after { display:none; }
+#view.view[data-route="sportsbook"] #sportsbook-wrap :is(.sb-board-head,.sb-ticket,.sb-pickem-hero,.sb-pickem-empty,.sb-pickem-game,.sb-pickem-lock,.sb-book-extras>details,.sb-early-lines,[data-fantasy-market]) { border-top-width:0!important; border-bottom-width:0!important; }
+#view.view[data-route="sportsbook"] .sb-ticket-aftermath { border-top:0; }
+#view.view[data-route="sportsbook"] #sportsbook-wrap .sb-line-columns { border-top:0!important; }
+.stadium-arena .sr-final :is(.sr-finish-heading,.sr-finish-order>li) { border-top-width:0!important; border-bottom-width:0!important; }
+
+/* Broadcast information uses the interface face. The Daily's illustrated
+   quote keeps its display face; literal category/units explain other cards. */
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-kicker { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 10px; color:var(--body-text); font:500 .6875rem/1.4 var(--font-ui); letter-spacing:0; text-transform:none; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-kicker>strong { color:var(--accent); font:750 .8125rem/1.35 var(--font-ui); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-kicker .bx-brief-context { color:var(--body-text); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-head { font:750 1.5rem/1.2 var(--font-ui)!important; letter-spacing:-.025em; text-transform:none; text-wrap:pretty; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-award-long>.bx-head { font-size:1.125rem!important; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-brief-body { font:450 .8125rem/1.5 var(--font-ui); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-brief-action { border-top:0; padding-top:8px; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition] .bx-brief-value small { font:550 .75rem/1.4 var(--font-ui); margin-top:6px; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition] :is(.bx-brief-scores,.bx-brief-scores>div+div,.bx-brief-injuries>div) { border:0!important; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition] .bx-brief-rivals strong { font-size:.8125rem; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition] .bx-brief-series { flex-direction:column; align-items:flex-start; gap:4px; font:750 1.875rem/1.1 var(--font-ui); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition] .bx-brief-series small { color:var(--body-text); font:500 .6875rem/1.4 var(--font-ui); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition] .bx-brief-series::after { content:none; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"]:not([data-bx-large-text]) .bx-brief[data-bx-art-edition]:is(.bx-brief-award:not(.bx-brief-award-long),.bx-brief-scout) { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"]:not([data-bx-large-text]) .bx-brief[data-bx-art-edition]:is(.bx-brief-award:not(.bx-brief-award-long),.bx-brief-scout)>.bx-kicker { grid-column:1/-1; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"]:not([data-bx-large-text]) .bx-brief[data-bx-art-edition]:is(.bx-brief-award:not(.bx-brief-award-long),.bx-brief-scout)>.bx-brief-art { grid-row:2/5; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"]:not([data-bx-large-text]) .bx-brief[data-bx-art-edition].bx-brief-metric>.bx-head { grid-column:1/-1; grid-row:2; font-size:1.375rem!important; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"]:not([data-bx-large-text]) .bx-brief[data-bx-art-edition].bx-brief-metric>.bx-brief-art { grid-column:2; grid-row:3; min-height:76px; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-rivalry { grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-rivalry .bx-brief-series { font:750 1.5rem/1.1 var(--font-ui); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-trade { gap:5px; padding-top:12px; padding-bottom:8px; }
+@media(max-width:360px) {
+ #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-head { font-size:1.25rem!important; }
+ #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-award-long>.bx-head { font-size:1.125rem!important; }
+ #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"]:not([data-bx-large-text]) .bx-brief[data-bx-art-edition].bx-brief-metric>.bx-head { font-size:1.125rem!important; }
+}

@@ -1,3 +1,60 @@
+## 1.627.0 — Quieter sections and readable broadcast · 2026-12-04
+
+**Source direction:** keep the approved 2D ink artwork and motion while removing
+excess section rules and making each broadcast story readable at a glance.
+Before captures: /workspace/dfl-ink-1626/public/ and wide/. After captures:
+/workspace/dfl-reading-1627/compiled-final/ and wide/. The normalized comparison
+/workspace/dfl-reading-1627/comparison.jpg places before/after Clubhouse and
+record slides together at 390×844 CSS pixels/deviceScaleFactor 1. Source/artwork
+is unchanged; the intended differences are fewer rules and clearer factual type.
+
+**Findings and fixes:**
+- [P1, resolved] Layered page, heading, row and footer borders made ordinary lists
+  look ruled. Removed repeated horizontal section/row lines across Home,
+  Clubhouse, trade setup/offers/receipts, Book and Arena classification. Ordinary
+  utility headings no longer add another rule. Native input/checkbox outlines,
+  selected rails, keyboard focus, playback progress and useful table/group
+  boundaries remain. The rulebook keeps its document structure.
+- [P1, resolved] Tiny all-caps categories, slanted factual headlines and figures
+  without units made stories ambiguous. Added direct category labels, readable
+  Inter headings, separate source/year/week context, and actual points/margin/
+  games units. Known historical facts use a short heading rather than repeating
+  the same figure inside a sentence and the large number. Compact previews use
+  the existing namer and source season/week; the complete original detail stays
+  on the linked archive/fact page. Losing streaks remain distinct from wins.
+- [P2, resolved] Wider interface lettering initially made narrow record headings
+  three lines tall, growing the entire reserved stage. Records now give their
+  title the full width above a value/art row; rivalry names have a wider column;
+  trade previews use tighter vertical gaps. The original wide-aspect, stable
+  height, containment and copy separation assertions remain unchanged and pass.
+- [P2, resolved] An old CSS-generated Series caption duplicated the new explicit
+  All-time series label. Removed that legacy pseudo-element.
+- Updated two old expected display strings in tests to the new explicit record
+  wording. Numeric, routing, source identity and exact destination assertions
+  remain unchanged.
+
+**Required fidelity surfaces:** typography uses the bundled Inter face for
+factual slide headings/copy; the illustrated Daily quote retains its display
+style. The main story category, headline/value, units/context and action have
+separate visual levels. Layout uses whitespace and existing rows instead of
+new boxes; full names/copy remain available and enlarged type reflows. Medicine
+Wheel semantic inks, focus and status colors are unchanged. No images, new
+palette, font service, animation loop, fetch or data provider was introduced.
+All illustrated art remains real raster imagery, with live numbers in HTML.
+The adult Daily banter remains intact; literal record labels explain the facts.
+
+**Verification:** 338 Vitest files / 2,844 tests plus 43 focused final tests;
+theme/release/type/name checks and production build passed. Broadcast browser
+checks cover 96 normal/60 enlarged layouts, 512 Daily combinations, exact story
+links, complete text/image bounds, finite playback, keyboard and reduced motion.
+Actual compiled Home, Clubhouse, Trades, Book, Analyzer, History, Profile, Rules
+and Activity passed Light/Dark (18 route/theme checks), with no horizontal
+overflow or page errors. Scores in real-data comparisons can advance; fixtures
+compare identical content. Evidence: /workspace/dfl-reading-1627/. Physical GPU/
+battery and spoken screen-reader testing are not claimed.
+
+**final result: passed**
+
 ## 1.626.0 — Football ink reactions · 2026-12-04
 
 **Source direction:** the approved 1.625.1 2D ink football package and the user's

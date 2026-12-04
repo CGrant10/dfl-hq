@@ -5,8 +5,15 @@ const arrow='<svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-ri
 const short=value=>String(value||'').trim();
 const art=(src,supporting=false)=>`<span class="bx-brief-art"${supporting?' data-bx-supporting':''} aria-hidden="true"><img src="${esc(src)}" alt="" decoding="async"></span>`;
 const footer=(text,detail='')=>`<span class="bx-brief-action">${detail?`<span class="bx-brief-detail">${detail}</span>`:''}<span>${esc(text)} ${arrow}</span></span>`;
-const recordLabels={high:'Highest score',blowout:'Biggest beating',nailbiter:'Closest finish',streak:'Streak watch',heartbreak:'Heartbreak',rivalry:'Rivalry ledger',title:'Title history',volume:'League history',low:'Rough weeks'};
+const recordLabels={high:'Highest team score',blowout:'Biggest winning margin',nailbiter:'Closest winning margin',streak:'Longest winning streak',heartbreak:'Highest score in a loss',rivalry:'Rivalry history',title:'Title history',volume:'League history',low:'Lowest team score'};
 export const broadcastRecordHeading=item=>recordLabels[item.storyKind]||'From the record book';
+const factLabels={closest:'Closest winning margin',blowout:'Biggest winning margin',high:'Highest team score',low:'Lowest team score',streak:'Longest winning streak',skid:'Longest losing streak',total:'Total league points',average:'Average team score'};
+const recordUnit=kind=>['blowout','nailbiter'].includes(kind)?'point margin':kind==='streak'?'games':['high','low','heartbreak','volume'].includes(kind)?'fantasy points':'';
+export function broadcastStoryLabel(kind,item){
+ if(kind==='award')return item.variant==='chip'?'Chip Eater':'League champion';
+ if(kind==='result')return item.kind==='golf'?'Golf score':item.temporal==='final'?'Final score':item.temporal==='upcoming'?'Upcoming matchup':'Matchup score';
+ return {trade:'Completed trade',injury:'Injury report',rivalry:'Rivalry history',season:'League history',scout:item.scoutAction==='player'?'Player to watch':'Trade target',metric:item.generator==='playoffPicture'||['odds','playoffs'].includes(item.kind)?'Playoff race':item.kind==='record'?'League record':item.kind==='fact'?'League history':item.kind==='fees'?'League fees':'League update',event:'League event',news:'League news'}[kind]||'DFL update';
+}
 // Incoming packages have already been routed by the receipt model. Match by
 // roster, never by array order: a three-way trade is not a circular swap.
 function tradePreview(story){
@@ -46,15 +53,17 @@ export function renderBroadcastBrief(item){
   kind='injury';heading='Injury watch';tag='section';href='';action='Full injury report';
   body=`<div class="bx-brief-injuries">${(item.players||[]).slice(0,2).map(p=>`<div>${playerPortrait({...p,id:p.sleeperId||p.id},{size:96})}<span><strong>${esc(p.name)}</strong>${p.position||p.nflTeam?`<small>${esc([p.position,p.nflTeam].filter(Boolean).join(' · '))}</small>`:''}</span><b>${esc(p.tag||p.availability)}</b></div>`).join('')||'<p>No injury updates available.</p>'}</div>`;
  }else if(item.storyKind==='rivalry'){
-  kind='rivalry';media=art('assets/broadcast-rivalry-ink.webp',true);heading=item.headline||'The rivalry';body=`<div class="bx-brief-rivals">${(item.storyNames||[]).map(n=>`<strong>${esc(n)}</strong>`).join('<span>vs</span>')}</div>${item.storySeries?`<b class="bx-brief-series" aria-label="Series ${esc(item.storySeries)}">${esc(item.storySeries)}</b>`:''}`;action='Open the ledger';
+  kind='rivalry';media=art('assets/broadcast-rivalry-ink.webp',true);heading=item.headline||'The rivalry';body=`<div class="bx-brief-rivals">${(item.storyNames||[]).map(n=>`<strong>${esc(n)}</strong>`).join('<span>vs</span>')}</div>${item.storySeries?`<b class="bx-brief-series" aria-label="Series ${esc(item.storySeries)}">${esc(item.storySeries)}<small>All-time series</small></b>`:''}`;action='Open the ledger';
  }else if(item.kind==='season'){
   kind='season';illustration=art('assets/broadcast-ring-ink.webp',true);heading=item.headline||'Seasons';media=`<strong class="bx-brief-number">${esc(item.figure)}</strong>`;body=`<p>${esc(item.subtitle)}</p>`;action='League archive';
  }else if(item.figure!=null){
   if(!item.actionLabel&&href.startsWith('#/clubhouse'))action='Matchup';
   if(item.kind==='record'){heading=broadcastRecordHeading(item);if(!item.actionLabel)action='View record';}
+  else if(item.kind==='fact'&&factLabels[item.storyFactId])heading=factLabels[item.storyFactId];
   else if(item.generator==='playoffPicture'&&!item.actionLabel)action='Playoff picture';
   const displayFigure=typeof item.figure==='number'&&!Number.isInteger(item.figure)?item.figure.toFixed(2):String(item.figure);
-  kind='metric';illustration=art(`assets/broadcast-${item.kind==='record'?'record':'ring'}-ink.webp`,true);media=`<div class="bx-brief-value" style="--bx-digits:${displayFigure.length}"><strong>${esc(displayFigure)}</strong>${item.figureLabel?`<small>${esc(item.figureLabel)}</small>`:''}</div>`;body=item.subtitle?`<p>${esc(short(item.subtitle))}</p>`:'';
+  const unit=item.figureLabel||(['record','fact'].includes(item.kind)?recordUnit(item.storyKind):item.generator==='playoffPicture'?'Chance to qualify':'');
+  kind='metric';illustration=art(`assets/broadcast-${item.kind==='record'?'record':'ring'}-ink.webp`,true);media=`<div class="bx-brief-value" style="--bx-digits:${displayFigure.length}"><strong>${esc(displayFigure)}</strong>${unit?`<small>${esc(unit)}</small>`:''}</div>`;body=item.storyPreview||item.subtitle?`<p>${esc(short(item.storyPreview||item.subtitle))}</p>`:'';
  }else if(item.generator==='nextMove'&&item.scoutPlayer){
   kind='scout';media=`<span class="bx-brief-art">${playerPortrait(item.scoutPlayer,{size:256})}</span>`;heading=item.scoutPlayer.name;body=`<p>${esc(short(item.subtitle||item.headline))}</p>`;action=item.scoutAction==='player'?'View player':'Open Auto Scout';
  }else{
@@ -63,9 +72,11 @@ export function renderBroadcastBrief(item){
  }
  const scene=kind==='award'?(item.variant==='chip'?'shame':'champion'):kind==='metric'&&item.kind==='record'?'record':kind;
  const backdrop=!['trade','injury'].includes(kind)?'<img class="bx-brief-stadium" src="assets/football-ink-edge.webp" alt="" aria-hidden="true" decoding="async" draggable="false">':'';
- const phase=(kind==='result'||item.treatment==='event')&&['live','upcoming','final'].includes(item.temporal)&&!new RegExp(item.temporal,'i').test(item.kicker||'')?item.temporal:'';
+ const phase=(kind==='result'||item.treatment==='event')&&['live','upcoming','final'].includes(item.temporal)&&!broadcastStoryLabel(kind,item).toLowerCase().includes(item.temporal)?item.temporal:'';
  const title=`<h2 class="bx-head">${esc(heading)}</h2>`,content=body?`<div class="bx-brief-body">${body}</div>`:'';
- const category=item.kicker||{injury:'Player availability',season:'DFL archive',news:'League wire',event:'League calendar',metric:item.kind==='record'?'Record book':'By the numbers',scout:'Auto Scout',rivalry:'The ledger',trade:'Trade receipt',award:item.variant==='chip'?'Chip Eater':'League champion',result:'Around the league'}[kind];
+ const category=broadcastStoryLabel(kind,item),sourceYear=String(item.storySeason||item.kicker||'').match(/\b20\d{2}\b/)?.[0],year=sourceYear&&!String(item.storyPreview||item.subtitle||'').includes(sourceYear)?sourceYear:'',week=String(item.kicker||'').match(/\bweek\s+(\d{1,2})\b/i)?.[1];
+ const context=[year,week?`Week ${week}`:null].filter(Boolean).join(' · ');
+ const source=!context&&['news','event'].includes(kind)&&item.kicker&&item.kicker.toLowerCase()!==category.toLowerCase()?item.kicker:'';
  const label=kind==='trade'?heading+'. '+item.tradeStory.packages.map(p=>p.teamName+' sends '+(p.players||[]).map(player=>player.name).join(', ')).join('. ')+tradeReading+(tradeSummary?'. '+String(item.figure)+(typeof item.figure==='number'?'%':'')+' '+(item.tradeStory.balanceLabel||'value balance'):''):'';
- return `<${tag} data-bx-art-edition data-bx-temporal="${esc(item.temporal||'none')}" data-bx-scene="${scene}" class="bx-slide bx-brief bx-brief-${kind}${kind==='award'&&item.variant==='chip'?' bx-brief-chip':''}${kind==='award'&&heading.length>38?' bx-brief-award-long':''}${tradeSummary?' bx-brief-rated-trade':''}${media||illustration?' bx-brief-with-art':''}"${href?` href="${esc(href)}"`:''}${kind==='scout'&&item.scoutAction==='player'&&item.scoutPlayer?.id?` data-player-card="${esc(item.scoutPlayer.id)}"`:''}${label?` aria-label="${esc(label)}"`:''}>${backdrop}<span class="bx-kicker">${esc(category)}${phase?` <span class="bx-brief-phase">· ${esc(phase)}</span>`:''}</span>${kind==='result'?content+title:title+content}${media}${illustration}${tradeSummary}${kind==='injury'?`<button type="button" class="bx-brief-action" data-open-injury-report>${esc(action)} ${arrow}</button>`:href?footer(action,detail):''}</${tag}>`;
+ return `<${tag} data-bx-art-edition data-bx-temporal="${esc(item.temporal||'none')}" data-bx-scene="${scene}" class="bx-slide bx-brief bx-brief-${kind}${kind==='award'&&item.variant==='chip'?' bx-brief-chip':''}${kind==='award'&&heading.length>38?' bx-brief-award-long':''}${tradeSummary?' bx-brief-rated-trade':''}${media||illustration?' bx-brief-with-art':''}"${href?` href="${esc(href)}"`:''}${kind==='scout'&&item.scoutAction==='player'&&item.scoutPlayer?.id?` data-player-card="${esc(item.scoutPlayer.id)}"`:''}${label?` aria-label="${esc(label)}"`:''}>${backdrop}<span class="bx-kicker"><strong>${esc(category)}</strong>${context||source?`<span class="bx-brief-context">${esc(context||source)}</span>`:''}${phase?` <span class="bx-brief-phase">· ${esc(phase)}</span>`:''}</span>${kind==='result'?content+title:title+content}${media}${illustration}${tradeSummary}${kind==='injury'?`<button type="button" class="bx-brief-action" data-open-injury-report>${esc(action)} ${arrow}</button>`:href?footer(action,detail):''}</${tag}>`;
 }

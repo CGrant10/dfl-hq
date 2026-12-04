@@ -66,9 +66,9 @@ export function funFacts(lore) {
   const who = (u, s, r) => withOwner(name(u, s, r));
   const games = lore.matchups.filter(played);
   const out = [];
-  const add = (id, kind, headline, detail, season, figure) => {
+  const add = (id, kind, headline, detail, season, figure, preview='') => {
     if (!headline || !detail) return;
-    out.push({ id, kind, headline, detail, season, figure });
+    out.push({ id, kind, headline, detail, season, figure, ...(preview?{preview}:{}) });
   };
 
   // ---- the closest game ever ------------------------------------------
@@ -79,7 +79,7 @@ export function funFacts(lore) {
     add("closest", "nailbiter",
       `The closest game in DFL history was decided by ${margin(closest).toFixed(2)} points.`,
       `${who(w.user, closest.season, w.roster)} ${w.score.toFixed(2)} – ${l.score.toFixed(2)} ${who(l.user, closest.season, l.roster)}, ${closest.season} Week ${closest.week}.`,
-      closest.season, margin(closest).toFixed(2));
+      closest.season, margin(closest).toFixed(2), `${name(w.user,closest.season,w.roster).label} vs ${name(l.user,closest.season,l.roster).label} · ${closest.season} Week ${closest.week}`);
   }
 
   // ---- the biggest beating --------------------------------------------
@@ -89,7 +89,7 @@ export function funFacts(lore) {
     add("blowout", "blowout",
       `The biggest blowout in league history was ${margin(blow).toFixed(2)} points.`,
       `${who(w.user, blow.season, w.roster)} put ${w.score.toFixed(2)} on ${who(l.user, blow.season, l.roster)} in ${blow.season} Week ${blow.week}.`,
-      blow.season, margin(blow).toFixed(2));
+      blow.season, margin(blow).toFixed(2), `${name(w.user,blow.season,w.roster).label} vs ${name(l.user,blow.season,l.roster).label} · ${blow.season} Week ${blow.week}`);
   }
 
   // ---- the best and worst weeks anybody has had ------------------------
@@ -99,14 +99,14 @@ export function funFacts(lore) {
     add("high", "high",
       `The highest score ever put up in the DFL is ${high.score.toFixed(2)}.`,
       `${who(high.user, high.season, high.roster)} did it in ${high.season} Week ${high.week}.`,
-      high.season, high.score.toFixed(2));
+      high.season, high.score.toFixed(2), `${name(high.user,high.season,high.roster).label} · ${high.season} Week ${high.week}`);
   }
   const low = best(sides, (s) => -s.score);
   if (low) {
     add("low", "low",
       `The lowest score anybody has survived a week with is ${low.score.toFixed(2)}.`,
       `${who(low.user, low.season, low.roster)}, ${low.season} Week ${low.week}. It happens to everybody.`,
-      low.season, low.score.toFixed(2));
+      low.season, low.score.toFixed(2), `${name(low.user,low.season,low.roster).label} · ${low.season} Week ${low.week}`);
   }
 
   // ---- streaks ---------------------------------------------------------
@@ -121,7 +121,7 @@ export function funFacts(lore) {
     add("streak", "streak",
       `The longest winning streak in DFL history is ${bestWin.win.run} games.`,
       `${who(bestWin.user)} ran it off${span ? `, ${span}` : ""}.`,
-      bestWin.win.from?.season ?? null, bestWin.win.run);
+      bestWin.win.from?.season ?? null, bestWin.win.run, `${name(bestWin.user).label}${span?` · ${span}`:''}`);
   }
   const worstLoss = best(runs.filter((r) => r.loss), (r) => r.loss.run);
   if (worstLoss?.loss) {
@@ -129,7 +129,7 @@ export function funFacts(lore) {
     add("skid", "streak",
       `The longest losing streak anybody has sat through is ${worstLoss.loss.run} games.`,
       `${who(worstLoss.user)}${span ? `, ${span}` : ""}. Character building.`,
-      worstLoss.loss.from?.season ?? null, worstLoss.loss.run);
+      worstLoss.loss.from?.season ?? null, worstLoss.loss.run, `${name(worstLoss.user).label}${span?` · ${span}`:''}`);
   }
 
   // ---- the league as a whole -------------------------------------------
@@ -139,13 +139,13 @@ export function funFacts(lore) {
     add("total", "volume",
       `The DFL has scored ${Math.round(points).toLocaleString()} fantasy points.`,
       `Across ${games.length.toLocaleString()} games and ${seasons.length} seasons, ${seasons[0]} to ${seasons[seasons.length - 1]}.`,
-      null, Math.round(points));
+      null, Math.round(points), `${games.length.toLocaleString()} games · ${seasons.length} seasons`);
 
     const avg = points / sides.length;
     add("average", "volume",
       `The average DFL score is ${avg.toFixed(2)} points.`,
       `Anything over that has beaten the league's own history. Most weeks it will not be enough.`,
-      null, avg.toFixed(2));
+      null, avg.toFixed(2), `${seasons[0]}–${seasons[seasons.length-1]} · League average`);
   }
 
   // ---- the finals ------------------------------------------------------
