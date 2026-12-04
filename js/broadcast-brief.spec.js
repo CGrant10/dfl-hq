@@ -12,7 +12,7 @@ describe('wide broadcast previews',()=>{
  });
  it('retains the complete award name and house art while removing repeated filler copy',()=>{
   const html=renderBroadcastBrief({treatment:'champion',headline:'The Bastards of the Very Long Championship Team Name',image:'https://example.invalid/member-avatar.jpg',subtitle:'A long repeated description'});
-  expect(html).toContain('The Bastards of the Very Long Championship Team Name');expect(html).toContain('assets/dfl-daily-champion.webp');expect(html).not.toContain('member-avatar');expect(html).not.toContain('A long repeated description');expect(html).not.toContain('Talk your shit');
+  expect(html).toContain('The Bastards of the Very Long Championship Team Name');expect(html).toContain('assets/broadcast-champion-photo.webp');expect(html).not.toContain('member-avatar');expect(html).not.toContain('A long repeated description');expect(html).not.toContain('Talk your shit');
  });
  it('keeps all three trade routes and player names accessible behind compact lead-player previews',()=>{
   const html=renderBroadcastBrief({kind:'trade',href:'#/trade?tx=exact',tradeStory:{packages:[{teamName:'Bayou & Co',players:[{id:'1',name:'Amon-Ra St. Brown'},{id:'2',name:'Travis Kelce'}]},{teamName:'Klutch',players:[{id:'3',name:'Derrick Henry'}]},{teamName:'Mayhem',players:[{id:'4',name:'Mike Evans'}]}]}});
