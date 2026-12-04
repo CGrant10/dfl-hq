@@ -641,7 +641,7 @@ function championItem(ctx) {
   const who = ctx.name(l.champion_user_id, l.season, l.champion_roster_id);
   const orphan = !who.memberId && who.sub === "account deleted" && /^Roster \d+$/.test(who.label);
   // Award art is league artwork, independent of the member photo preference.
-  const art = "assets/dfl-daily-champion.webp";
+  const art = "assets/broadcast-champion-ink.webp";
   return [item({
     kind: "champion", treatment: "champion", temporal: "final", priority: P.CHAMPION,
     kicker: `${l.season} DFL Champion`,
@@ -657,7 +657,7 @@ function pastChampionItems(ctx) {
   const withChamps = ctx.leagues.filter((l) => l.champion_user_id || l.champion_roster_id);
   return withChamps.slice(1, 4).map((l) => {
     const who = ctx.name(l.champion_user_id, l.season, l.champion_roster_id);
-    const art = "assets/dfl-daily-champion.webp";
+    const art = "assets/broadcast-champion-ink.webp";
     return item({
       kind: "past", treatment: "champion", temporal: "historical", priority: P.HISTORY,
       kicker: `${l.season} Champion`, headline: who.label, subtitle: who.sub || "",
@@ -692,7 +692,7 @@ function chipEaterItem(ctx) {
     .sort((a, b) => Number(b.season) - Number(a.season))[0];
   if (!l) return [];
   const who = ctx.name(l.last_place_user_id, l.season, null);
-  const art = "assets/dfl-daily-chip-eater.webp";
+  const art = "assets/broadcast-chip-ink.webp";
   return [item({
     kind: "chip", treatment: "champion", temporal: "historical", priority: P.HISTORY + 10,
     /* Shared award layout, with its own last-place illustration. */

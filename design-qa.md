@@ -1,3 +1,73 @@
+## 1.625.0 — Illustrated underground football · 2026-12-04
+
+**Source visual truth:** the existing 1.624.0 Home layout at
+/workspace/dfl-broadcast-art-1624/public/390-dark-story-3.png plus the requested
+change from photographic/3D subjects to adult 2D football comic illustration.
+Exact new ImageGen artwork: /workspace/dfl-ink-1625/art/{opener,champion,chip,
+rivalry,ring,record,press,texture}.png; the shared art board is
+/workspace/dfl-ink-1625/artboard.jpg. These are original illustrations, not game
+screenshots or copied game assets. The layout remains the live DFL interface.
+
+**Rendered evidence:** /workspace/dfl-ink-1625/home-final/ and
+/workspace/dfl-ink-1625/compiled-final/ (ten routes in both themes), plus
+/workspace/dfl-ink-1625/clubhouse-final/ after the header fix.
+/workspace/dfl-ink-1625/champion-comparison.jpg places the previous layout,
+exact new source artwork and actual revised screenshot together.
+/workspace/dfl-ink-1625/family-comparison.jpg compares the rendered art family.
+Full-page and focused original-resolution crops were inspected for the opener's
+face/finger/headline, complete champion arms/trophy, bloodied toilet/helmet,
+rival helmets, archive captions, real player rows and shared header treatments.
+All phone captures are 390×844 CSS pixels, deviceScaleFactor 1; fixture sweeps
+also cover 320/768px and 20px/32px text. Comparisons use matching 1x viewports.
+
+**Findings and fixes:**
+- [P1, resolved] The first ink opener inherited the photographic silhouette's
+  offset and cropped the helmet/face at the right edge. Reframed the actual
+  raster illustration and faded its left edge, keeping the face complete and
+  the large headline legible. Evidence: home-final captures versus the first
+  compiled captures in /workspace/dfl-ink-1625/compiled/.
+- [P2, resolved] Route CSS initially overrode shared heading typography, and
+  Clubhouse does not carry the ordinary page-system attribute. Scoped explicit
+  Clubhouse/header overrides now show the same 2D editorial title treatment;
+  data rows retain their compact Inter typography. Evidence: clubhouse-final.
+- [P2, resolved] Using the solid skull ring behind the Home playoff percentage
+  hid the number. Restored its existing open-center percentage marker. The new
+  ring is used only beside, rather than under, live broadcast figures.
+
+**Required fidelity surfaces:**
+- Typography: retained the bundled DFL Editorial/Inter fonts; compact 28px ink
+  page titles, unchanged factual/body type. Long names, native controls and
+  enlarged text remain usable; no image owns live names or numbers.
+- Spacing/layout: the sixteen story layouts retain separate art/copy tracks,
+  standard gutters, full-image containment, stable deck height and 44px transport
+  targets. Article text, receipt direction and captions remain fully visible.
+- Colors/tokens: Medicine Wheel Light/Dark text, actions, borders, focus and
+  status tokens retained. Crimson/ivory/black/gold ink and fictional blood are
+  image content. Shared actions now use a flat accent fill; no new theme option.
+- Image quality: seven custom 2D subjects plus one alpha ink-edge texture, all
+  inspected against cream/charcoal. WebP assets total 1,477,608 bytes. Artwork is
+  hard ink/cel shading with controlled halftone, battered gear and blood flecks;
+  provided logos and factual player/member portraits remain intact. No custom
+  SVG/CSS drawing substitutes for the illustrations. The opener's CSS mask only
+  protects adjacent live copy. Static textures do not animate or receive input.
+- Copy/content: the deterministic daily adult headline rotation and exact story
+  destinations remain unchanged. Champion art is independent of member avatars.
+  Three-team receipts still route incoming packages by roster ID. No provider,
+  trade valuation, scoring or database logic was changed.
+
+**Verification:** 337 Vitest files / 2,837 tests; release, theme, type and name
+checks; production build (95 modules, startup 3/Home 4); 96 normal and 60 enlarged
+broadcast layouts, 512 daily editions, copy/art separation, long names, exact
+links, swipes/reversals, one-pass/replay, reduced motion and contrast. Compiled
+Home/Clubhouse/Trades/Book/Analyzer/History/Facts/Profile/Rules/Activity checked in
+both themes with no horizontal overflow or page errors. Actual update worker
+handoff, retry, enlarged text and contrast passed; no stale chrome frames and
+no new install delay. Screenshots and logs live in /workspace/dfl-ink-1625/.
+Physical-device GPU/battery measurements and spoken screen-reader testing are
+not claimed. Factual player photos intentionally remain photographs.
+
+**final result: passed**
+
 ## 1.624.0 — Photographic broadcast package · 2026-12-04
 
 **Source visual truth:** the approved opening Daily at

@@ -1,3 +1,32 @@
+## 1.625.0 — 2D football ink direction · 2026-12-04
+
+Reviewed all sixteen broadcast fixture stories at 320/390/768px in Medicine
+Wheel Light/Dark, plus 20px/32px text. Seven new illustrated subjects replace
+3D/photo campaign art; a transparent ink-edge texture carries the same identity
+to ordinary page headers, Clubhouse and the update screen. Checked the real
+compiled Home, Clubhouse, Trades, Sportsbook, Analyzer, History, Facts, Profile,
+Rules and Activity in both themes. Shared page titles use the bundled editorial
+face; player names, stats, settings and native inputs retain the compact UI face.
+
+All interactive colors use existing semantic tokens. Shared primary controls
+use a flat accent fill, with readable selected labels, visible focus, 44px targets
+and the existing sliding-tab controllers. Blood/crimson marks are part of raster
+art, not status ink. Existing NFL/member identity colors and images, round app
+logo, update shield and theme aliases are unchanged. No duplicate theme entry.
+
+Corrected the opener's initial face crop, raised route heading specificity and
+restored the open-center Home playoff percentage marker after finding the solid
+ring could obscure it. Compared source/implementation imagery together and
+checked original-resolution details. The actual update flow passed contrast,
+200% text, retry and old/new-worker handoff with zero stale chrome frames.
+
+Passed pnpm themes, release/name/type checks, 2,837 tests, production build,
+96 normal/60 enlarged broadcast layouts and the full 512-case daily rotation.
+No animation loop or initial bundle module was added (startup 3, Home 4). New
+assets total 1,477,608 WebP bytes, with existing next-art warming and data-saver
+handling. Evidence: /workspace/dfl-ink-1625/, design-qa.md. Physical GPU/battery
+measurements and spoken screen-reader testing remain unverified.
+
 ## 1.624.0 — Photographic broadcast art · 2026-12-04
 
 Reviewed all sixteen broadcast fixture cases at 320/390/768px in Medicine Wheel

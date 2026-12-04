@@ -21,7 +21,7 @@ export function renderBroadcastBrief(item){
  if(!item)return '';
  let kind=item.treatment==='event'?'event':'news',heading=item.headline||'',body='',media='',illustration='',detail='',tradeSummary='',tradeReading='',action=item.actionLabel||'Read story',href=item.href||'',tag=href?'a':'section';
  if(item.treatment==='champion'){
-  kind='award';const chip=item.variant==='chip';media=art(`assets/broadcast-${chip?'chip':'champion'}-photo.webp`);
+  kind='award';const chip=item.variant==='chip';media=art(`assets/broadcast-${chip?'chip':'champion'}-ink.webp`);
   action=chip?'Shame file':'Title ledger';href=href||'#/history';tag='a';
  }else if(item.kind==='trade'&&item.tradeStory?.packages?.length){
   kind='trade';heading=item.tradeStory.outcome?.displayGrade||item.tradeStory.outcome?.grade||'Trade receipt';action='Receipt';
@@ -46,23 +46,23 @@ export function renderBroadcastBrief(item){
   kind='injury';heading='Injury watch';tag='section';href='';action='Full injury report';
   body=`<div class="bx-brief-injuries">${(item.players||[]).slice(0,2).map(p=>`<div>${playerPortrait({...p,id:p.sleeperId||p.id},{size:96})}<span><strong>${esc(p.name)}</strong>${p.position||p.nflTeam?`<small>${esc([p.position,p.nflTeam].filter(Boolean).join(' · '))}</small>`:''}</span><b>${esc(p.tag||p.availability)}</b></div>`).join('')||'<p>No injury updates available.</p>'}</div>`;
  }else if(item.storyKind==='rivalry'){
-  kind='rivalry';media=art('assets/broadcast-rivalry-photo.webp',true);heading=item.headline||'The rivalry';body=`<div class="bx-brief-rivals">${(item.storyNames||[]).map(n=>`<strong>${esc(n)}</strong>`).join('<span>vs</span>')}</div>${item.storySeries?`<b class="bx-brief-series" aria-label="Series ${esc(item.storySeries)}">${esc(item.storySeries)}</b>`:''}`;action='Open the ledger';
+  kind='rivalry';media=art('assets/broadcast-rivalry-ink.webp',true);heading=item.headline||'The rivalry';body=`<div class="bx-brief-rivals">${(item.storyNames||[]).map(n=>`<strong>${esc(n)}</strong>`).join('<span>vs</span>')}</div>${item.storySeries?`<b class="bx-brief-series" aria-label="Series ${esc(item.storySeries)}">${esc(item.storySeries)}</b>`:''}`;action='Open the ledger';
  }else if(item.kind==='season'){
-  kind='season';illustration=art('assets/broadcast-ring-photo.webp',true);heading=item.headline||'Seasons';media=`<strong class="bx-brief-number">${esc(item.figure)}</strong>`;body=`<p>${esc(item.subtitle)}</p>`;action='League archive';
+  kind='season';illustration=art('assets/broadcast-ring-ink.webp',true);heading=item.headline||'Seasons';media=`<strong class="bx-brief-number">${esc(item.figure)}</strong>`;body=`<p>${esc(item.subtitle)}</p>`;action='League archive';
  }else if(item.figure!=null){
   if(!item.actionLabel&&href.startsWith('#/clubhouse'))action='Matchup';
   if(item.kind==='record'){heading=broadcastRecordHeading(item);if(!item.actionLabel)action='View record';}
   else if(item.generator==='playoffPicture'&&!item.actionLabel)action='Playoff picture';
   const displayFigure=typeof item.figure==='number'&&!Number.isInteger(item.figure)?item.figure.toFixed(2):String(item.figure);
-  kind='metric';illustration=art(`assets/broadcast-${item.kind==='record'?'record':'ring'}-photo.webp`,true);media=`<div class="bx-brief-value" style="--bx-digits:${displayFigure.length}"><strong>${esc(displayFigure)}</strong>${item.figureLabel?`<small>${esc(item.figureLabel)}</small>`:''}</div>`;body=item.subtitle?`<p>${esc(short(item.subtitle))}</p>`:'';
+  kind='metric';illustration=art(`assets/broadcast-${item.kind==='record'?'record':'ring'}-ink.webp`,true);media=`<div class="bx-brief-value" style="--bx-digits:${displayFigure.length}"><strong>${esc(displayFigure)}</strong>${item.figureLabel?`<small>${esc(item.figureLabel)}</small>`:''}</div>`;body=item.subtitle?`<p>${esc(short(item.subtitle))}</p>`:'';
  }else if(item.generator==='nextMove'&&item.scoutPlayer){
   kind='scout';media=`<span class="bx-brief-art">${playerPortrait(item.scoutPlayer,{size:256})}</span>`;heading=item.scoutPlayer.name;body=`<p>${esc(short(item.subtitle||item.headline))}</p>`;action=item.scoutAction==='player'?'View player':'Open Auto Scout';
  }else{
-  media=art(item.image||`assets/broadcast-${kind==='event'?'record':'press'}-photo.webp`);
+  media=art(item.image||`assets/broadcast-${kind==='event'?'record':'press'}-ink.webp`);
   body=item.body||item.subtitle?`<p>${esc(short(item.body||item.subtitle))}</p>`:'';
  }
  const scene=kind==='award'?(item.variant==='chip'?'shame':'champion'):kind==='metric'&&item.kind==='record'?'record':kind;
- const backdrop=!['trade','injury'].includes(kind)?'<img class="bx-brief-stadium" src="assets/studio-stadium-lights.webp" alt="" aria-hidden="true" decoding="async" draggable="false">':'';
+ const backdrop=!['trade','injury'].includes(kind)?'<img class="bx-brief-stadium" src="assets/football-ink-edge.webp" alt="" aria-hidden="true" decoding="async" draggable="false">':'';
  const phase=(kind==='result'||item.treatment==='event')&&['live','upcoming','final'].includes(item.temporal)&&!new RegExp(item.temporal,'i').test(item.kicker||'')?item.temporal:'';
  const title=`<h2 class="bx-head">${esc(heading)}</h2>`,content=body?`<div class="bx-brief-body">${body}</div>`:'';
  const category=item.kicker||{injury:'Player availability',season:'DFL archive',news:'League wire',event:'League calendar',metric:item.kind==='record'?'Record book':'By the numbers',scout:'Auto Scout',rivalry:'The ledger',trade:'Trade receipt',award:item.variant==='chip'?'Chip Eater':'League champion',result:'Around the league'}[kind];

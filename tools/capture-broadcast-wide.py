@@ -73,7 +73,7 @@ with sync_playwright() as p:
     targets=stage.locator('[data-bx-step],[data-bx-pause],.bx-story-picker>summary').evaluate_all('nodes=>nodes.every(n=>n.getBoundingClientRect().width>=43.5&&n.getBoundingClientRect().height>=43.5)')
     assert targets,(mode,width,i,'small transport target')
     assert stage.locator('.bx-page-count').inner_text()==f'{i+1} / {page.locator("[data-bx-go]").count()}',(mode,width,i,'story counter lost the active slide')
-    assert metrics['height']<=(390 if os.environ.get('DFL_STUDIO_REVIEW') or stage.get_attribute('data-bx-package')=='photo' else 290 if width<700 else 350),(mode,width,i,'too tall',metrics)
+    assert metrics['height']<=(390 if os.environ.get('DFL_STUDIO_REVIEW') or stage.get_attribute('data-bx-package') in ('photo','ink') else 290 if width<700 else 350),(mode,width,i,'too tall',metrics)
     if i:assert metrics['cardWidth']+1>metrics['cardHeight']*1.3,(mode,width,i,'not wide',metrics)
     if height is None:height=metrics['height']
     assert metrics['height']==height,'Rotation moved the page'
