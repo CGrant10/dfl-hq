@@ -6,8 +6,8 @@
   "scoring": "ppr",
   "season": 2026,
   "experts": 7,
-  "updatedAt": 1796269250000,
-  "fetchedAt": 1796324026718,
+  "updatedAt": 1796327890000,
+  "fetchedAt": 1796378233555,
   "players": [
     {
       "sourceId": 22968,
@@ -1220,26 +1220,26 @@
       "stdDev": 8.78
     },
     {
-      "sourceId": 23018,
-      "name": "J.J. McCarthy",
-      "position": "QB",
-      "team": "NYG",
-      "rank": 111,
-      "positionRank": 17,
-      "minRank": 108,
-      "maxRank": 125,
-      "stdDev": 5.61
-    },
-    {
       "sourceId": 25247,
       "name": "Dalton Kincaid",
       "position": "TE",
       "team": "BUF",
-      "rank": 112,
+      "rank": 111,
       "positionRank": 12,
       "minRank": 109,
       "maxRank": 118,
       "stdDev": 3.83
+    },
+    {
+      "sourceId": 23018,
+      "name": "J.J. McCarthy",
+      "position": "QB",
+      "team": "NYG",
+      "rank": 112,
+      "positionRank": 17,
+      "minRank": 108,
+      "maxRank": 125,
+      "stdDev": 6.94
     },
     {
       "sourceId": 25345,
@@ -1261,7 +1261,7 @@
       "positionRank": 18,
       "minRank": 105,
       "maxRank": 134,
-      "stdDev": 9.54
+      "stdDev": 9.56
     },
     {
       "sourceId": 25418,
