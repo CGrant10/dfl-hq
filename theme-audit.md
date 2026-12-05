@@ -5,8 +5,9 @@ reference, section reveal fades, broadcast parallax/sheen and Watch scoreboard
 collapse. Normal scrolling no longer changes page chrome, artwork position or
 section opacity. Tab/swipe controls, route transitions, player portrait flights,
 score updates and clip controls retain their existing action-driven motion.
-Broadcast visibility monitoring still pauses offscreen playback. No theme,
-identity ink, font or navigation color changed. Retired scroll modules are no
+Broadcast visibility monitoring still pauses offscreen playback. GPU hot/cold score effects also remain aligned while the Watch scoreboard stays
+expanded through scrolling; motion-off/reduced-motion and teardown checks pass.
+No theme, identity ink, font or navigation color changed. Retired scroll modules are no
 longer in the service worker's raw-source precache.
 
 The browser scroll review now mounts the actual production page-motion entry
