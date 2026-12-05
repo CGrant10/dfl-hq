@@ -1,0 +1,52 @@
+/* Clean Cabinet: the selected bold arcade display with legible squared copy.
+   Small labels never inherit the display face. Motion is finite and decorative. */
+:root { --font-ui:"Chakra Petch",Inter,system-ui,sans-serif; --font-body:var(--font-ui); --font-display:var(--font-ui); --font-cabinet:"Bungee","Chakra Petch",sans-serif; --font-sport:var(--font-ui); --font-arcade:var(--font-cabinet); }
+:is(#view.view[data-page-system][data-route],#more,dialog,.modal,.sheet) :is(h1,h2,.section-title,.section-head,.card-title),
+#view.view[data-page-system][data-route][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-brand) h1,
+#view.view[data-route="sportsbook"] #sportsbook-wrap .sb-brand h1,
+#view.view[data-route="clubhouse"] .clubhouse-command-center .clubhouse-header h1 { font-family:var(--font-cabinet)!important; font-weight:700; letter-spacing:0; line-height:1.3; }
+:is(#view.view,dialog,.modal,.sheet) :is(.dfl-player-copy strong,.profile-name,.player-card-name,.team-name) { font-family:var(--font-ui)!important; }
+#view.view[data-page-system][data-route] h2 { font-size:1.0625rem; }
+#view.view[data-page-system][data-route] h3 { font-family:var(--font-ui)!important; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .gameday-card>header h2 { font:700 1.125rem/1.3 var(--font-cabinet); font-family:var(--font-cabinet)!important; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-studio-tabs>button { font:700 .875rem/1.3 var(--font-cabinet); font-family:var(--font-cabinet)!important; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-reel-feature>header h2 { font:700 1.0625rem/1.3 var(--font-cabinet); font-family:var(--font-cabinet)!important; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .bx-home-title,
+#view.view[data-route="home"] #home-wrap[data-home-studio] .bx-stage[data-bx-large-text] .bx-home-title { font:700 1.375rem/1.2 var(--font-cabinet); font-family:var(--font-cabinet)!important; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-kicker>strong { font:700 1rem/1.3 var(--font-cabinet); letter-spacing:0; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-award>.bx-kicker>strong { font-size:1.5rem; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-head { font-family:var(--font-ui)!important; letter-spacing:0; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition] .bx-brief-context { font-family:var(--font-ui); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-brief-art>.arcade-champion-peak { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; pointer-events:none; }
+/* Reserve a small runway before live events arrive. Its contents are never
+   interactive and cannot alter row geometry during a touchdown. */
+[data-gameday-row] { position:relative; }
+:is(.gameday-watch,.clubhouse-command-center) .gd-compare-row { padding-bottom:32px; position:relative; }
+[data-gameday-row]:not(.gd-compare-player) { padding-bottom:32px; }
+.arcade-td-lane { position:absolute; inset:auto 2px 0; height:32px; overflow:hidden; pointer-events:none; z-index:2; }
+.arcade-td-runner { position:absolute; width:32px; height:32px; overflow:hidden; opacity:0; }
+.arcade-td-runner>img { display:block; width:128px; height:32px; max-width:none; image-rendering:pixelated; }
+.arcade-nav-football { position:fixed; inset:0 auto auto 0; width:32px; height:16px; max-width:none; pointer-events:none; opacity:0; image-rendering:pixelated; }
+@media(max-width:360px) {
+ #view.view[data-route="home"] #home-wrap[data-home-studio] .bx-home-title { font-size:1.125rem; }
+ #view.view[data-page-system][data-route][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-brand) h1,
+ #view.view[data-route="sportsbook"] #sportsbook-wrap .sb-brand h1,
+ #view.view[data-route="clubhouse"] .clubhouse-command-center .clubhouse-header h1 { font-size:1.25rem; }
+}
+@media(prefers-reduced-motion:reduce) { .arcade-td-lane,.arcade-nav-football,.arcade-champion-peak { display:none!important; } }
+
+:is(#update,#splash).update-gate h1 { font:700 1.75rem/1.3 var(--font-cabinet); letter-spacing:0; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-team-total :is(.gd-thermal-number,.home-projected-total) { font-family:var(--font-cabinet); }
+
+#view.view[data-route][data-route] :is(h1,h2,.section-title,.section-head,.card-title) { font-family:var(--font-cabinet)!important; }
+#view.view[data-route][data-route] :is(.profile-name,.ta-team-name,.home-team-name) { font-family:var(--font-ui)!important; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .bx-brief[data-bx-art-edition]>.bx-head { font-family:var(--font-ui)!important; }
+/* Match the lineup desk's existing specificity so its compact padding does
+   not swallow the reserved sprite corridor. */
+#view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .gd-compare-row,
+.gameday-watch .gd-lineup-comparison .gd-compare-row { padding-bottom:32px; }
+#view.view .gameday-player[data-gameday-row]:not(.gd-compare-player),
+.gameday-watch .gameday-player[data-gameday-row]:not(.gd-compare-player) { padding-bottom:32px; }
+
+@media(max-width:360px) { #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-award>.bx-kicker>strong { font-size:1.25rem; } }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-award .bx-brief-context { font:700 1rem/1.35 var(--font-ui); }

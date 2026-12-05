@@ -1,3 +1,4 @@
+import {createArcadeBroadcast} from './arcade-motion.js';
 import {broadcastEditionKey} from './broadcast-edition.js';
 import {patchGameDay} from './game-day-dom.js';
 import {updateStableContent} from './stable-content.js';
@@ -639,6 +640,8 @@ export function startStage(root, deck, { refresh } = {}) {
   if (document.hidden) soft.add('hidden');
 
   const layer = root.querySelector("[data-bx-layer]");
+  const arcade=createArcadeBroadcast(root);
+  const salute=()=>arcade.show(layer?.querySelector('.bx-slide:not(.bx-leaving):not(.bx-preview)'),`${i}:${items[i]?.headline||''}`);
   const editorial = root.dataset.presentation === "editorial",wide=root.dataset.bxFormat==='wide';
   const finishedKey='dfl.broadcast.finished-edition';let editionFinished=false;
   if(wide){try{editionFinished=sessionStorage.getItem(finishedKey)===broadcastEditionKey(items)}catch{}if(editionFinished)userPaused=true}
@@ -796,6 +799,7 @@ export function startStage(root, deck, { refresh } = {}) {
 
   function paint(drag = null) {
     if (!layer) return;
+    arcade.clear();
     warmNextArtwork();
     if (!drag) restoreDrag(false);
     /*
@@ -839,7 +843,7 @@ export function startStage(root, deck, { refresh } = {}) {
     }
     if (drag && slide) {
       fitHeadlines(slide); scheduleLayout();
-      settleSlide(slide, drag.offset + drag.direction * drag.width, 0,()=>{},drag.velocity);
+      settleSlide(slide, drag.offset + drag.direction * drag.width, 0,salute,drag.velocity);
     } else if (slide) {
       /* BEFORE bx-enter, so the measurement happens on a slide that is in the
          document but not yet animating - a mid-animation scale() would make
@@ -875,6 +879,7 @@ export function startStage(root, deck, { refresh } = {}) {
            animations actually run; added as a class rather than left on
            the markup so a repaint of the same slide replays it. */
         if(!wide||!slide.matches('.bx-brief')||!reduced()&&document.documentElement.dataset.uiMotion!=='off')slide.classList.add('bx-in');
+        salute();
       };
       requestAnimationFrame(() => requestAnimationFrame(enter));
       setTimeout(enter, ENTER_MS);
@@ -944,6 +949,7 @@ export function startStage(root, deck, { refresh } = {}) {
   function markStill() {
     root.classList.toggle("is-paused", userPaused || soft.size > 0);
     root.toggleAttribute('data-bx-visible',visuallyVisible&&!document.hidden);
+    if(visuallyVisible&&!document.hidden)salute();else arcade.clear();
   }
 
   function setPaused(on) {
@@ -1029,6 +1035,7 @@ export function startStage(root, deck, { refresh } = {}) {
     // A card low in the viewport must not sit at its faded entrance keyframe.
     visuallyVisible = visible > 0 && bottom > top;
     root.toggleAttribute('data-bx-visible',visuallyVisible&&!document.hidden);
+    if(visuallyVisible&&!document.hidden)salute();else arcade.clear();
     const enoughVisible = box.height > 0 && bottom > top && visible >= .75 * Math.min(box.height, bottom - top);
     // On Home, leave the opener alone while attention is still on GameDay
     // above it. The first read starts as the card reaches the upper third.
@@ -1324,7 +1331,7 @@ export function startStage(root, deck, { refresh } = {}) {
     update(next) { update(next); armPoll(); },
     suspend(reason, on = true) { softPause(reason, on); },
     stop() {
-      dead = true;clearTimeout(artworkTimer);
+      dead = true;arcade.stop();clearTimeout(artworkTimer);
       swipe.stop(); restoreDrag(false); pendingDeck=null;
       if(wide)for(const slide of layer?.querySelectorAll('.bx-brief')||[]){slide.classList.remove('bx-in','bx-enter');for(const animation of slide.getAnimations({subtree:true}))animation.cancel()}
       layer?.removeEventListener('animationend',onStoryAnimation);

@@ -1,104 +1,92 @@
-# Readability correction · 1.630.0
+# Clean Cabinet type and arcade motion · 1.631.0
 
-**Findings**
+The user selected displayed Font 2 (Clean Cabinet) and all three animation
+storyboards. The initial “Don’t 2” was read as “Font 2” in the user-facing
+implementation update. The selected arcade typography remains; the previous
+Inter-only reading correction is superseded.
 
-All actionable readability/layout issues in this correction are resolved. The
-user's request for clear, high-quality text supersedes the initial pixel UI type.
-Arcade artwork and icons remain; functional text now uses local variable Inter.
+## Visual comparison
 
-Source visual truth: production1.629.0, captured during this review at
-`/workspace/dfl-readability-1630/before/home-dark.png` and `home-light.png`.
-Implementation: `/workspace/dfl-readability-1630/after/home-dark.png` and
-`home-light.png`. Same390×844 CSS viewport, deviceScaleFactor1, screenshots390×844
-physicalpx; no device/OS chrome or density normalization is required.
-State: selected member's Home / Your week / champion broadcast treatment.
-Live scores and the curated championship year refreshed between captures; values
-are not fabricated for the comparison and no data/model logic changed.
+Source: `/workspace/dfl-cabinet-1631/references/font-selection.png` (852×1846).
+It represents 390×844 logical pixels; normalized to that size for comparison.
+Actual production Home: `/workspace/dfl-cabinet-1631/after/home-dark.png` and
+`home-light.png`, captured at 390×844, deviceScaleFactor 1. No recreated device
+chrome is involved. Both source and result show Home / Your week / champion.
+The source and actual screenshots were opened and visually inspected.
 
-Full comparison, source and result together:
-`/workspace/dfl-readability-1630/readability-comparison.png`.
-Focused broadcast comparison:
-`/workspace/dfl-readability-1630/broadcast-comparison.png`.
-Actual record/trade/injury layouts at320/390 are in `wide`; main pages are in
-`real` and `narrow`. Screenshots were opened and inspected at native size.
+Full comparison: `/workspace/dfl-cabinet-1631/font-comparison.png`.
+Focused, same-scale broadcast comparison:
+`/workspace/dfl-cabinet-1631/broadcast-comparison.png`.
 
-## Required fidelity surfaces
+Bungee reproduces the selected heavy, compact cabinet lettering. Chakra Petch
+keeps names, supporting copy, dense stats, forms and navigation readable. Both
+families are local, with OFL licenses. A thinner pixel display trial was rejected
+after this comparison. Main matchup numbers, section headings, all broadcast
+categories and the update heading share the selected direction. Broadcast team
+names retain the reading face; long award identities retain their existing full
+text reflow. Other identity names keep the one-line treatment. Existing live data,
+CTA wording and accessible carousel transport remain functional app content.
 
-- **Typography:** Inter replaces Pixelify in functional headings, controls, tabs,
-  navigation and scores; the wordmark and supplied pixel graphics keep the arcade
-  identity. Body/name text stays Inter. Display hierarchy uses weight and size,
-  with normal letter spacing and sentence-case Daily headlines. Main captions
-  are14px/1.45, category labels14–18px, key context/status12px and actions13px.
-  Main story headlines stay18–20px, Daily20–22px. Native inputs remain16px.
-  Values use actual digits/units. Existing name fitting and enlarged-text reflow
-  remain, including long captions and three-team packages. Font loading and
-  computed Inter families are checked on actual Home controls and slides.
-- **Layout/spacing:** existing mobile edges,44px controls, stable carousel height,
-  separate illustration/copy columns and complete player artwork remain. Increased
-  captions expose a pre-existing absolute-grid arrow placement problem on record/
-  history cards; the arrow now anchors to the header with its own gutter, visible
-  SVG and accessible text label. No caption or control extends below the slide.
-- **Colors/tokens:** Medicine Wheel Dark/Light and aliases are preserved. Night
-  broadcast surfaces retain ivory/gold text and crimson year badges. Stadium
-  opacity is capped at24% in both themes; opaque caption surfaces support text
-  against the crowd. Contrast and selected/focus/touch states pass in browser
-  fixtures. NFL/member colors remain meaningful.
-- **Image quality:** existing16-bit artwork and pixel icons remain unchanged at
-  their original dimensions and full opacity. No player/profile substitution,
-  image filter, new shadow, generated replacement or costly animation was added.
-  Background reduction applies only to the stadium, preserving vivid foreground
-  athletes and their complete arms. Real portraits and clip thumbnails remain.
-- **Copy/content:** live names, stats, record units, injuries, trade destinations,
-  dates and64 adult Daily sayings are unchanged. Sentence case makes the Daily
-  copy easier to scan. The action label is separately wrapped so the record/
-  history arrow can remain visible while its full label stays accessible.
+## Motion and layout
 
-## Fix history
+The selected salute, touchdown-runner and navigation-hop storyboards are in
+`/workspace/dfl-cabinet-1631/references/`. Their generated raster artwork is
+installed in `assets/`. The champion switches registered rest/lift frames with
+one trophy glint; it starts after slide entrance and returns to rest after
+1.1 seconds. Stepped pose changes avoid crossfade ghosting. Both arms and trophy
+remain inside the art box. Captions, identities and controls stay still.
 
-1. [P1] Small pixel glyphs obscured controls, headings and numbers throughout the
-   app. Replaced functional type with Inter, retaining the wordmark/artwork.
-   Evidence: before/after whole-screen comparison, actual Clubhouse/Trade/Book
-   captures and computed-font checks. Closed.
-2. [P2] Stadium detail competed with copy despite black text backgrounds. Reduced
-   stadium opacity from90% to24%, preserved opaque caption surfaces, increased
-   key labels/captions and removed all-caps from the Daily headline. Closed.
-3. [P2] Variant-specific CSS retained tiny10–12px labels despite shared changes.
-   Corrected trade balance, package direction, injury name/status and metric/body
-   typography; confirmed final record/injury/trade screenshots. Closed.
-4. [P2] Larger record captions exposed an arrow positioned relative to an implicit
-   grid footer row. Reset grid placement, added header gutter/padding and separated
-   the label from its SVG.96 normal/60 enlarged layouts now pass bounds, copy/art
-   separation and touch-target checks. Closed.
+The four-frame 32px runner stays in a reserved lower corridor, away from names,
+scores and stat lines. It lasts 960ms. Existing verified touchdown data is the
+only trigger: no initial-feed replay, no inferred six-point touchdown, no
+invented PPR points. Existing score growth and “since viewed” deltas remain
+owned by score sync. Duplicate events remain deduplicated across live views.
 
-## Browser and regression evidence
+The 450ms football hop follows a deliberate navigation tap. Rapid taps restart
+from the painted position with one ball. Initial load, selecting the active
+route, closing More, keyboard/history navigation and scrolling do not replay it.
+Labels stay fixed. Effects are decorative and pointer-transparent. Existing
+Motion Off, reduced motion, visibility changes, resize and owner teardown clear
+finite animation work; no polling or scroll animation was added.
 
-- 95 ordered sheets still share one stylesheet request;96 application modules,
- three startup modules. Build, release, themes, typecheck and names pass.
-- 75 focused theme and broadcast-render tests pass.
-- 96 normal/60 enlarged story layouts: bounds, loaded/contained images, readable
- headings, text separation, contrast, exact routes and44px transport targets pass.
-- 64 Daily sayings × two widths × two themes × normal/200% text pass. One-pass
- playback, manual replay, swipe and reduced motion pass; zero browser errors.
-- 24 interface/six enlarged layouts pass with explicit Inter expectations.
-- Real app Dark/Light review: Home/all available slides, Clubhouse, Trade, Book,
- Analyzer, Profile, History, Rules and More at390; core pages at320. No horizontal
- overflow, page errors or broken navigation were observed.
-- Actual updater with old/new workers: modern/legacy, retry and200% text pass;
- no stale frames; minimum measured text contrast5.88.
+## Verification
 
-**Limits**
+Evidence is under `/workspace/dfl-cabinet-1631/`:
 
-Real-data captures block external writes and use a fixture wallet. This review
-covers typography, contrast and layout, not a new audit of live-event timing,
-trade valuations or race simulation. Previously documented legacy all-in-one
-browser-harness / Arena-result limitations remain outside this correction.
+- Full unit suite: 338 files / 2,844 tests passed.
+- Build, release consistency, theme-color audit, typecheck, names and diff checks.
+- Broadcast: 96 normal and 60 enlarged-type layouts, plus all 64 daily sayings
+  at small-phone sizes in both themes. Copy/art separation, readable headlines,
+  stable carousel height, working destinations and 44px transport targets.
+- Actual live controller: 97 checks including verified touchdown/big-play
+  distinction, cached-event baseline, duplicate polls, bench/player ownership,
+  static reduced-motion alerts, stable points/rows, finite runner and teardown.
+- Interface: 24 normal and six enlarged layouts; Clubhouse: 341 interaction
+  checks; Sportsbook: 12 layouts plus claim/retry/single-flight, live slip,
+  enlarged type and rapid tabs. These use isolated data and send no notifications.
+- Update: modern and legacy worker handoff, enlarged type, contrast and no stale
+  app frame. Installation is checked independently of the intentional render
+  delay in the test fixture.
+- Read-only compiled-app Home in Light and Dark, with actual local font loading,
+  readable broadcast/clip captions and no horizontal overflow.
 
-**Implementation checklist**
+Final typography/motion reruns and the final compiled page sweep are recorded
+in `motion-final.log`, `wide.log`, `update.log` and `final-pages.log`.
 
-- [x] Fresh baseline and current browser screenshots captured and inspected.
-- [x] Small pixel type replaced; arcade graphics retained.
-- [x] All broadcast treatments checked, including dense trade/injury/record cards.
-- [x] Dark/Light,320/390, enlarged text, contrast and navigation verified.
-- [x] Full and focused comparisons reviewed; no actionable P0/P1/P2 remains.
+## Remaining limits
+
+No known P0/P1/P2 findings remain after the current correction. Physical iOS /
+Safari frame pacing and measured device battery usage are unverified (P3). The
+animation path uses finite compositor transforms/opacity and no new polling.
+The mock’s brighter stadium is intentionally kept under the existing quieter
+caption treatment for the user’s readability requirement. No scroll reveals,
+parallax or floating score-collapse effect was restored.
+
+Final reruns passed: 77 Cabinet motion checks at 320/390 in both themes;
+96 normal / 60 enlarged broadcast layouts; modern/legacy update handoff; actual
+compiled Home and seven other main pages in both themes with no browser errors
+or horizontal page overflow. The 341 Clubhouse functional checks preceded the
+last display-font adjustment; the final compiled Clubhouse and production
+lineup-renderer motion capture were inspected again with the selected face.
 
 final result: passed

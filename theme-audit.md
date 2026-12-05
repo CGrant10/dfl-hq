@@ -1,3 +1,21 @@
+# Clean Cabinet audit · 1.631.0
+
+Reviewed Dark and Light on 320px and 390px phones. Local Bungee display headings
+and Chakra Petch reading text preserve the selected arcade style and existing
+semantic palette. No theme picker entries, identity colors or legacy aliases
+changed. Names, inputs, selected tabs, pressed/focus states and shared navigation
+retain existing tokens; the stage keeps its Medicine Wheel ivory/gold on night
+surface in both modes. All broadcast captions retain opaque beds where needed.
+
+All three decorative raster effects use the existing crimson/gold/ivory artwork.
+Motion Off and reduced motion retain the static reading UI; visibility/resize/
+teardown clear effects. No scroll motion was introduced. Small-phone browser
+checks cover text bounds, unchanged score/row geometry, readable transport and
+rapid navigation reversal. Actual Home and the compiled-page sweep are recorded
+in `/workspace/dfl-cabinet-1631/`, with full comparison in `design-qa.md`.
+`pnpm themes` and the full theme/unit suite pass. Physical Safari and actual
+device energy measurements remain unverified.
+
 ## 1.630.0 — Readable arcade UI · 2026-12-05
 
 Replaced small pixel UI lettering with local Inter across page headings, tabs,
