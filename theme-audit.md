@@ -35,6 +35,11 @@ needed for this visual change. The previously recorded Arena final-result identi
 containment issue at320px remains outside this rollout; the Arena lobby was
 reviewed and no race model/canvas behavior was changed.
 
+Public verification:125 release assets match1.629.0. The deployed font, artwork,
+clip captions and Dark/Light Home pass with no errors. Review-only follow-up
+updates display-font, equal-reel and static-scroll expectations, preserving
+name/input Inter checks, contrast, containment, touch targets and replay checks.
+
 ## 1.628.1 — Static page scrolling · 2026-12-05
 
 Removed the production mounts for page scroll headers, the Home flying score

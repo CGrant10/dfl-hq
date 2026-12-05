@@ -91,6 +91,22 @@ Dense typography, control states, clips and art were also inspected at native si
    used ivory award display, added live year badges and strengthened Home tabs.
    Post-fix: `comparison-broadcast.png` and latest full-view captures.
 
+## Deployed verification
+
+Merged PR#530; public release1.629.0.125 public assets match the committed release.
+`/workspace/dfl-endzone-1629/public-home` verifies the actual deployed font, artwork,
+equal clip captions and mobile Dark/Light state with zero browser errors.
+
+Automated review expectations were migrated from the old Inter-only display,
+three-tile asymmetric reel and retired scroll/collapse controllers. Historical
+flight-only scripts remain as references; CI now invokes the production static-
+scroll review. Updated interface review passes24 normal/six enlarged layouts;
+finish/replay and all four mobile highlight-viewer contexts pass. This follow-up
+changes tests and documentation only; app assets/version are unchanged. The older
+all-in-one `capture-home-review.py` still stalls when clicking a closed story
+picker; this is a legacy harness limitation, not a broken production control.
+Actual picker/keyboard/swipe paths pass in the current wide and real-app reviews.
+
 ## Interaction and regression evidence
 
 - `pnpm test`:338 files /2,844 tests passed.

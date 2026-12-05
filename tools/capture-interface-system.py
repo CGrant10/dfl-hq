@@ -51,7 +51,7 @@ with sync_playwright() as p:
     contrast=plan.evaluate("async e=>(await import('./tools/home-review-contrast.js')).reviewTextContrast(e)")
     assert not metrics['overflow'] and metrics['labelsFit'] and metrics['targets'],(tag,tab,metrics)
     assert not contrast['failures'],(tag,tab,contrast['failures'])
-    if not BASELINE:assert 'Inter' in metrics['font'],(tag,tab,'interface font missing')
+    if not BASELINE:assert 'DFL Arcade' in metrics['font'],(tag,tab,'interface font missing')
     checks.append({'mode':mode,'width':width,'tab':tab,**metrics,'contrast':True})
     page.screenshot(path=str(OUT/f'{tag}-{tab}.png'))
    page.locator('[data-week-tab="brief"]').evaluate('e=>e.click()')
