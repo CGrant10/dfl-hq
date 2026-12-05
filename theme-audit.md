@@ -1,3 +1,23 @@
+## 1.628.1 — Static page scrolling · 2026-12-05
+
+Removed the production mounts for page scroll headers, the Home flying score
+reference, section reveal fades, broadcast parallax/sheen and Watch scoreboard
+collapse. Normal scrolling no longer changes page chrome, artwork position or
+section opacity. Tab/swipe controls, route transitions, player portrait flights,
+score updates and clip controls retain their existing action-driven motion.
+Broadcast visibility monitoring still pauses offscreen playback. GPU hot/cold score effects also remain aligned while the Watch scoreboard stays
+expanded through scrolling; motion-off/reduced-motion and teardown checks pass.
+No theme, identity ink, font or navigation color changed. Retired scroll modules are no
+longer in the service worker's raw-source precache.
+
+The browser scroll review now mounts the actual production page-motion entry
+point and checks static content, no floating scroll surfaces, preserved reading
+position and working tab selection.36 combinations cover nine page types at
+320/390px in Light/Dark; no browser errors.75 focused motion/Home/broadcast/theme
+tests pass, with build/release/color/type/name checks. Real-data mobile captures
+cover Home, Clubhouse, Trades and Book in both modes. Evidence:
+`/workspace/dfl-no-scroll-16281/`. Physical Safari remains unmeasured.
+
 ## 1.628.0 — Compact Matchday visual system · 2026-12-04
 
 Selected Inter direction now governs shared page headings, body typography,

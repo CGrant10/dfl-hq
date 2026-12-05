@@ -405,7 +405,7 @@ jobs:
         run: python tools/capture-trade-alert-review.py
         env:
           DFL_ALERT_REVIEW_DIR: home-review-output/trade-alert
-      - name: Check smooth scroll controllers
+      - name: Check static scroll surfaces and interactive tabs
         run: python tools/capture-scroll-review.py
         env:
           DFL_SCROLL_REVIEW_DIR: home-review-output/scroll
@@ -581,7 +581,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install playwright
-      - name: Check daily layouts, scroll references and reversible motion
+      - name: Check daily layouts, static scrolling and reversible motion
         env:
           DFL_REVIEW_DIR: ${{ github.workspace }}/league-wire-output/home
           DFL_SCORE_REVIEW_DIR: ${{ github.workspace }}/league-wire-output/score

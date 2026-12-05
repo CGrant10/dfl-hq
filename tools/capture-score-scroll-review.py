@@ -12,22 +12,21 @@ server=ThreadingHTTPServer(('127.0.0.1',0),Handler);threading.Thread(target=serv
 source=(ROOT/'index.html').read_text();head=source.split('<head>')[1].split('</head>')[0]
 html='<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1">'+head+'''</head><body><main id="view" class="view" data-route="clubhouse"><div id="mount"></div><div id="unrelated" style="height:30px;overflow:auto"><div style="height:300px">Unrelated scroll</div></div></main><script type="module">
 import {mountScoreVfx} from './js/score-vfx.js';import {thermalScore} from './js/score-temperature.js';import {saveMode} from './js/theme.js';
-import {mountWatchScoreCollapse} from './js/watch-score-collapse.js';
 window.setTheme=saveMode;window.fixture={};
 const glp=WebGLRenderingContext.prototype,draw=glp.drawArrays,upload=glp.texImage2D,clear=glp.clear;
 glp.texImage2D=function(...a){fixture.uploads=(fixture.uploads||0)+1;return upload.apply(this,a)};
 glp.clear=function(...a){fixture.clears=(fixture.clears||0)+1;fixture.clearClipped=this.isEnabled(this.SCISSOR_TEST);return clear.apply(this,a)};
 glp.drawArrays=function(...a){draw.apply(this,a);fixture.draws=(fixture.draws||0)+1;fixture.scissor=[...this.getParameter(this.SCISSOR_BOX)];fixture.viewport=[...this.getParameter(this.VIEWPORT)];fixture.glyph=[...this.getUniform(this.getParameter(this.CURRENT_PROGRAM),this.getUniformLocation(this.getParameter(this.CURRENT_PROGRAM),'u_glyph'))];fixture.size=[...this.getUniform(this.getParameter(this.CURRENT_PROGRAM),this.getUniformLocation(this.getParameter(this.CURRENT_PROGRAM),'u_size'))];fixture.opacity=this.getUniform(this.getParameter(this.CURRENT_PROGRAM),this.getUniformLocation(this.getParameter(this.CURRENT_PROGRAM),'u_opacity'));if(fixture.probe){const p=new Uint8Array(this.drawingBufferWidth*this.drawingBufferHeight*4);this.readPixels(0,0,this.drawingBufferWidth,this.drawingBufferHeight,this.RGBA,this.UNSIGNED_BYTE,p);fixture.painted=0;fixture.outside=0;const [x,y,w,h]=fixture.scissor;for(let j=0;j<this.drawingBufferHeight;j++)for(let i=0;i<this.drawingBufferWidth;i++)if(p[(j*this.drawingBufferWidth+i)*4+3]>0){fixture.painted++;if(i<x||i>=x+w||j<y||j>=y+h)fixture.outside++}fixture.probe=false}};
 window.setupScore=(kind='hot',nested=true)=>{
- fixture.collapse?.stop();fixture.fx?.stop();fixture.root?.remove();window.scrollTo({top:0,behavior:'instant'});
+ fixture.fx?.stop();fixture.root?.remove();window.scrollTo({top:0,behavior:'instant'});
  const root=document.createElement(nested?'dialog':'section');root.className=nested?'gameday-spotlight dfl-player-card':'score-scroll-page';root.style.cssText=nested?'height:500px':'position:relative;min-height:1400px;padding:24px';
  root.innerHTML=(nested?'<header><h2>Player card</h2><button>Close</button></header><div data-player-card-body>':'<div>')+'<div style="height:120px"></div><div id="score-host" style="padding:10px 0;font:700 32px/1.15 var(--font-display)">'+thermalScore(kind==='hot'?29:6,kind)+'</div><div style="height:1200px"></div></div>';
  document.querySelector('#mount').append(root);if(nested)root.showModal();fixture.root=root;fixture.nested=nested;fixture.port=nested?root.querySelector('[data-player-card-body]'):document.scrollingElement;fixture.fx=mountScoreVfx(root);
 };
 window.setupWatch=()=>{
- fixture.collapse?.stop();fixture.fx?.stop();fixture.root?.remove();window.scrollTo({top:0,behavior:'instant'});
+ fixture.fx?.stop();fixture.root?.remove();window.scrollTo({top:0,behavior:'instant'});
  const root=document.createElement('dialog');root.className='gameday-watch';root.innerHTML='<header class="gd-watch-header"><h2>GameDay</h2><button>Close</button></header><div data-watch-content><div style="height:70px"></div><div data-watch-score-anchor></div><div class="gd-watch-dashboard"><div class="gd-watch-dashboard-inner"><section class="gd-watch-scoreboard">'+['hot','cold'].map((kind,i)=>'<div class="gd-watch-score-team"><h3>'+['Bayou Bombers','Bastards of the Realm'][i]+'</h3>'+thermalScore(i?6:29,kind,{tag:'strong'})+'</div>').join('<span>vs</span>')+'</section></div></div><div style="height:1600px"></div></div>';
- document.querySelector('#mount').append(root);root.showModal();fixture.root=root;fixture.collapse=mountWatchScoreCollapse(root);fixture.collapse.refresh();fixture.fx=mountScoreVfx(root);
+ document.querySelector('#mount').append(root);root.showModal();fixture.root=root;fixture.fx=mountScoreVfx(root);
 };window.ready=true;
 </script></body></html>'''
 checks=[]
@@ -71,12 +70,14 @@ with sync_playwright() as p:
   page.evaluate('setTheme',theme)
   for width in [320,390]:
    page.set_viewport_size({'width':width,'height':844});page.evaluate('setupWatch()');page.wait_for_function('fixture.root.querySelector("canvas").dataset.running==="true"')
+   score_size=page.locator('.gd-watch-score-team .gd-thermal-number').first.evaluate('e=>getComputedStyle(e).fontSize')
    for top in [420,0]:
     page.evaluate('top=>fixture.root.scrollTo({top,behavior:"instant"})',top);page.wait_for_timeout(60)
+    check(f'{theme}/{width} Watch {top} keeps the scoreboard expanded',not page.locator('.gameday-watch').evaluate('e=>e.classList.contains("is-score-compact")') and page.locator('.gd-watch-score-team .gd-thermal-number').first.evaluate('e=>getComputedStyle(e).fontSize')==score_size)
     check(f'{theme}/{width} Watch {top} keeps effects during sticky movement',page.evaluate('fixture.root.querySelector("canvas").dataset.running==="true"'))
-    check(f'{theme}/{width} Watch {top} stays aligned throughout the size transition',page.evaluate('''async()=>{let good=true;for(let i=0;i<10;i++){await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const c=fixture.root.querySelector('canvas'),b=c.getBoundingClientRect(),v=[...fixture.root.querySelectorAll('.gd-thermal-value')].at(-1).getBoundingClientRect(),s=c.width/fixture.root.clientWidth,[x,y,w,h]=fixture.viewport,g=fixture.glyph,z=fixture.size;good&&=c.dataset.running==='true'&&Math.abs(b.left+(x+g[0]/z[0]*w)/s-v.left)<2&&Math.abs(b.top+(c.height-y-h+g[1]/z[1]*h)/s-v.top)<2;}return good}'''))
+    check(f'{theme}/{width} Watch {top} stays aligned while scrolling',page.evaluate('''async()=>{let good=true;for(let i=0;i<10;i++){await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const c=fixture.root.querySelector('canvas'),b=c.getBoundingClientRect(),v=[...fixture.root.querySelectorAll('.gd-thermal-value')].at(-1).getBoundingClientRect(),s=c.width/fixture.root.clientWidth,[x,y,w,h]=fixture.viewport,g=fixture.glyph,z=fixture.size;good&&=c.dataset.running==='true'&&Math.abs(b.left+(x+g[0]/z[0]*w)/s-v.left)<2&&Math.abs(b.top+(c.height-y-h+g[1]/z[1]*h)/s-v.top)<2;}return good}'''))
     page.wait_for_function('fixture.root.querySelector("canvas").dataset.running==="true"')
-    check(f'{theme}/{width} Watch {top} redraws on the actual compact or expanded score',page.evaluate('''()=>{const c=fixture.root.querySelector('canvas'),b=c.getBoundingClientRect(),v=[...fixture.root.querySelectorAll('.gd-thermal-value')].at(-1).getBoundingClientRect(),s=c.width/fixture.root.clientWidth,[x,y,w,h]=fixture.viewport;return Math.abs(b.left+x/s+10-v.left)<1.5&&Math.abs(b.top+(c.height-y-h)/s+Math.min(26,v.height)-v.top)<1.5}'''))
+    check(f'{theme}/{width} Watch {top} redraws on the unchanged score',page.evaluate('''()=>{const c=fixture.root.querySelector('canvas'),b=c.getBoundingClientRect(),v=[...fixture.root.querySelectorAll('.gd-thermal-value')].at(-1).getBoundingClientRect(),s=c.width/fixture.root.clientWidth,[x,y,w,h]=fixture.viewport;return Math.abs(b.left+x/s+10-v.left)<1.5&&Math.abs(b.top+(c.height-y-h)/s+Math.min(26,v.height)-v.top)<1.5}'''))
    page.locator('.gameday-watch').screenshot(path=str(OUT/f'{theme}-{width}-watch-expanded.png'))
  # Page scrolls, ancestor fades and unrelated scrollers use the same controller.
  page.evaluate('setupScore("hot",false)');page.wait_for_function('fixture.root.querySelector("canvas").dataset.running==="true"')
