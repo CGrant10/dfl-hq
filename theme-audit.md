@@ -1,3 +1,40 @@
+## 1.629.0 — End Zone ’94 · 2026-12-05
+
+Rolled selected arcade option 1 through the existing page system, main navigation,
+More, shared controls, display headings, overlays and startup/update. Body text,
+real identities and native form values remain Inter. Actual logos/pictures and
+NFL/semantic inks are preserved. Medicine Wheel Dark/Light palettes, their legacy
+aliases and the theme picker are unchanged. Gold active navigation in Dark and
+crimson in Light use the existing readable `--accent` token.
+
+All broadcast types use a deliberately scoped illustrated night surface in both
+modes, with ivory/gold text, dark caption beds, live year badges and individually
+matched 16-bit artwork. The shield stays on update/app icon; the round seal stays
+in shared chrome. `pnpm themes` and theme-related tests pass.
+
+Reviewed browser-rendered mobile Dark and Light at 320/390: Home, Clubhouse,
+Trades, Sportsbook; at390: Team Analyzer, Profile, History, Rules; at320: Calendar,
+Fees, Keepers, Polls, Golf, Arena lobby, Activity and Lore; More in both modes.
+No document overflow or browser errors in these real-data captures. Evidence:
+`/workspace/dfl-endzone-1629/final-390`, `final-320`, `secondary`, `latest-home`.
+96 normal and60 enlarged broadcast layouts pass containment, contrast, correct
+links, touch controls and stable height. Every one of64 daily sayings passes
+both themes, both phone widths, normal and200% text. Typography-specific browser
+checks now expect DFL Arcade for display text, while native pickers retain Inter.
+
+Trade controls pass116 interaction checks. Clubhouse passes357 checks including
+swiping, player cards, personal clips, live/fantasy switching and200% text. Book
+claim/retry/single-flight, slip, navigation, pick'em and rapid tab checks pass.
+Update with actual old/new service workers passes modern/legacy/retry/enlarged
+states without stale frames.36 production scroll cases retain static page chrome
+and working tabs. No scroll motion was reintroduced.
+
+Limits: real-data captures block provider writes; fixture wallet actions do not
+claim a real member's balance. No new live-game payload or race simulation was
+needed for this visual change. The previously recorded Arena final-result identity
+containment issue at320px remains outside this rollout; the Arena lobby was
+reviewed and no race model/canvas behavior was changed.
+
 ## 1.628.1 — Static page scrolling · 2026-12-05
 
 Removed the production mounts for page scroll headers, the Home flying score

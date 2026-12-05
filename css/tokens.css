@@ -244,3 +244,7 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* End Zone ’94: local variable pixel display; live names and prose use Inter. */
+@font-face { font-family:"DFL Arcade"; font-style:normal; font-weight:400 700; font-display:swap; src:url("../fonts/pixelify-sans-variable.woff2") format("woff2"); }
+:root { --font-arcade:"DFL Arcade",monospace; }

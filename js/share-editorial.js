@@ -6,7 +6,7 @@ import {uiMotion} from './motion-tokens.js';
 import {animateUi,cancelUiMotion,cancelUiExit,exitUi} from './ui-motion.js';
 import {tailoredShareCanvas} from './share-layouts.js';
 import {shareImageDescription,shareExportFilename} from './share-layout-model.js';
-const DISPLAY='"DFL Anton",Impact,"Arial Narrow",sans-serif';
+const DISPLAY='"DFL Arcade",monospace';
 const PAPER='#f4f2ee',BLACK='#0b0b0c',RED='#C8102E',YELLOW='#EFC94C';
 const images=new Map();
 const image=src=>{
@@ -15,7 +15,7 @@ const image=src=>{
 };
 let paper=null;
 const paperReady=typeof Image==='function'?image(new URL('../images/share/editorial-paper.webp',import.meta.url).href).then(i=>{paper=i}).catch(()=>{}):Promise.resolve();
-export const shareFontsReady=typeof FontFace==='function'?new FontFace('DFL Anton',`url(${new URL('../fonts/anton-regular.woff2',import.meta.url).href})`).load().then(f=>{document.fonts.add(f)}).catch(()=>{}):Promise.resolve();
+export const shareFontsReady=typeof FontFace==='function'?new FontFace('DFL Arcade',`url(${new URL('../fonts/pixelify-sans-variable.woff2',import.meta.url).href})`).load().then(f=>{document.fonts.add(f)}).catch(()=>{}):Promise.resolve();
 const palette=style=>style==='photo'?{bg:BLACK,ink:PAPER,muted:'#b8b3ab',line:'#38383c',accent:YELLOW}:{bg:PAPER,ink:BLACK,muted:'#55545a',line:'#c7c5c2',accent:BLACK};
 function lines(ctx,text,width,size=30,font=FONT,weight=500){
  ctx.font=`${weight} ${size}px ${font}`;const out=[];

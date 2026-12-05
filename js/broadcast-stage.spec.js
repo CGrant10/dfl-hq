@@ -26,7 +26,7 @@ describe("editorial Home broadcast", () => {
         const html=renderItem({...item,background:'logo'},options);expect(html).not.toContain('bx-art-logo');expect(html).not.toContain('bx-editorial-illustration');expect(html).not.toContain('dfl-seal');expect(html).not.toContain('dfl-daily-crest');expect(html).not.toContain('splatter');expect(html).not.toContain('icons/dfl-logo');
       }
     }
-    expect(renderItem({homeFeature:true,treatment:'announcement',headline:'Win your',subtitle:'matchup',href:'#/clubhouse'},{editorial:true})).toContain('assets/studio-hero-ink.webp');
+    expect(renderItem({homeFeature:true,treatment:'announcement',headline:'Win your',subtitle:'matchup',href:'#/clubhouse'},{editorial:true})).toContain('assets/arcade-quarterback.webp');
   });
   it('uses the scouted player rather than a cropped editorial wordmark, with an initials fallback', () => {
     const move = {week:5,need:{position:'WR',urgent:true},mine:{sleeper_user_id:'u1'},trade:{player:{id:'6794',name:'Justin Jefferson',position:'WR',team:'MIN'},team:{name:'Rival'}}};
@@ -61,20 +61,20 @@ describe("editorial Home broadcast", () => {
   it("uses a champion poster without a splatter while retaining the winner and destination", () => {
     const item = { treatment: "champion", headline: "Winner & Co", kicker: "2025 Champion", href: "#/history" };
     const html = renderItem(item, { editorial: true });
-    expect(html).toContain("assets/broadcast-champion-ink.webp");
+    expect(html).toContain("assets/arcade-champion.webp");
     expect(html).toContain("bx-award-champion");expect(html).toContain("Talk your shit.");
     expect(html).not.toContain("bx-editorial-splatter");
     expect(html).toContain("Winner &amp; Co");
     expect(html).toContain('href="#/history"');
     const custom={ ...item, image: "https://example.com/winner.webp", background: "image", imageZoom: 2 };
-    expect(renderItem(custom, { editorial: true })).toContain('src="assets/broadcast-champion-ink.webp"');
+    expect(renderItem(custom, { editorial: true })).toContain('src="assets/arcade-champion.webp"');
     expect(renderItem(custom, { editorial: true })).not.toContain('example.com/winner.webp');
     expect(renderItem(custom, { editorial: true })).not.toContain('--bx-zoom:2');
     expect(renderItem(custom)).toContain('--bx-zoom:2');
   });
   it("gives the Chip Eater its own illustration even when a member portrait is available", () => {
     const item = { treatment: "champion", variant: "chip", headline: "Last place", image: "https://example.com/member.webp", background: "image" };
-    expect(renderItem(item, { editorial: true })).toContain("assets/broadcast-chip-ink.webp");
+    expect(renderItem(item, { editorial: true })).toContain("assets/arcade-chip.webp");
     expect(renderItem(item,{editorial:true})).toContain("Eat your fucking words.");
     expect(renderItem(item, { editorial: true })).not.toContain("example.com/member.webp");
     expect(renderItem(item)).toContain("example.com/member.webp");
