@@ -218,7 +218,7 @@ with sync_playwright() as p:
      targets:[...e.querySelectorAll('[data-clubhouse-tab],.clubhouse-week-picker select,[data-clubhouse-nfl-open]')].filter(n=>n.getClientRects().length).every(n=>n.getBoundingClientRect().height>=44),
      overflow:document.documentElement.scrollWidth>innerWidth+1
     })''')
-    check(tag+' shared interface family, fitting names and touch controls '+json.dumps(interface),all('Inter' in interface[k] for k in ['title','tab']) and 'Inter' in interface['picker'] and interface['names'] and interface['targets'] and not interface['overflow'])
+    check(tag+' shared interface family, fitting names and touch controls '+json.dumps(interface),'Bungee' in interface['title'] and 'Chakra Petch' in interface['tab'] and 'Chakra Petch' in interface['picker'] and interface['names'] and interface['targets'] and not interface['overflow'])
     page.locator('[data-clubhouse-duel-game="1"] .clubhouse-game-teams').screenshot(path=str(OUT/f'{width}-{mode}-identity.png'))
     page.locator('[data-clubhouse-matchup="1"] .gd-lineup-comparison').screenshot(path=str(OUT/f'{width}-{mode}-lineup.png'))
     check(tag+' a duplicate sticky score strip does not compete with the header',not page.locator('[data-clubhouse-matchup="1"] .clubhouse-score-strip').is_visible())
