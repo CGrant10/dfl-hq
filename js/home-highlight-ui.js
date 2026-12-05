@@ -28,8 +28,8 @@ function clipCard(clip){return `<li id="home-highlight-${clip.id}"><button type=
 export function homeHighlightMarkup(clips,now=Date.now(),{title='Weekend highlights.',eyebrow='WEEKEND REEL',emptyText='',players=[],player='',total=clips.length,layout='rail',game='',games=clips,query=''}={}){
  if(layout==='feature'){
   if(!clips.length)return '';
-  const preview=clips.slice(0,3);
-  return `<section class="home-highlight-reel home-reel-feature" data-reel-layout="feature" data-reel-preview-count="${preview.length}" data-no-swipe aria-labelledby="home-reel-title"><header><div><h2 id="home-reel-title">Weekend reel</h2></div><button type="button" class="linkbtn" data-home-reel-open>Browse clips <svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></button></header><ol class="home-reel-cards" aria-label="Latest NFL highlights, newest first">${preview.map(clipCard).join('')}</ol><p class="home-reel-feature-headline">${esc(preview[0].headline)}</p></section>`;
+  const preview=clips.slice(0,2);
+  return `<section class="home-highlight-reel home-reel-feature" data-reel-layout="feature" data-reel-preview-count="${preview.length}" data-no-swipe aria-labelledby="home-reel-title"><header><div><h2 id="home-reel-title">Weekend reel</h2></div><button type="button" class="linkbtn" data-home-reel-open>Browse clips <svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></button></header><ol class="home-reel-cards" aria-label="Latest NFL highlights, newest first">${preview.map(clipCard).join('')}</ol></section>`;
  }
  if(!clips.length&&!emptyText&&!players.length&&layout!=='grid')return '';
  const groups=layout==='grid'?[...new Map(clips.map(clip=>[clip.game_id,clip.game_label])).entries()]:[];

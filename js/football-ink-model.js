@@ -1,5 +1,5 @@
 const pick=(items,key)=>{let hash=0;for(const char of String(key||''))hash=(Math.imul(hash,31)+char.charCodeAt(0))>>>0;return items[hash%items.length]};
-export const DAILY_INK_ART=['assets/studio-hero-ink.webp','assets/broadcast-runner-ink.webp','assets/broadcast-defender-ink.webp'];
+export const DAILY_INK_ART=['assets/arcade-quarterback.webp','assets/arcade-runner.webp','assets/arcade-defender.webp'];
 export function dailyInkArt(date){
  const day=Date.parse(String(date)+'T12:00:00Z');
  return DAILY_INK_ART[Number.isFinite(day)?Math.floor(day/86400000)%DAILY_INK_ART.length:0];

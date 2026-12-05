@@ -39,8 +39,8 @@ describe('award artwork ownership',()=>{
   const off=new Set(GENERATORS.map(([id])=>id).filter(id=>!enabled.has(id)));
   const deck=buildDeck(ctx,{off,max:10});
   expect(deck.map(item=>item.generator)).toEqual(expect.arrayContaining([...enabled]));
-  expect(deck.filter(item=>item.variant!=='chip').every(item=>item.image==='assets/broadcast-champion-ink.webp')).toBe(true);
-  expect(deck.find(item=>item.variant==='chip')?.image).toBe('assets/broadcast-chip-ink.webp');
+  expect(deck.filter(item=>item.variant!=='chip').every(item=>item.image==='assets/arcade-champion.webp')).toBe(true);
+  expect(deck.find(item=>item.variant==='chip')?.image).toBe('assets/arcade-chip.webp');
   expect(deck.every(item=>item.headline==='Current team name'&&item.href.startsWith('#/history?tab=seasons&season='))).toBe(true);
   expect(memberImage).not.toHaveBeenCalled();
  });

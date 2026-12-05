@@ -352,7 +352,7 @@ function renderStoryItem(item, { editorial = false } = {}) {
   if (editorial && item.homeFeature) {
     const tag=item.href?'a':'section';
     return `<${tag} class="bx-slide bx-home-feature is-announcement"${item.href?` href="${esc(item.href)}"`:''}>
-      <img class="bx-home-lights" src="assets/football-ink-edge.webp" width="1600" height="700" alt="" aria-hidden="true" decoding="async">
+      <img class="bx-home-lights" src="assets/arcade-stadium.webp" width="1600" height="700" alt="" aria-hidden="true" decoding="async">
       <img class="bx-home-art" src="${DAILY_INK_ART.includes(item.art)?item.art:DAILY_INK_ART[0]}" width="1000" height="1000" alt="" fetchpriority="high">
       <span class="bx-home-shade" aria-hidden="true"></span>
       <span class="bx-home-week">${esc(item.kicker)}</span>
@@ -363,7 +363,7 @@ function renderStoryItem(item, { editorial = false } = {}) {
   }
   if(editorial&&item.treatment==='injuries')return `<section class="bx-slide bx-health-story is-injuries">${injurySlideMarkup(item)}</section>`;
   if(editorial&&item.treatment==='champion'){
-    const chipEater=item.variant==='chip',art=chipEater?'assets/broadcast-chip-ink.webp':'assets/broadcast-champion-ink.webp';
+    const chipEater=item.variant==='chip',art=chipEater?'assets/arcade-chip.webp':'assets/arcade-champion.webp';
     return `<a class="bx-slide bx-award-story bx-award-${chipEater?'chip':'champion'} is-champion" href="${esc(item.href||'#/history')}"><span class="bx-kicker"><svg class="ico-sm" aria-hidden="true"><use href="#${chipEater?'i-fire':'i-trophy'}"></use></svg>${esc(item.kicker)}</span><h2 class="bx-name bx-award-heading">${esc(item.headline)}</h2><div class="bx-award-copy">${item.subtitle?`<span class="bx-sub">${esc(item.subtitle)}</span>`:''}<strong class="bx-award-call">${chipEater?'Eat your fucking words.':'Talk your shit.'}</strong>${chip(item)}</div><span class="bx-editorial-illustration" aria-hidden="true"><span class="bx-editorial-subject"><img class="bx-editorial-portrait" src="${esc(art)}" alt="" decoding="async"></span></span><span class="bx-story-action">${chipEater?'The wall of shame':'The title ledger'} <svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></span></a>`;
   }
   if(editorial&&item.kind==='season')return `<a class="bx-slide bx-season-story is-stat" href="${esc(item.href||'#/history')}"><span class="bx-kicker">${Number(item.figure)%10===0?'ANNIVERSARY SEASON':esc(item.kicker)}</span><div class="bx-season-lockup"><strong class="bx-season-number">${esc(item.figure)}</strong><h2 class="bx-head">${esc(item.headline)}</h2></div><div class="bx-season-years"><span>${esc(item.subtitle)}</span><i aria-hidden="true">${Array.from({length:Math.min(20,Math.max(1,Number(item.figure)||1))},()=>'<b></b>').join('')}</i></div><span class="bx-story-action">The league archive <svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></span></a>`;
@@ -429,7 +429,7 @@ function renderStoryItem(item, { editorial = false } = {}) {
   const copy = draw(item, { editorial });
   const illustrated = illustratedChampion;
   const artKind = item.variant === "chip" ? "chip" : "champion";
-  const art = artKind === "chip" ? "assets/broadcast-chip-ink.webp" : item.image || "assets/broadcast-champion-ink.webp";
+  const art = artKind === "chip" ? "assets/arcade-chip.webp" : item.image || "assets/arcade-champion.webp";
   const inner = illustrated
     ? `<span class="bx-editorial-illustration" aria-hidden="true"><span class="bx-editorial-subject"><img class="bx-editorial-portrait" src="${esc(art)}" alt="" decoding="async"></span></span><div class="bx-editorial-copy">${copy}</div>`
     : media + copy;
