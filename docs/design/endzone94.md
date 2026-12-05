@@ -1,3 +1,13 @@
+# Readability correction — 1.630.0
+
+The user's readability feedback supersedes the initial all-pixel UI lettering.
+Functional UI text now uses local Inter: headings, short controls, tabs, navigation,
+names, data, scores and update copy. Pixelify remains on the DFL wordmark and large
+exported graphic lettering. All16-bit artwork, pixel icons, Medicine Wheel themes
+and existing action-driven motion stay. Broadcast captions/status labels are
+larger, stadium opacity is24%, and text stays on clear night surfaces. The original
+rollout below is retained as design history.
+
 # End Zone ’94 — 1.629.0
 
 Selected visual: displayed arcade option 1, End Zone ’94. The source mock is

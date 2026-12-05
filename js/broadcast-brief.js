@@ -4,7 +4,7 @@ import {playerPortrait} from './player-presentation.js';
 const arrow='<svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg>';
 const short=value=>String(value||'').trim();
 const art=(src,supporting=false)=>`<span class="bx-brief-art"${supporting?' data-bx-supporting':''} aria-hidden="true"><img src="${esc(src)}" alt="" decoding="async"></span>`;
-const footer=(text,detail='')=>`<span class="bx-brief-action">${detail?`<span class="bx-brief-detail">${detail}</span>`:''}<span>${esc(text)} ${arrow}</span></span>`;
+const footer=(text,detail='')=>`<span class="bx-brief-action">${detail?`<span class="bx-brief-detail">${detail}</span>`:''}<span><span class="bx-brief-action-label">${esc(text)}</span> ${arrow}</span></span>`;
 const recordLabels={high:'Highest team score',blowout:'Biggest winning margin',nailbiter:'Closest winning margin',streak:'Longest winning streak',heartbreak:'Highest score in a loss',rivalry:'Rivalry history',title:'Title history',volume:'League history',low:'Lowest team score'};
 export const broadcastRecordHeading=item=>recordLabels[item.storyKind]||'From the record book';
 const factLabels={closest:'Closest winning margin',blowout:'Biggest winning margin',high:'Highest team score',low:'Lowest team score',streak:'Longest winning streak',skid:'Longest losing streak',total:'Total league points',average:'Average team score'};

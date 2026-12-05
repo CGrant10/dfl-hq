@@ -1,3 +1,32 @@
+## 1.630.0 — Readable arcade UI · 2026-12-05
+
+Replaced small pixel UI lettering with local Inter across page headings, tabs,
+buttons, navigation, overlays, startup/update and scores. The DFL wordmark, pixel
+icons and16-bit broadcast artwork preserve the arcade identity. Broadcast Daily
+headlines use sentence case; captions are14px, main labels14–18px, player names
+14px, key context/status labels12px and actions13px. The frame/spacing and44px
+transport targets are preserved. Long content reflows instead of clipping.
+
+Reduced the illustrated stadium to24% opacity in both themes and preserved
+opaque caption surfaces. Live text remains ivory/gold against the existing night
+surface; Dark/Light Medicine Wheel palettes, aliases, NFL identity and semantic
+colors are unchanged. The record/history arrow now anchors to the card header,
+with a dedicated accessible label and gutter, so longer captions stay inside.
+
+Inspected actual mobile Dark/Light Home, all broadcast stories, Clubhouse, Trades,
+Book, Analyzer, Profile, History, Rules and More at390; core pages at320. Captures
+show no document overflow or browser errors.96 normal/60 enlarged broadcast
+layouts and all64 Daily sayings pass in both themes at both phone widths, normal
+and200% text.24 interface/six enlarged cases pass. Update modern/legacy workers,
+retry, contrast and200% text pass without stale frames.75 focused theme/render
+checks, themes, release, type, names and build pass.
+
+Evidence: `/workspace/dfl-readability-1630/{before,after,wide,real,narrow,update}`.
+Provider writes remain blocked during real-data capture; wallet uses a fixture.
+This is a typography/contrast correction, with unchanged trade models, race logic
+and data synchronization. Existing legacy browser-harness limitations are recorded
+in the prior review history; this review does not claim every legacy CI job passes.
+
 ## 1.629.0 — End Zone ’94 · 2026-12-05
 
 Rolled selected arcade option 1 through the existing page system, main navigation,
