@@ -39,7 +39,6 @@ import { artworkStyle } from "./broadcast-artwork.js";
 import { teamPortrait } from "./team-presentation.js";
 import { playerPortrait } from "./player-presentation.js";
 import {broadcastArtworkOffset,broadcastSettleDuration} from './broadcast-gesture-motion.js';
-import { mountBroadcastDepth } from './broadcast-depth.js';
 import { mountHorizontalSwipe } from './horizontal-swipe.js';
 import { animateUi, cancelUiMotion } from './ui-motion.js';
 import { scrollChromeBottom } from './scroll-chrome.js';
@@ -658,7 +657,6 @@ export function startStage(root, deck, { refresh } = {}) {
     },200);
   }
 
-  const depth = mountBroadcastDepth(root);
   let layoutFrame = 0;
   let layoutKey = "";
   let deckHeight = 0;
@@ -877,7 +875,6 @@ export function startStage(root, deck, { refresh } = {}) {
            animations actually run; added as a class rather than left on
            the markup so a repaint of the same slide replays it. */
         if(!wide||!slide.matches('.bx-brief')||!reduced()&&document.documentElement.dataset.uiMotion!=='off')slide.classList.add('bx-in');
-        depth.enter();
       };
       requestAnimationFrame(() => requestAnimationFrame(enter));
       setTimeout(enter, ENTER_MS);
@@ -1328,7 +1325,7 @@ export function startStage(root, deck, { refresh } = {}) {
     suspend(reason, on = true) { softPause(reason, on); },
     stop() {
       dead = true;clearTimeout(artworkTimer);
-      depth.stop(); swipe.stop(); restoreDrag(false); pendingDeck=null;
+      swipe.stop(); restoreDrag(false); pendingDeck=null;
       if(wide)for(const slide of layer?.querySelectorAll('.bx-brief')||[]){slide.classList.remove('bx-in','bx-enter');for(const animation of slide.getAnimations({subtree:true}))animation.cancel()}
       layer?.removeEventListener('animationend',onStoryAnimation);
       layer?.removeEventListener('animationcancel',onStoryAnimation);

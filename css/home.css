@@ -2375,19 +2375,6 @@ span) { overflow-wrap: anywhere; }
   #home-wrap .dfl-anniv-branch { width: 30px; height: 48px; }
 }
 
-/* One quiet entrance, then everything stays still. The class is added only
-   when IntersectionObserver is available, so content never remains hidden
-   if JavaScript fails or the browser cannot run the reveal. */
-#home-wrap.has-scroll-fade [data-assemble] {
-  opacity: 0;
-  transition: opacity .38s ease-out;
-}
-#home-wrap.has-scroll-fade [data-assemble].is-scroll-visible { opacity: 1; }
-
-@media (prefers-reduced-motion: reduce) {
-  #home-wrap.has-scroll-fade [data-assemble] { opacity: 1; transition: none; }
-}
-
 /* The anniversary remains photographic in light mode, but it is now printed
    on the same paper as the rest of Home instead of becoming a second black
    header. The stadium survives as a quiet watermark and the gold laurels keep

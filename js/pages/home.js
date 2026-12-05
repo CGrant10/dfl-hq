@@ -58,7 +58,6 @@ import { buildClubhouseWeekly, homeRivalryStory } from "../home-clubhouse.js";
 import { buildHomeWeekOutlook, HOME_OUTLOOK_POSITIONS } from "../home-week-outlook.js";
 import { buildNextMove } from "../next-move.js";
 import { teamPortrait } from "../team-presentation.js";
-import { startAssembly } from "../scroll-assembly.js";
 import { currentMatchupWeek, nextMoveSlide, tradeAlertSlide } from "../home-slides.js";
 
 import { buildLeagueStakes } from "../league-stakes.js";
@@ -78,7 +77,6 @@ import { finishLoadingContent, loadingRows } from "../loading-presentation.js";
 
 let stage = null;
 let generation = 0;
-let dropAssembly = null;
 let dropPresence = null;
 let deferredStops = [];
 
@@ -245,8 +243,6 @@ export function leave() {
   stage = null;
   try { dropPresence?.(); } catch { }
   dropPresence = null;
-  try { dropAssembly?.(); } catch { }
-  dropAssembly = null;
   deferredStops.forEach(stop => { try { stop(); } catch {} });
   deferredStops = [];
 }
@@ -651,9 +647,6 @@ export async function render(view) {
     dropPresence = onPresence((p) => { alive.innerHTML = presenceHtml(p); });
   }
   wireCrest(view);
-  /* The band is on the page from the first paint; the rows and the report
-     arrive with the async fill below and re-bind there. */
-  dropAssembly = startAssembly(view);
 
   let lore = null;
   let custom = manual;
@@ -822,10 +815,6 @@ export async function render(view) {
       }
     }
     if (homeTradeSlot) { replaceStableContent(homeTradeSlot,homeTradeWire(seasonTradeViews)); finishLoadingContent(homeTradeSlot); }
-    /* Both slots just replaced their contents, so the parts the driver was
-       holding are detached. Re-bind against what is actually on the page. */
-    try { dropAssembly?.(); } catch { }
-    dropAssembly = startAssembly(view);
 
     /* What the dashboard carried that nothing else does: the completed-trade
        verdict and the auto-scout. Both go to the stage as slides. */

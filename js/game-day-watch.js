@@ -25,7 +25,6 @@ import {readPageChoice,savePageChoice} from './page-disclosure.js';
 import {loadRivalryCalls,rivalryStoryHtml} from './rivalry-story.js';
 import {patchGameDay} from './game-day-dom.js';
 import {matchupPhase} from './clubhouse-matchup-model.js';
-import {mountWatchScoreCollapse} from './watch-score-collapse.js';
 import {scoreFreshness} from './score-freshness.js';
 import {WATCH_TABS,closeGameHtml,momentsPanel,leaguePanel} from './game-day-panels.js';
 
@@ -35,7 +34,6 @@ export function mountGameDayWatch(root,{getModel,getHistory,getMotion,members,on
  root.append(dialog);
  const content=dialog.querySelector('[data-watch-content]'),heading=dialog.querySelector('h2');
  const recap=mountMomentRecap({getMotion,returnFocus:()=>heading,getContext:()=>({season:getModel()?.season,week:getModel()?.week}),getFinish:()=>matchupStory(getModel(),selected(),getTimeline()?.items||[])});
- const scoreCollapse=mountWatchScoreCollapse(dialog);
  const playerDetails=mountPlayerWeekDetails(dialog,{getModel,active:()=>!stopped&&dialog.open&&!intro});
  const vfx=mountScoreVfx(dialog),spotlight=mountPlayerSpotlight(dialog,{getModel,getMotion});
  let stopped=false,gameId='',intro=false,reelIndex=0,timer=null,rows=[],loading=false,saving=false,request=0,restore=null,animations=[],stopScores=()=>{},scopeKey='',reactionMessage='',pointer=null;
@@ -53,7 +51,7 @@ export function mountGameDayWatch(root,{getModel,getHistory,getMotion,members,on
  const selected=()=>getModel()?.games.find(g=>g.id===gameId);
  const recordWatch=mountRecordChases(content,{getModel,getGame:selected,getMotion});
  const finish=mountMatchupFinish(content,{getModel,getGame:selected,getMotion,getOwner:()=>currentMember()?.id,onShare:async()=>{const target=gameId,sharedModel=getModel();await onMoments();if(stopped||!dialog.open||gameId!==target)return;return shareMatchupReceipt(matchupReceiptData(sharedModel,{gameId:target,moments:getTimeline()?.items||[]}))}});
- const expandFinish=event=>{if(event.target.closest('[data-finish-replay]'))scoreCollapse.expand()};
+ const expandFinish=event=>{if(event.target.closest('[data-finish-replay]'))dialog.scrollTop=0};
  content.addEventListener('click',expandFinish,true);
  const cancelAnimations=()=>{recordWatch.motionChanged();animations.forEach(a=>a.cancel());animations=[];stopScores();stopScores=()=>{}};
  const onReduce=()=>{finish.motionChanged();if(!motion()){cancelAnimations();stopBadges()}};reduced.addEventListener('change',onReduce);
@@ -113,7 +111,7 @@ export function mountGameDayWatch(root,{getModel,getHistory,getMotion,members,on
   const stamp=JSON.stringify([game.id,...game.sides.map(t=>t.score)]);
   if(stamp!==announcedScore){if(announcedScore&&game.sides.every(t=>t.score!=null))dialog.querySelector('[data-watch-score-announcement]').textContent=game.sides.map(t=>`${t.name}: ${Number(t.score).toFixed(2)} points`).join('. ');announcedScore=stamp;}
   const close=content.querySelector('.gd-close-game'),nextClose=close?`${game.id}:${game.leader||'tie'}`:'';if(close&&nextClose!==closeKey&&motion()&&close.animate)animations.push(close.animate([{backgroundColor:'rgba(239,201,76,.14)'},{backgroundColor:'transparent'}],{duration:950,easing:'ease-out'}));closeKey=nextClose;
-  paintReactions();dialog.scrollTop=scroll;scoreCollapse.refresh();
+  paintReactions();dialog.scrollTop=scroll;
   if(focusPlayer)content.querySelector(`[data-gameday-player="${CSS.escape(focusPlayer)}"][data-player-roster="${CSS.escape(focusRoster)}"]`)?.focus({preventScroll:true});
   if(focusAction)content.querySelector(`[data-reel-step="${focusAction}"]`)?.focus({preventScroll:true});
   if(focusControl)content.querySelector(`[${focusControl}]`)?.focus({preventScroll:true});
@@ -167,11 +165,11 @@ export function mountGameDayWatch(root,{getModel,getHistory,getMotion,members,on
  dialog.addEventListener('cancel',event=>{event.preventDefault();dismiss()});
  dialog.addEventListener('close',()=>{if(dialog.open)return;clearTimeout(closeTimer);delete dialog.dataset.uiClosing;stopBadges();finish.cancel();cancelAnimations();football.pause();request++;loading=false;clearTimeout(timer);if(!stopped&&restore?.isConnected)restore.focus({preventScroll:true})});
  return {updateFreshness,
-  open(options={}){if(options.tab&&WATCH_TABS.some(t=>t[0]===options.tab)){tab=options.tab;savePageChoice('watch-tab',tab)}if(options.filter&&['all','hot','cold'].includes(options.filter)){filter=options.filter;savePageChoice('watch-league-filter',filter)}const model=getModel();if(!model?.games.length)return;clearTimeout(closeTimer);stopBadges();delete dialog.dataset.uiClosing;restore=document.activeElement;badgeOrigin=options.source||null;const fallback=(model.games.find(g=>g.isMine)||model.games[0]).id;setGame(options.gameId&&model.games.some(game=>game.id===options.gameId)?options.gameId:readPageChoice(`watch-matchup-${model.season}-${model.week}`,model.games.map(g=>g.id),fallback));if(options.tab)start();dialog.showModal();void playerDetails.update();void football.update();scoreCollapse.expand();finish.update();if(canConnect()&&!matchupFinish(model,selected())){cancelAnimations();connectBadges()}scoreCollapse.refresh();heading.focus({preventScroll:true});paintReactions();if(!intro)void loadReactions();if(!intro&&tab==='moments')void onMoments();schedule()},
+  open(options={}){if(options.tab&&WATCH_TABS.some(t=>t[0]===options.tab)){tab=options.tab;savePageChoice('watch-tab',tab)}if(options.filter&&['all','hot','cold'].includes(options.filter)){filter=options.filter;savePageChoice('watch-league-filter',filter)}const model=getModel();if(!model?.games.length)return;clearTimeout(closeTimer);stopBadges();delete dialog.dataset.uiClosing;restore=document.activeElement;badgeOrigin=options.source||null;const fallback=(model.games.find(g=>g.isMine)||model.games[0]).id;setGame(options.gameId&&model.games.some(game=>game.id===options.gameId)?options.gameId:readPageChoice(`watch-matchup-${model.season}-${model.week}`,model.games.map(g=>g.id),fallback));if(options.tab)start();dialog.showModal();void playerDetails.update();void football.update();dialog.scrollTop=0;finish.update();if(canConnect()&&!matchupFinish(model,selected())){cancelAnimations();connectBadges()}heading.focus({preventScroll:true});paintReactions();if(!intro)void loadReactions();if(!intro&&tab==='moments')void onMoments();schedule()},
   update(previous){if(!dialog.open||stopped)return;const model=getModel();if(!selected()){setGame((model.games.find(g=>g.isMine)||model.games[0]).id);return}if(key()!==scopeKey){setGame(gameId);return}render();if(!intro&&!matchupFinish(model,selected()))stopScores=animateScoreChanges(content,{previous,model,motion:getMotion(),gameId});spotlight.update()},
   wantsMoments(){return dialog.open&&!intro&&tab==='moments'},
   redraw(){if(dialog.open&&!stopped)render()},
   setMotion,
-  stop(){stopped=true;content.removeEventListener('click',expandFinish,true);recordWatch.stop();football.stop();finish.stop();recap.stop();clearTimeout(closeTimer);stopBadges();request++;clearTimeout(timer);cancelAnimations();reduced.removeEventListener('change',onReduce);scoreCollapse.stop();spotlight.stop();playerDetails.stop();vfx.stop();dialog.close();dialog.remove()}
+  stop(){stopped=true;content.removeEventListener('click',expandFinish,true);recordWatch.stop();football.stop();finish.stop();recap.stop();clearTimeout(closeTimer);stopBadges();request++;clearTimeout(timer);cancelAnimations();reduced.removeEventListener('change',onReduce);spotlight.stop();playerDetails.stop();vfx.stop();dialog.close();dialog.remove()}
  };
 }
