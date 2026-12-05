@@ -409,10 +409,10 @@ jobs:
         run: python tools/capture-scroll-review.py
         env:
           DFL_SCROLL_REVIEW_DIR: home-review-output/scroll
-      - name: Check native and fallback Home score motion
+      - name: Check static Home scores after scroll-motion removal
         env:
           DFL_SCORE_REVIEW_DIR: ${{ github.workspace }}/home-review-output/score-motion
-        run: python tools/capture-home-score-review.py
+        run: DFL_SCROLL_REVIEW_DIR="$DFL_SCORE_REVIEW_DIR" python tools/capture-scroll-review.py
       - name: Check touch feedback and interrupted tab transitions
         env:
           DFL_MOTION_REVIEW_DIR: home-review-output/motion-quality
@@ -595,7 +595,7 @@ jobs:
         run: |
           export DFL_REVIEW_CHROMIUM="$(command -v google-chrome)"
           node tools/render-home-review.mjs
-          python tools/capture-home-score-review.py
+          DFL_SCROLL_REVIEW_DIR="$DFL_SCORE_REVIEW_DIR" python tools/capture-scroll-review.py
           python tools/capture-home-highlights.py
           python tools/capture-league-wire-book.py
           python tools/capture-sports-desk-finish.py
@@ -658,13 +658,13 @@ jobs:
         env:
           DFL_REVIEW_DIR: ${{ github.workspace }}/scoreboard-fixture
         run: node tools/render-home-review.mjs
-      - name: Check compact scoreboard finish and score states
+      - name: Check static score surfaces and tab controls
         env:
           DFL_REVIEW_DIR: ${{ github.workspace }}/scoreboard-fixture
           DFL_DOCK_REVIEW_DIR: connected-polish-output/scoreboard
         run: |
           export DFL_REVIEW_CHROMIUM="$(command -v google-chrome)"
-          python tools/capture-scoreboard-finish.py
+          DFL_SCROLL_REVIEW_DIR="$DFL_DOCK_REVIEW_DIR" python tools/capture-scroll-review.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

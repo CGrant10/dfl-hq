@@ -677,17 +677,17 @@ def check_watch_score_strip(page):
                 page.wait_for_function("()=>{const d=window.watchStripFixture.dialog;return !d.classList.contains('is-score-compact')&&getComputedStyle(d.querySelector('.gd-watch-scoreboard')).paddingTop==='18px'&&getComputedStyle(d.querySelector('.gd-watch-score-team > .dfl-team-mark')).maxHeight==='36px'}")
                 before=page.evaluate("""()=>{const d=window.watchStripFixture.dialog;return {score:getComputedStyle(d.querySelector('.gd-watch-scoreboard')).padding,number:getComputedStyle(d.querySelector('.gd-watch-score-team .gd-thermal-number')).fontSize,mark:getComputedStyle(d.querySelector('.gd-watch-score-team > .dfl-team-mark')).maxHeight,trans:getComputedStyle(d.querySelector('.gd-watch-score-team .gd-thermal-number')).transition,compact:d.classList.contains('is-score-compact'),scroll:d.scrollTop,anchor:d.querySelector('[data-watch-score-anchor]').getBoundingClientRect().top,dialog:d.getBoundingClientRect().top,height:d.querySelector('.gd-watch-dashboard-inner').offsetHeight,row:d.querySelector('.gd-compare-row').getBoundingClientRect().top+d.scrollTop,total:d.scrollHeight}}""")
                 page.evaluate("window.watchStripFixture.dialog.scrollTo({top:420,behavior:'instant'})")
-                page.wait_for_function("()=>{const d=window.watchStripFixture.dialog;return d.classList.contains('is-score-compact')&&getComputedStyle(d.querySelector('.gd-watch-scoreboard')).paddingTop==='8px'&&getComputedStyle(d.querySelector('.gd-watch-score-team > .dfl-team-mark')).maxHeight==='0px'&&getComputedStyle(d.querySelector('.gd-watch-score-team .gd-thermal-number')).fontSize==='24px'}")
+                page.wait_for_function("()=>{const d=window.watchStripFixture.dialog;return !d.classList.contains('is-score-compact')&&getComputedStyle(d.querySelector('.gd-watch-scoreboard')).paddingTop==='18px'&&getComputedStyle(d.querySelector('.gd-watch-score-team > .dfl-team-mark')).maxHeight==='36px'}")
                 layout=page.evaluate("""()=>{
                   const f=window.watchStripFixture,d=f.dialog,surface=d.querySelector('.gd-watch-dashboard-inner'),check=(v,m)=>{if(!v)throw Error(m)};
-                  check(d.classList.contains('is-score-compact'),'Score surface did not collapse');
+                  check(!d.classList.contains('is-score-compact'),'Static score surface unexpectedly collapsed');
                   check(Math.abs(surface.getBoundingClientRect().top-d.getBoundingClientRect().top)<1,'Score strip is not pinned');
                   check(d.scrollWidth<=d.clientWidth,'Watch overflows '+JSON.stringify({width:innerWidth,scroll:d.scrollWidth,client:d.clientWidth,children:[...d.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>d.getBoundingClientRect().right+1).slice(0,8).map(e=>({tag:e.tagName,parent:e.parentElement.outerHTML.slice(0,400),class:e.className,text:e.textContent.slice(0,50),rect:e.getBoundingClientRect().toJSON()}))}));
                   check([...d.querySelectorAll('.gd-watch-score-team h3')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1),'Compact strip clips team names');
                   check([...d.querySelectorAll('[data-watch-tab]')].every(e=>e.offsetHeight>=44),'Compact tabs lose touch target');
-                  return {width:innerWidth,height:surface.offsetHeight,row:d.querySelector('.gd-compare-row').getBoundingClientRect().top+d.scrollTop,total:d.scrollHeight,compact:true,pinned:true,namesFit:true,touchTargets:true,noOverflow:true};
+                  return {width:innerWidth,height:surface.offsetHeight,row:d.querySelector('.gd-compare-row').getBoundingClientRect().top+d.scrollTop,total:d.scrollHeight,compact:false,pinned:true,namesFit:true,touchTargets:true,noOverflow:true};
                 }""")
-                assert layout['height']<before['height']-50,(before,layout)
+                assert abs(layout['height']-before['height'])<1,(before,layout)
                 assert abs(layout['row']-before['row'])<1 and layout['total']==before['total'],(before,layout)
                 result['layouts'].append({'theme':theme,**layout})
                 if width==390 and theme in ['light','medicine']:page.screenshot(path=str(OUT/f'watch-score-strip-{theme}-390.png'))
@@ -698,7 +698,7 @@ def check_watch_score_strip(page):
           const bench=d.querySelector('[data-watch-bench]');if(bench)bench.open=true;
           const player=d.querySelector('[data-gameday-player]');player.focus({preventScroll:true});const top=d.scrollTop,row=player.getBoundingClientRect().top,debug={width:d.clientWidth,style:d.querySelector('.gd-watch-dashboard').style.cssText,surface:d.querySelector('.gd-watch-dashboard-inner').offsetHeight,score:getComputedStyle(d.querySelector('.gd-thermal-number')).fontSize};
           f.model.games[0].sides[0].score=41.25;f.watch.update();await pause();
-          check(d.classList.contains('is-score-compact'),'Refresh expanded score strip');
+          check(!d.classList.contains('is-score-compact'),'Refresh collapsed the static score surface');
           check(d.scrollTop===top&&Math.abs(player.getBoundingClientRect().top-row)<1,'Score update moves scrolled lineup '+JSON.stringify({debug,before:top,after:d.scrollTop,rowBefore:row,rowAfter:player.getBoundingClientRect().top,height:d.querySelector('.gd-watch-dashboard').style.cssText}));
           check(document.activeElement===player&&player.isConnected,'Score update drops focused player');
           if(bench)check(bench.open,'Score update closes bench');
@@ -1010,7 +1010,7 @@ with sync_playwright() as p:
             const labelElements=[...document.querySelectorAll('.home-rank-head span')],labels=labelElements.map(e=>e.getBoundingClientRect());
             return {width:innerWidth,fontLoaded:document.fonts.check('600 13px "Inter"'),heading:type('.home-rankings-card h2'),body:type('.home-league-story p'),name:type('.home-thermal-leaders .dfl-player-copy strong'),metadata:type('.home-thermal-leaders .dfl-player-copy small'),detail:type('[data-page-detail="home-week"] summary strong'),rankLabelsFit:labelElements.every(e=>e.scrollWidth<=e.clientWidth+1)&&labels.every((r,i)=>!i||labels[i-1].right<=r.left+1),masthead:document.querySelector('.home-newspaper-masthead').offsetHeight};
         }''')
-        assert typography['fontLoaded'] and all('Inter' in typography[k]['family'] for k in ['heading','body','name','metadata','detail']), f'Home type did not load consistently: {typography}'
+        assert typography['fontLoaded'] and 'DFL Arcade' in typography['heading']['family'] and all('Inter' in typography[k]['family'] for k in ['body','name','metadata','detail']), f'Home type did not load consistently: {typography}'
         assert typography['heading']['size'] == 16 and typography['body']['size'] == 13 and typography['name']['size'] == 15 and typography['metadata']['size'] == 12, f'Home text scale is inconsistent: {typography}'
         assert typography['heading']['weight'] == 700 and typography['name']['weight'] == 600 and typography['heading']['transform'] == 'none' and typography['name']['transform'] == 'none' and typography['rankLabelsFit'], f'Home headings or rank columns are crowded: {typography}'
         metrics['mobileType'].append(typography)
