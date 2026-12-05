@@ -12577,27 +12577,27 @@ body { font-weight:400; }
 
 
 /* Source: css/endzone-arcade.css */
-/* End Zone ’94. Pixel display type and original 16-bit artwork carry the
-   arcade character; Inter, real portraits and semantic colors carry the data.
+/* End Zone ’94. Original 16-bit artwork and pixel icons carry the arcade
+   character. Crisp Inter carries readable headings, controls, scores and data.
    No scroll observers, filters, CRT overlays or continuous animation loops. */
-:root { --font-display:var(--font-arcade); --font-sport:var(--font-arcade); --font-body:var(--font-ui); --studio-radius:2px; --arcade-night:#10100e; --arcade-ivory:#fff4d7; --arcade-gold:#efc94c; --arcade-crimson:#c8102e; }
+:root { --font-display:var(--font-ui); --font-sport:var(--font-ui); --font-body:var(--font-ui); --studio-radius:2px; --arcade-night:#10100e; --arcade-ivory:#fff4d7; --arcade-gold:#efc94c; --arcade-crimson:#c8102e; }
 :is(#view.view[data-page-system][data-route],#more,dialog,.modal,.sheet) :is(h1,h2,h3,.section-title,.section-head,.card-title),
 #view.view[data-page-system][data-route][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-brand) h1,
 #view.view[data-route="sportsbook"] #sportsbook-wrap .sb-brand h1,
-#view.view[data-route="clubhouse"] .clubhouse-command-center .clubhouse-header h1 { font-family:var(--font-arcade)!important; font-style:normal; font-weight:700; letter-spacing:0; }
+#view.view[data-route="clubhouse"] .clubhouse-command-center .clubhouse-header h1 { font-family:var(--font-ui)!important; font-style:normal; font-weight:700; letter-spacing:0; }
 #view.view[data-page-system][data-route][data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-brand) h1,
 #view.view[data-route="sportsbook"] #sportsbook-wrap .sb-brand h1,
-#view.view[data-route="clubhouse"] .clubhouse-command-center .clubhouse-header h1 { font-size:1.625rem; line-height:1.15; }
+#view.view[data-route="clubhouse"] .clubhouse-command-center .clubhouse-header h1 { font-size:1.5rem; line-height:1.2; }
 .topbar .brand-lockup .brand-text .brand-word { font:700 1.75rem/1 var(--font-arcade); letter-spacing:0; }
 .topbar { border-bottom-color:color-mix(in srgb,var(--accent) 40%,var(--line-soft)); }
 #tabbar { --nav-active:var(--accent); border-top:1px solid color-mix(in srgb,var(--accent) 45%,var(--line-soft)); }
 :root[data-mode="light"] #tabbar { --nav-active:var(--accent); }
-#tabbar :is(a,.tabmore) { font-family:var(--font-arcade); font-size:.75rem; font-weight:600; letter-spacing:0; }
+#tabbar :is(a,.tabmore) { font-family:var(--font-ui); font-size:.75rem; font-weight:600; letter-spacing:0; }
 #tabbar::before { border-radius:2px; }
 :is(#view.view[data-page-system],#more,dialog,.modal,.sheet) :is(.btn,.linkbtn,.chip),
 #view.view[data-page-system][data-route] :is([role="tab"],.sb-tabs>button,.td-entry-actions>button,#hist-tabs>button,#rule-tabs>button,#cal-tabs>button,#year-tabs>button,#fin-years>button),
 #view.view[data-route="clubhouse"] .clubhouse-tabs>button,
-#view.view[data-route="home"] #home-wrap[data-home-studio] .home-studio-tabs>button { font-family:var(--font-arcade); font-weight:600; letter-spacing:0; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-studio-tabs>button { font-family:var(--font-ui); font-weight:600; letter-spacing:0; }
 :is(#view.view[data-page-system],#more,dialog,.modal,.sheet) .btn { border-radius:2px; }
 :is(#view.view[data-page-system],#more) .btn:not(.ghost):not(.danger):not(.is-danger) { box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--text) 22%,transparent); border-radius:2px; }
 :is(#view.view,#more,dialog,.modal,.sheet) :is(input,select,textarea) { font-family:var(--font-ui); }
@@ -12620,27 +12620,27 @@ body { font-weight:400; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] :is(.bx-home-lights,.bx-brief>.bx-brief-stadium) { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center bottom; opacity:.65; z-index:-1; pointer-events:none; image-rendering:pixelated; mask-image:none; -webkit-mask-image:none; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition] { padding:14px 12px 8px; gap:8px 12px; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-kicker { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; color:var(--accent); }
-#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-kicker>strong { font:700 1.125rem/1.1 var(--font-arcade); letter-spacing:0; text-transform:uppercase; }
-#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition] .bx-brief-context { color:var(--arcade-ivory); font:500 .625rem/1.3 var(--font-ui); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-kicker>strong { font:700 .875rem/1.3 var(--font-ui); letter-spacing:.02em; text-transform:uppercase; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition] .bx-brief-context { color:var(--arcade-ivory); font:500 .75rem/1.35 var(--font-ui); }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-head { font:600 1.25rem/1.2 var(--font-ui)!important; letter-spacing:-.025em; color:var(--text); text-transform:none; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-brief-art { min-height:130px; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-brief-art>img { image-rendering:pixelated; object-fit:contain; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-brief-art[data-bx-supporting] { display:block; }
-#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-brief-action { color:var(--accent); font:600 .875rem/1.2 var(--font-arcade); border-top:0; }
-#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition] :is(.bx-brief-value strong,.bx-brief-number,.bx-brief-series,.bx-brief-scores b) { font-family:var(--font-arcade); font-style:normal; font-weight:700; letter-spacing:0; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-brief-action { color:var(--accent); font:600 .8125rem/1.4 var(--font-ui); border-top:0; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition] :is(.bx-brief-value strong,.bx-brief-number,.bx-brief-series,.bx-brief-scores b) { font-family:var(--font-ui); font-style:normal; font-weight:700; letter-spacing:0; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"]:not([data-bx-large-text]) .bx-brief[data-bx-art-edition]:is(.bx-brief-metric,.bx-brief-season)>.bx-brief-art { min-height:104px; grid-row:2/4; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]:is(.bx-brief-news,.bx-brief-event)>.bx-brief-art { min-height:120px; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-award>.bx-kicker { grid-column:1; align-self:start; }
-#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-award>.bx-kicker>strong { font-size:1.5rem; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-award>.bx-kicker>strong { font-size:1.125rem; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-award>.bx-brief-art { grid-row:1/4; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-award-long>.bx-head { grid-column:1/-1; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-award-long>.bx-brief-art { grid-row:3; min-height:96px; }
 #view.view[data-route="home"] #home-wrap[data-home-studio] .bx-home-feature { padding:16px 12px 44px; gap:8px; isolation:isolate; }
-#view.view[data-route="home"] #home-wrap[data-home-studio] .bx-home-title { font:700 1.625rem/1.05 var(--font-arcade); letter-spacing:0; text-transform:uppercase; width:56%; max-width:56%; color:var(--text); }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .bx-home-title { font:700 1.375rem/1.2 var(--font-ui); letter-spacing:0; text-transform:none; width:56%; max-width:56%; color:var(--text); }
 #view.view[data-route="home"] #home-wrap[data-home-studio] .bx-home-title>span { color:var(--text); }
-#view.view[data-route="home"] #home-wrap[data-home-studio] .bx-home-week { font-family:var(--font-arcade); color:var(--accent); }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .bx-home-week { font-family:var(--font-ui); color:var(--accent); }
 #view.view[data-route="home"] #home-wrap[data-home-studio] .bx-stage[data-bx-package="ink"]:not([data-bx-large-text]) .bx-home-art { inset:0 0 auto auto; width:56%; height:100%; object-fit:contain; object-position:right bottom; image-rendering:pixelated; mask-image:none; -webkit-mask-image:none; }
-#view.view[data-route="home"] #home-wrap[data-home-studio] .home-team-total :is(.gd-thermal-number,.home-projected-total) { font-family:var(--font-arcade); font-weight:700; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-team-total :is(.gd-thermal-number,.home-projected-total) { font-family:var(--font-ui); font-weight:700; }
 #view.view #home-wrap[data-home-edition] .bx-stage :is(.bx-controls,.bx-controlbar,.bx-transport) { color:var(--text); background:var(--arcade-night); }
 #view.view #home-wrap[data-home-edition] .bx-stage :is(.bx-prev,.bx-next,.bx-pause,.bx-picker) { border-radius:2px; color:var(--text); }
 
@@ -12653,12 +12653,12 @@ body { font-weight:400; }
 #view.view[data-route="home"] #home-wrap[data-home-studio] .home-reel-feature .home-reel-matchup { font:450 .625rem/1.35 var(--font-ui); }
 
 /* Update/startup, overlays and utility pages share the same display system. */
-:is(#update,#splash).update-gate h1 { font:700 2.5rem/1.05 var(--font-arcade); letter-spacing:0; }
-:is(#update,#splash).update-gate :is(.update-gate__eyebrow,.update-gate__anniversary,.update-gate__button) { font-family:var(--font-arcade); letter-spacing:.02em; }
+:is(#update,#splash).update-gate h1 { font:700 2rem/1.15 var(--font-ui); letter-spacing:0; }
+:is(#update,#splash).update-gate :is(.update-gate__eyebrow,.update-gate__anniversary,.update-gate__button) { font-family:var(--font-ui); letter-spacing:.02em; }
 .update-gate__button { border-radius:2px; }
 .update-gate__progress,.update-gate__progress>span { border-radius:0; }
-:is(.player-card,.replay-window,.game-day-watch,.nfl-game-center,.share-preview,.confirm-sheet,.activity-center,.arena-stadium) :is(h1,h2,h3,[role="tab"],.btn) { font-family:var(--font-arcade); font-style:normal; letter-spacing:0; }
-:is(.route-placeholder-label,.loading-player-identity strong) { font-family:var(--font-arcade); letter-spacing:0; }
+:is(.player-card,.replay-window,.game-day-watch,.nfl-game-center,.share-preview,.confirm-sheet,.activity-center,.arena-stadium) :is(h1,h2,h3,[role="tab"],.btn) { font-family:var(--font-ui); font-style:normal; letter-spacing:0; }
+:is(.route-placeholder-label,.loading-player-identity strong) { font-family:var(--font-ui); letter-spacing:0; }
 @media(prefers-reduced-motion:reduce) { :is(#view.view,#more,dialog,.modal,.sheet) :is(.btn,.linkbtn):active { translate:none; } }
 /* Night surface must include legacy local canvas aliases and transport chips. */
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] { --bg:var(--arcade-night); --bg-2:var(--arcade-night); --bg-3:var(--arcade-night); --hover:color-mix(in srgb,var(--arcade-ivory) 10%,var(--arcade-night)); }
@@ -12670,33 +12670,33 @@ body { font-weight:400; }
 /* Names remain ordinary readable type, including headings used for identities. */
 #view.view[data-route] :is(.profile-name,.home-team-name,.clubhouse-matchup-name strong,.ta-team-name) { font-family:var(--font-ui)!important; }
 /* Display identity reaches dense desks too; names and prose remain Inter. */
-#view.view[data-route][data-route] :is(h1,h2,h3,.section-title,.section-head,.card-title) { font-family:var(--font-arcade)!important; font-style:normal; letter-spacing:0; }
-#view.view[data-route][data-route] :is([role="tab"],[data-clubhouse-tab]) { font-family:var(--font-arcade)!important; letter-spacing:0; }
+#view.view[data-route][data-route] :is(h1,h2,h3,.section-title,.section-head,.card-title) { font-family:var(--font-ui)!important; font-style:normal; letter-spacing:0; }
+#view.view[data-route][data-route] :is([role="tab"],[data-clubhouse-tab]) { font-family:var(--font-ui)!important; letter-spacing:0; }
 #view.view[data-route][data-route] :is(.profile-name,.ta-team-name) { font-family:var(--font-ui)!important; }
-#view.view[data-route="clubhouse"] :is(.clubhouse-score-value,.clubhouse-game-score,.clubhouse-matchup-score) { font-family:var(--font-arcade); }
+#view.view[data-route="clubhouse"] :is(.clubhouse-score-value,.clubhouse-game-score,.clubhouse-matchup-score) { font-family:var(--font-ui); }
 @media(max-width:360px) {
- #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-award>.bx-kicker>strong { font-size:1.25rem; }
+ #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-award>.bx-kicker>strong { font-size:1rem; }
  #view.view[data-route="home"] #home-wrap[data-home-studio] .bx-home-title { font-size:1.5rem; }
 }
 /* Broadcast names are identity text, not display headlines. */
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-head { font-family:var(--font-ui)!important; }
 /* Reserve an explicit text column next to metric art, including 0.04 records. */
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"]:not([data-bx-large-text]) .bx-brief[data-bx-art-edition]:is(.bx-brief-metric,.bx-brief-season)>.bx-head { grid-column:1; }
-#view.view[data-route="clubhouse"] .clubhouse-game-side [data-matchup-score-value] { font-family:var(--font-arcade); font-weight:700; letter-spacing:0; }
+#view.view[data-route="clubhouse"] .clubhouse-game-side [data-matchup-score-value] { font-family:var(--font-ui); font-weight:700; letter-spacing:0; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-award-long>.bx-kicker { grid-column:1/-1; }
 #view.view[data-route="home"] #home-wrap[data-home-studio] .bx-home-title { width:50%; max-width:50%; }
 #view.view[data-route="home"] #home-wrap[data-home-studio] .bx-stage[data-bx-package="ink"]:not([data-bx-large-text]) .bx-home-art { width:50%; }
 @media(max-width:360px) { #view.view[data-route="home"] #home-wrap[data-home-studio] .bx-home-title { font-size:1.25rem; } }
 /* User text scaling gets a single-column reflow and retains every illustration. */
 #view.view[data-route="home"] #home-wrap[data-home-studio] .bx-stage[data-bx-large-text] .bx-home-title { width:100%; max-width:100%; }
-#view.view[data-route="home"] #home-wrap[data-home-studio] .bx-home-title { width:52%; max-width:52%; font-size:1.5rem; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .bx-home-title { width:52%; max-width:52%; font-size:1.375rem; }
 #view.view[data-route="home"] #home-wrap[data-home-studio] .bx-stage[data-bx-package="ink"]:not([data-bx-large-text]) .bx-home-art { width:48%; }
 @media(max-width:360px) { #view.view[data-route="home"] #home-wrap[data-home-studio] .bx-home-title { font-size:1.25rem; } }
-#view.view[data-route="home"] #home-wrap[data-home-studio] .bx-stage[data-bx-large-text] .bx-home-title { width:100%; max-width:100%; font:700 1.5rem/1.1 var(--font-arcade); }
-#view.view[data-route][data-route] :is(.btn,.linkbtn,.home-matchup-entry,.home-lineup-primary) { font-family:var(--font-arcade)!important; }
-#view.view[data-route="home"] #home-wrap[data-home-studio] .gameday-card>header h2 { font:700 1.125rem/1.2 var(--font-arcade); }
-#view.view[data-route="home"] #home-wrap[data-home-studio] .home-daily-focus>header>small { font:600 .75rem/1.3 var(--font-arcade); }
-#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-award .bx-brief-context { display:inline-block; width:max-content; max-width:100%; padding:2px 8px; border-block:1px solid var(--arcade-gold); background:var(--arcade-crimson); color:var(--arcade-ivory); font:700 .875rem/1.1 var(--font-arcade); }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .bx-stage[data-bx-large-text] .bx-home-title { width:100%; max-width:100%; font:700 1.375rem/1.2 var(--font-ui); }
+#view.view[data-route][data-route] :is(.btn,.linkbtn,.home-matchup-entry,.home-lineup-primary) { font-family:var(--font-ui)!important; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .gameday-card>header h2 { font:700 1.125rem/1.2 var(--font-ui); }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-daily-focus>header>small { font:600 .75rem/1.3 var(--font-ui); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-award .bx-brief-context { display:inline-block; width:max-content; max-width:100%; padding:2px 8px; border-block:1px solid var(--arcade-gold); background:var(--arcade-crimson); color:var(--arcade-ivory); font:700 .75rem/1.35 var(--font-ui); }
 #view.view[data-route="home"] #home-wrap[data-home-studio] .bx-stage[data-bx-large-text] .bx-home-title { overflow-wrap:anywhere; }
 /* A subtitle is a grid child: its intrinsic word width must not widen the column. */
 #view.view[data-route="home"] #home-wrap[data-home-studio] .bx-home-title { grid-template-columns:minmax(0,1fr); min-width:0; }
@@ -12706,15 +12706,44 @@ body { font-weight:400; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"]:not([data-bx-large-text]) .bx-brief[data-bx-art-edition].bx-brief-award:not(.bx-brief-award-long) { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"]:not([data-bx-large-text]) .bx-brief[data-bx-art-edition].bx-brief-award:not(.bx-brief-award-long)>.bx-brief-art { width:54%; inset:0 0 0 auto; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-award>.bx-kicker>strong { color:var(--arcade-ivory); }
-#view.view[data-route="home"] #home-wrap[data-home-studio] .home-studio-tabs>button { font-size:1rem; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-studio-tabs>button { font-size:.875rem; }
 #view.view[data-route="home"] #home-wrap[data-home-studio] .home-reel-feature>header h2 { font-size:1.125rem; }
 #view.view[data-route="home"][data-route] #home-wrap[data-home-studio] [data-home-next-title] { font-family:var(--font-ui)!important; }
 /* Both themes use the same illustrated night surface. Opaque text beds keep
    live captions readable over the crowd without gradients or animated filters. */
-:root[data-mode] #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] :is(.bx-home-lights,.bx-brief>.bx-brief-stadium) { opacity:.9!important; }
+:root[data-mode] #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] :is(.bx-home-lights,.bx-brief>.bx-brief-stadium) { opacity:.24!important; }
 #view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>:is(.bx-brief-body,.bx-brief-action) { background:var(--arcade-night); }
 /* The former single-feature reel hid every per-clip caption. Each equal tile
    now owns its headline, rather than relying on one duplicate caption below. */
 #view.view[data-route="home"] #home-wrap[data-home-studio] .home-reel-feature .home-reel-cards>li>button>strong { position:static; width:100%; height:auto; clip-path:none; margin-top:6px; text-align:left; }
 :is(#view.view,#more,dialog,.modal,.sheet) :is(input,select,textarea,.btn,.linkbtn,.chip) { border-radius:2px; }
 #view.view[data-route="home"] #home-wrap[data-home-studio] .home-lineup-primary { border-radius:2px; }
+
+/* Reading pass: hierarchy comes from weight/size, never pixelated small text.
+   Text remains live HTML and the stadium cannot compete with the copy. */
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>.bx-brief-body { font:500 .875rem/1.45 var(--font-ui); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition] .bx-brief-detail { font:500 .75rem/1.4 var(--font-ui); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition] :is(.bx-brief-value small,.bx-brief-series small) { font:500 .75rem/1.4 var(--font-ui); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-trade .bx-brief-package>strong { font:650 .875rem/1.35 var(--font-ui); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-trade .bx-brief-package>small { font:550 .75rem/1.35 var(--font-ui); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-trade .bx-brief-extra { font:500 .75rem/1.35 var(--font-ui); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-rivalry .bx-brief-rivals strong,
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-result .bx-brief-scores strong { font:600 .8125rem/1.4 var(--font-ui); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>:is(.bx-brief-body,.bx-brief-action) { background:transparent; }
+/* Caption surfaces stay opaque where real packages or injury rows fill the card. */
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]:is(.bx-brief-trade,.bx-brief-injury)>.bx-brief-body { background:var(--arcade-night); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-trade .bx-brief-package>small em { font:600 .6875rem/1.35 var(--font-ui); letter-spacing:0; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-trade .bx-brief-trade-balance>small { font:500 .75rem/1.4 var(--font-ui); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-injury .bx-brief-injuries strong { font:650 .875rem/1.35 var(--font-ui); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-injury .bx-brief-injuries :is(small,b) { font-size:.75rem; line-height:1.4; font-weight:550; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition].bx-brief-rivalry .bx-brief-rivals>span { font-size:.6875rem; }
+/* Specific story layouts used to override the shared caption scale. */
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition][data-bx-art-edition]>.bx-brief-body { font:500 .875rem/1.45 var(--font-ui); }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"] .bx-brief[data-bx-art-edition]>:is(.bx-brief-body,.bx-brief-action) { background:var(--arcade-night); }
+/* Absolute grid children otherwise resolve top:0 inside the implicit footer
+   row. Keep the record/history arrow in the header, clear of longer captions. */
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"]:not([data-bx-large-text]) .bx-brief[data-bx-art-edition]:is(.bx-brief-metric,.bx-brief-season)>.bx-brief-action { grid-area:auto; align-self:auto; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"]:not([data-bx-large-text]) .bx-brief[data-bx-art-edition]:is(.bx-brief-metric,.bx-brief-season) { padding-top:18px; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"]:not([data-bx-large-text]) .bx-brief[data-bx-art-edition]:is(.bx-brief-metric,.bx-brief-season)>.bx-kicker { width:calc(100% - 44px); max-width:calc(100% - 44px); padding-right:0; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"]:not([data-bx-large-text]) .bx-brief[data-bx-art-edition]:is(.bx-brief-metric,.bx-brief-season)>.bx-brief-action>span:last-child { position:static; width:auto; height:auto; overflow:visible; clip-path:none; }
+#view.view #home-wrap[data-home-edition] .bx-stage[data-bx-format="wide"]:not([data-bx-large-text]) .bx-brief[data-bx-art-edition]:is(.bx-brief-metric,.bx-brief-season) .bx-brief-action-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }

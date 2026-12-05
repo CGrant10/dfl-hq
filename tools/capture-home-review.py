@@ -1010,7 +1010,7 @@ with sync_playwright() as p:
             const labelElements=[...document.querySelectorAll('.home-rank-head span')],labels=labelElements.map(e=>e.getBoundingClientRect());
             return {width:innerWidth,fontLoaded:document.fonts.check('600 13px "Inter"'),heading:type('.home-rankings-card h2'),body:type('.home-league-story p'),name:type('.home-thermal-leaders .dfl-player-copy strong'),metadata:type('.home-thermal-leaders .dfl-player-copy small'),detail:type('[data-page-detail="home-week"] summary strong'),rankLabelsFit:labelElements.every(e=>e.scrollWidth<=e.clientWidth+1)&&labels.every((r,i)=>!i||labels[i-1].right<=r.left+1),masthead:document.querySelector('.home-newspaper-masthead').offsetHeight};
         }''')
-        assert typography['fontLoaded'] and 'DFL Arcade' in typography['heading']['family'] and all('Inter' in typography[k]['family'] for k in ['body','name','metadata','detail']), f'Home type did not load consistently: {typography}'
+        assert typography['fontLoaded'] and 'Inter' in typography['heading']['family'] and all('Inter' in typography[k]['family'] for k in ['body','name','metadata','detail']), f'Home type did not load consistently: {typography}'
         assert typography['heading']['size'] == 16 and typography['body']['size'] == 13 and typography['name']['size'] == 15 and typography['metadata']['size'] == 12, f'Home text scale is inconsistent: {typography}'
         assert typography['heading']['weight'] == 700 and typography['name']['weight'] == 600 and typography['heading']['transform'] == 'none' and typography['name']['transform'] == 'none' and typography['rankLabelsFit'], f'Home headings or rank columns are crowded: {typography}'
         metrics['mobileType'].append(typography)

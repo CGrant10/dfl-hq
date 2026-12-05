@@ -53,7 +53,7 @@ with sync_playwright() as p:
    baselines=page.locator('.sb-desk-outcomes').evaluate_all('es=>es.map(e=>[...e.querySelectorAll(".sb-outcome")].map(n=>({price:n.querySelector(".sb-price").getBoundingClientRect().y,height:n.getBoundingClientRect().height,rows:getComputedStyle(n).gridTemplateRows,align:getComputedStyle(n).alignSelf})))')
    assert all(len(rows)==2 and rows[1]['price']>rows[0]['price'] for rows in baselines),(mode,width,baselines)
    assert page.locator('#tabbar a,#tabbar button').count()==5
-   assert page.locator('.sb-brand h1').evaluate('e=>getComputedStyle(e).fontFamily.includes("DFL Arcade")')
+   assert page.locator('.sb-brand h1').evaluate('e=>getComputedStyle(e).fontFamily.includes("Inter")')
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(mode,width)
    assert page.locator('[data-bet-outcome]').first.evaluate('e=>e.getBoundingClientRect().top<innerHeight-100'),(mode,width,'market hidden by setup')
    page.screenshot(path=str(OUT/f'{mode}-{width}-book.png'))
