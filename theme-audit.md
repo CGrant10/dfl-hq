@@ -1,3 +1,24 @@
+# Cabinet finish / sideline audit · 1.632.0
+
+Reviewed actual mobile Light and Dark at 320/390px, and enlarged root text at
+320px. Shared panel wash, perimeter, button press and score roles use existing
+Medicine Wheel theme tokens. Ordinary section rows keep spacing instead of new
+borders. No picker entries or legacy aliases change. Team/member colors remain
+identity colors; live status retains semantic green. The broadcast package is
+explicitly excluded from new panel and idle decoration.
+
+Bungee headings/headline scores and Chakra Petch reading copy retain the chosen
+Clean Cabinet roles. New raster sideline art uses crimson, gold, ivory and black
+with alpha; actual avatars remain unchanged. One finite two-frame idle action
+runs at a time. Motion Off and reduced motion keep a static reading interface.
+Native modal/More/visibility/route cleanup and button/receipt motion were checked.
+
+Build, names, typecheck, release consistency, theme-color audit, 2,844 unit tests,
+77 new interaction checks, 77 prior Cabinet motion checks and 156 broadcast
+layouts pass. Compiled page captures and limits are recorded in `design-qa.md`
+and `/workspace/dfl-cabinet-life-1632/`. Device battery and physical Safari remain
+unmeasured; existing Arena result-harness limitations remain outside scope.
+
 # Clean Cabinet audit · 1.631.0
 
 Reviewed Dark and Light on 320px and 390px phones. Local Bungee display headings
