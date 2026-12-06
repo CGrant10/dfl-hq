@@ -119,7 +119,7 @@ export function openSharePreview(spec,{filename,title,text:shareCopy,origin=null
   return `translate(${dx}px,${dy}px) scale(${Math.max(.7,Math.min(.94,from.height/to.height))})`;
  };
  const motion=()=>document.documentElement.dataset.uiMotion!=='off';
- animateUi(dialog,[{opacity:.25,transform:slip&&origin?originTransform():'translateY(12px)'},{opacity:1,transform:'none'}],{duration:slip&&origin?300:uiMotion.sheet,motion:motion()});
+ animateUi(dialog,[{opacity:.25,transform:slip&&origin?originTransform():'translateY(12px)'},{opacity:1,transform:'none'}],{duration:slip&&origin?240:uiMotion.sheet,motion:motion()});
  const close=()=>{stopped=true;request++;exitUi(dialog,()=>dialog.close(),{transform:slip&&origin?originTransform():'translateY(8px)',duration:slip&&origin?190:uiMotion.exit,immediate:!motion()})};
  dialog.addEventListener('cancel',event=>{event.preventDefault();close()});
  const status=dialog.querySelector('[data-share-status]'),art=dialog.querySelector('[data-share-art]');
@@ -133,7 +133,7 @@ export function openSharePreview(spec,{filename,title,text:shareCopy,origin=null
     try{photo=await image(`https://sleepercdn.com/content/nfl/players/${encodeURIComponent(renderSelected)}.jpg`)}catch{photoFailed=true}
    }
    if(stopped||token!==request)return;
-   canvas=editorialShareCanvas(spec,{style:renderStyle,photo,photos,selected:renderSelected,format:renderFormat,attachPreview:false});canvas.setAttribute('role','img');canvas.setAttribute('aria-label',spec.template?[shareImageDescription(spec,format),photo?`Featured player: ${players.find(p=>p.id===String(selected))?.name||'Player'}`:''].filter(Boolean).join('\n'):shareCopy||title||`${spec.kind} share image`);art.replaceChildren(canvas);art.setAttribute('aria-busy','false');status.textContent=photoFailed?'Player photo unavailable. Your card is ready without it.':'';dialog.querySelectorAll('[data-share-send],[data-share-save]').forEach(b=>b.disabled=false);
+   canvas=editorialShareCanvas(spec,{style:renderStyle,photo,photos,selected:renderSelected,format:renderFormat,attachPreview:false});canvas.setAttribute('role','img');canvas.setAttribute('aria-label',spec.template?[shareImageDescription(spec,format),photo?`Featured player: ${players.find(p=>p.id===String(selected))?.name||'Player'}`:''].filter(Boolean).join('\n'):shareCopy||title||`${spec.kind} share image`);art.replaceChildren(canvas);if(slip&&token===1)animateUi(canvas,[{opacity:0,transform:'translateY(6px) scale(.985)'},{opacity:1,transform:'none'}],{duration:220,motion:motion()});art.setAttribute('aria-busy','false');status.textContent=photoFailed?'Player photo unavailable. Your card is ready without it.':'';dialog.querySelectorAll('[data-share-send],[data-share-save]').forEach(b=>b.disabled=false);
   }catch{if(stopped||token!==request)return;status.textContent='Could not prepare this image.';art.setAttribute('aria-busy','false');art.replaceChildren();dialog.querySelector('[data-share-retry]').hidden=false}
  };
  dialog.addEventListener('click',event=>{

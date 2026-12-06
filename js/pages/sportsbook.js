@@ -1,3 +1,4 @@
+import {confirmCabinetAction} from '../cabinet-feedback.js';
 import {revealSportsbookTicket} from '../sportsbook-ticket-route.js';
 import {ticketAftermath} from '../football-ink-model.js';
 import {fantasyMarketKey,fantasyOutcomeResult,withFantasyLegResult,bookLegResult,bookEntryResult,pendingBookReturn} from '../sportsbook-fantasy-results.js';
@@ -834,6 +835,7 @@ function wireClaim(view,active=()=>view.isConnected){
       if(!active())return;
       if(error)throw error;
       const row=Array.isArray(data)?data[0]:data;
+      if(Number(row?.credited)>0)confirmCabinetAction(btn,{kind:'sin',amount:Number(row.credited)});
       toast(row?.credited?`+${row.credited} SIN claimed`:"Claimed");
       render(view);
     }catch(err){

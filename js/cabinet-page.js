@@ -4,6 +4,7 @@ import {arcadeMotionScope} from './arcade-motion.js';
 const roles={home:0,clubhouse:1,trade:2,sportsbook:3,analyzer:2,history:3,stakes:1,rules:3,profile:0,notifications:3,facts:2,finances:2,calendar:3,polls:2,wall:0,keepers:2,proposals:2};
 const excluded='.bx-stage,.home-broadcast,.nfl-game-center,.home-reel-player,[data-nfl-game-center],dialog,.state.is-error';
 const panels='.home-daily-focus,.tb-offer,.td-alert-receipt,.sb-ticket,.sb-pickem-game,.clubhouse-duel,.ta-team-summary,.race-hero';
+const emptyPlaces='.trade-watch-empty,.sb-trending-empty';
 const headings='h1,.home-reel-feature>header h2,.power-edition>header h2,#home-injury-title,.gd-lineup-heading h3,.tb-offers-head h2,.tb-settings-heading h2,.sb-line-columns>span:first-child,.sb-board-head h2,.section-title';
 const mounts=new WeakMap();
 
@@ -43,6 +44,7 @@ export function mountCabinetPage(root,{delay=3200,interval=10000}={}) {
  }
  function position(slot){
   const host=slot.host,node=slot.node;node.hidden=true;
+  if(slot.bench){node.hidden=!host.isConnected;return}
   if(!host.isConnected||host.checkVisibility&&!host.checkVisibility()){slot.inView=false;return}
   const box=host.getBoundingClientRect(),text=measureText(host),size=slot.size;
   if(box.height<14||box.width<20||text.height>48){slot.inView=false;return}
@@ -60,13 +62,24 @@ export function mountCabinetPage(root,{delay=3200,interval=10000}={}) {
   for(const host of root.querySelectorAll(panels))if(!host.closest(excluded)&&!host.closest('[data-cabinet-panel]'))host.dataset.cabinetPanel='';
   for(const [host,slot]of slots)if(!host.isConnected){intersection.unobserve(slot.node);cancelUiMotion(slot.image);slot.node.remove();slots.delete(host)}
   for(const [host,slot]of slots){
-   const role=host.id==='home-injury-title'||host.closest('.home-week-receipt')?3:root.dataset.route==='home'&&host.closest('.power-edition')?2:root.dataset.route==='clubhouse'&&root.querySelector('.clubhouse-duel[data-matchup-state="final"]')?3:roles[root.dataset.route];
+   const role=slot.bench?0:host.id==='home-injury-title'||host.closest('.home-week-receipt')?3:root.dataset.route==='home'&&host.closest('.power-edition')?2:root.dataset.route==='clubhouse'&&root.querySelector('.clubhouse-duel[data-matchup-state="final"]')?3:roles[root.dataset.route];
    if(role!==slot.role){if(running===slot)clearRunning();slot.role=role;slot.image.style.transform=`translate3d(0,${-role*slot.size}px,0)`}
    position(slot);if(slot.node.hidden){intersection.unobserve(slot.node);slot.node.remove();host.style.position=slot.originalPosition;slots.delete(host)}
   }
+  // Only genuine empty collections receive the bench, never API errors or
+  // unavailable data. The reserved row exists before scroll restoration.
+  for(const host of root.querySelectorAll(emptyPlaces)){
+   if(slots.has(host)||host.closest(excluded)||[...slots.values()].some(s=>s.bench))continue;
+   const size=64,originalPosition=host.style.position;
+   const node=document.createElement('span');node.className='cabinet-idle cabinet-bench';node.setAttribute('aria-hidden','true');node.style.setProperty('--idle-size',`${size}px`);
+   const image=new Image();image.src='assets/arcade-bench-idle.webp';image.alt='';image.decoding='async';image.loading='lazy';image.draggable=false;node.append(image);host.classList.add('cabinet-empty');host.append(node);
+   slots.set(host,{host,node,image,size,role:0,originalPosition,inView:false,bench:true});intersection.observe(node);
+   image.onload=()=>{if(!stopped&&!running)schedule(Math.max(250,delay-(performance.now()-lastActivity)))};
+   image.onerror=()=>{node.hidden=true;host.classList.remove('cabinet-empty')};
+  }
   const candidates=[...root.querySelectorAll(headings)].filter(n=>!n.closest(excluded)&&!n.matches('.sr-only')&&n.textContent.trim()&&!n.closest('.gameday-player,.tb-offer,.power-row-main'));
   for(const host of candidates){
-   if(slots.size>=(root.dataset.route==='home'?3:1))break;if(slots.has(host))continue;const hostBox=host.getBoundingClientRect();if(hostBox.height<14||hostBox.width<20)continue;
+   if([...slots.values()].filter(s=>!s.bench).length>=(root.dataset.route==='home'?3:1))break;if(slots.has(host))continue;const hostBox=host.getBoundingClientRect();if(hostBox.height<14||hostBox.width<20)continue;
    const size=innerWidth<=360||root.dataset.route==='trade'?32:40,role=host.id==='home-injury-title'||host.closest('.home-week-receipt')?3:root.dataset.route==='home'&&host.closest('.power-edition')?2:root.dataset.route==='clubhouse'&&root.querySelector('.clubhouse-duel[data-matchup-state="final"]')?3:roles[root.dataset.route];
    const originalPosition=host.style.position;if(getComputedStyle(host).position==='static')host.style.position='relative';
    const node=document.createElement('span');node.className='cabinet-idle';node.setAttribute('aria-hidden','true');node.style.setProperty('--idle-size',`${size}px`);
@@ -91,6 +104,6 @@ export function mountCabinetPage(root,{delay=3200,interval=10000}={}) {
  const more=document.getElementById('more-btn');const moreObserver=new MutationObserver(preference);if(more)moreObserver.observe(more,{attributes:true,attributeFilter:['aria-expanded']});
  const media=matchMedia('(prefers-reduced-motion:reduce)');media.addEventListener('change',preference);
  window.addEventListener('resize',()=>{clearRunning();queueScan();schedule(delay)},{signal:bindings.signal});
- const stop=()=>{if(stopped)return;stopped=true;clearTimer();clearRunning();releaseRunning();scope.stop();bindings.abort();media.removeEventListener('change',preference);intersection.disconnect();dialogs.disconnect();moreObserver.disconnect();sizeObserver.disconnect();changes.disconnect();cancelAnimationFrame(layoutFrame);for(const s of slots.values()){s.image.onload=null;s.image.onerror=null;cancelUiMotion(s.image);s.node.remove();s.host.style.position=s.originalPosition}slots.clear();if(mounts.get(root)===stop)mounts.delete(root)};
+ const stop=()=>{if(stopped)return;stopped=true;clearTimer();clearRunning();releaseRunning();scope.stop();bindings.abort();media.removeEventListener('change',preference);intersection.disconnect();dialogs.disconnect();moreObserver.disconnect();sizeObserver.disconnect();changes.disconnect();cancelAnimationFrame(layoutFrame);for(const s of slots.values()){s.image.onload=null;s.image.onerror=null;cancelUiMotion(s.image);s.node.remove();if(s.bench)s.host.classList.remove('cabinet-empty');s.host.style.position=s.originalPosition}slots.clear();if(mounts.get(root)===stop)mounts.delete(root)};
  mounts.set(root,stop);scan();document.fonts?.ready.then(queueScan);return stop;
 }

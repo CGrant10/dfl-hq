@@ -4276,3 +4276,27 @@ captures and limits are recorded in `design-qa.md`.
 
 Physical Safari motion and device battery usage remain unmeasured. Shared CSS
 still loads in one request; startup modules remain 3 and Home modules remain 4.
+
+## 1.633.0 · Cabinet actions and sideline homes
+
+Dark/Light Medicine Wheel defaults and legacy aliases are unchanged. The new
+confirmation frame uses semantic `--ok`, `--bg` and shared text roles; loading
+scoreboards use `--cabinet-surface`/`--line-soft`. Original football coin, turf
+and bench rasters are intentional artwork colors, not new UI theme accents.
+No player/member/NFL identity or broadcast color/layout changed.
+
+Reviewed Light and Dark 320/390px bench, empty-state type at 100%/200%, successful
+confirmation, scoreboard loading and profile portrait motion. Existing shared
+idle/press/receipt browser checks: 77. New action/profile checks: 61. Actual
+compiled Home/Clubhouse/Trade/Sportsbook/Profile passed both themes at 390px
+without horizontal overflow. Sportsbook passed 12 phone layouts plus enlarged
+claim controls and failed/held/successful mocked persistence. Share previews
+passed 83 checks, including selected controls and settled 44px targets. Existing
+broadcast fixtures passed 96 normal and 60 enlarged layouts. Update handoff
+passed both themes with minimum contrast 5.88:1 and no stale app frames.
+
+`pnpm themes`, release/type/name checks and the production build passed. Full
+suite: 2,852 tests; final related profile/matchup/archive rerun: 21 passed.
+Screenshots were opened and inspected. Evidence and precise limits are recorded
+in `design-qa.md` and `/workspace/dfl-cabinet-actions-1633/`. Physical Safari,
+physical battery use and frame-rate measurements remain unverified.

@@ -26,7 +26,7 @@ f.outcomes=f.members.map((m,i)=>({id:i+1,market_id:Math.floor(i/2)+1,label:m.tea
 f.bets=[];
 for(const [i,name,stat,pos,line] of [[10,'Ja’Marr Chase','Receptions','WR',7.5],[11,'Joe Burrow','Passing yards','QB',264.5]]){f.markets.push({id:i,category:'Player Props',status:'open',source:'provider',provider_event_id:'401',provider_key:'sgo:401:'+i,provider_line:line,provider_updated_at:new Date().toISOString(),closes_at:'2099-11-02T23:00:00Z',title:name+' · '+stat,lore_note:'CIN @ PIT · Book consensus '+line+' · 6 books · POS '+pos+' · TEAM CIN'});for(const [j,side] of ['over','under'].entries())f.outcomes.push({id:i*10+j,market_id:i,label:side+' '+line,provider_side:side,odds_american:j?-105:-115,status:'open'})}
 f.pickem={available:true,season:2026,week:8,locksAt:'2099-11-02T23:00:00Z',games:[{provider_event_id:'401',away_team_id:'4',home_team_id:'23',away_team_name:'Cincinnati Bengals',home_team_name:'Pittsburgh Steelers',starts_at:'2099-11-02T23:00:00Z',status:'scheduled'},{provider_event_id:'402',away_team_id:'2',home_team_id:'20',away_team_name:'Buffalo Bills',home_team_name:'New England Patriots',starts_at:'2099-11-02T23:00:00Z',status:'scheduled'}],standings:[],seasonStandings:[]};
-f.db={from:table=>{let rows=table==='sportsbook_markets'?f.markets:table==='sportsbook_outcomes'?f.outcomes:table==='sleeper_leagues'?[{season:2026,sleeper_league_id:'review'}]:[];const q=new Proxy({}, {get:(_,key)=>{if(key==='then')return resolve=>resolve({data:rows,error:null});if(['insert','upsert','delete','update'].includes(key))return()=>{f.writes.push(key);throw Error('No review writes')};if(key==='eq')return(k,v)=>{rows=rows.filter(r=>r[k]===v);return q};if(key==='in')return(k,vs)=>{rows=rows.filter(r=>vs.includes(r[k]));return q};if(key==='neq')return(k,v)=>{rows=rows.filter(r=>r[k]!==v);return q};if(key==='maybeSingle'||key==='single')return async()=>({data:rows[0]||null,error:null});return()=>q;}});return q},rpc:async name=>{f.reads.push(name);if(name==='sportsbook_claim_daily'&&f.allowClaims){f.claimAttempts++;if(f.failClaim)return {data:null,error:{message:'Claim unavailable. Try again.'}};if(f.holdClaim)await new Promise(resolve=>f.releaseClaim=resolve);const credited=f.wallet.claimable;f.wallet={...f.wallet,balance:f.wallet.balance+credited,claimable:0,claimable_days:0};return {data:[{credited}],error:null}}const data=name==='sportsbook_touch_wallet'?[f.wallet]:name==='sportsbook_my_live_account'?{member_id:1,balance:f.wallet.balance,bets:f.bets,ledger:[]}:name==='pickem_current_board'?f.pickem:name==='sportsbook_prop_index'?f.markets.filter(m=>m.category==='Player Props'):name==='sportsbook_weekly_recap'?null:[];if(!['sportsbook_touch_wallet','sportsbook_my_live_account','pickem_current_board','sportsbook_weekly_recap','sportsbook_leaderboard','sportsbook_trending_picks','sportsbook_prop_index'].includes(name)){f.writes.push(name);throw Error('Unexpected review RPC '+name)}return {data,error:null}}};
+f.db={from:table=>{let rows=table==='sportsbook_markets'?f.markets:table==='sportsbook_outcomes'?f.outcomes:table==='sleeper_leagues'?[{season:2026,sleeper_league_id:'review'}]:[];const q=new Proxy({}, {get:(_,key)=>{if(key==='then')return resolve=>resolve({data:rows,error:null});if(['insert','upsert','delete','update'].includes(key))return()=>{f.writes.push(key);throw Error('No review writes')};if(key==='eq')return(k,v)=>{rows=rows.filter(r=>r[k]===v);return q};if(key==='in')return(k,vs)=>{rows=rows.filter(r=>vs.includes(r[k]));return q};if(key==='neq')return(k,v)=>{rows=rows.filter(r=>r[k]!==v);return q};if(key==='maybeSingle'||key==='single')return async()=>({data:rows[0]||null,error:null});return()=>q;}});return q},rpc:async name=>{f.reads.push(name);if(name==='pickem_save_entry'&&f.allowPickSave){if(f.failPickSave)return {data:null,error:{message:"Pick save failed"}};return {data:[],error:null}}if(name==='sportsbook_claim_daily'&&f.allowClaims){f.claimAttempts++;if(f.failClaim)return {data:null,error:{message:'Claim unavailable. Try again.'}};if(f.holdClaim)await new Promise(resolve=>f.releaseClaim=resolve);const credited=f.wallet.claimable;f.wallet={...f.wallet,balance:f.wallet.balance+credited,claimable:0,claimable_days:0};return {data:[{credited}],error:null}}const data=name==='sportsbook_touch_wallet'?[f.wallet]:name==='sportsbook_my_live_account'?{member_id:1,balance:f.wallet.balance,bets:f.bets,ledger:[]}:name==='pickem_current_board'?f.pickem:name==='sportsbook_prop_index'?f.markets.filter(m=>m.category==='Player Props'):name==='sportsbook_weekly_recap'?null:[];if(!['sportsbook_touch_wallet','sportsbook_my_live_account','pickem_current_board','sportsbook_weekly_recap','sportsbook_leaderboard','sportsbook_trending_picks','sportsbook_prop_index'].includes(name)){f.writes.push(name);throw Error('Unexpected review RPC '+name)}return {data,error:null}}};
 '''
 checks=[];errors=[]
 with sync_playwright() as p:
@@ -40,6 +40,7 @@ with sync_playwright() as p:
  c.route('**/*',route);page=c.new_page();page.on('pageerror',lambda e:(errors.append(str(e)),print('PAGE ERROR',str(e),flush=True)));page.goto(base+'/wire-book.html#/sportsbook',wait_until='domcontentloaded')
  page.evaluate('''async()=>{document.getElementById('welcome').classList.add('hidden');document.getElementById('splash')?.remove();document.getElementById('whoami-name').textContent='Review';(await import('/js/season-nav.js')).mountSeasonNavigation();const motion=await import('/js/ui-motion.js');motion.startUiMotion();motion.mountPageMotion(document.getElementById('view'));window.bookPage=await import('/js/pages/sportsbook.js');await bookPage.render(document.getElementById('view'));}''')
  page.wait_for_selector('.sb-masthead',timeout=10000);page.evaluate('document.fonts.ready')
+ page.evaluate('''()=>{window.confirmations=[];new MutationObserver(rs=>{for(const r of rs)for(const n of r.addedNodes)if(n.matches?.('.cabinet-confirm'))confirmations.push(n.className)}).observe(document.body,{childList:true})}''')
  for mode in ['light','dark']:
   page.evaluate("async mode=>(await import('/js/theme.js')).pinMode(mode)",mode)
   for width in [320,390,430]:
@@ -94,6 +95,20 @@ with sync_playwright() as p:
    assert prices and all(p['aligned'] and p['equal'] and p['targets'] and p['names'] for p in prices),(mode,width,'stacked board alignment and single-line names with full titles',prices)
    assert page.locator('.sb-masthead').evaluate('e=>{const r=e.getBoundingClientRect(),c=e.querySelector("#sb-claim").getBoundingClientRect();return c.left>=r.left&&c.right<=r.right&&c.bottom<=r.bottom}')
    checks.append({'mode':mode,'width':width,'activeFantasyChoices':4,'retiredPropsHidden':True,'pickem':True,'boardColumns':True})
+ # Actual Pick'em handlers: selection/failed persistence never celebrate.
+ page.locator('[data-sb-view="pickem"]').click()
+ page.locator('[data-pickem-game]').nth(0).locator('[data-pickem-team]').first.click()
+ page.locator('[data-pickem-game]').nth(1).locator('[data-pickem-team]').first.click()
+ page.locator('#pickem-total').fill('47')
+ page.evaluate('bookFixture.allowPickSave=true;bookFixture.failPickSave=true')
+ page.locator('#pickem-save').click();page.wait_for_function('document.querySelector("#pickem-save").disabled===false')
+ assert page.evaluate('confirmations.length')==0,'Failed picks celebrated'
+ page.evaluate('bookFixture.failPickSave=false');page.locator('#pickem-save').click()
+ page.wait_for_function('confirmations.length===1')
+ assert page.evaluate('confirmations[0].includes("is-saved")')
+ page.wait_for_timeout(650);assert page.locator('.cabinet-confirm').count()==0
+ page.evaluate('confirmations=[]')
+ page.locator('[data-sb-view="markets"]').click();page.evaluate('scrollTo(0,0)')
  page.emulate_media(reduced_motion='reduce');page.locator('[data-sb-view="pickem"]').click();page.wait_for_timeout(100)
  assert page.locator('#sb-pickem-panel').evaluate('e=>!e.getAnimations({subtree:true}).some(a=>a.playState==="running")')
  page.emulate_media(reduced_motion='no-preference')
@@ -105,12 +120,16 @@ with sync_playwright() as p:
  page.evaluate('bookFixture.allowClaims=true;bookFixture.failClaim=true');page.locator('#sb-claim').click()
  page.wait_for_function('document.querySelector("#sb-claim")?.disabled===false')
  assert page.locator('#sb-claim').inner_text()=='Claim 50 SIN'
+ assert page.evaluate('confirmations.length')==0,'Failed claim celebrated'
  page.evaluate('bookFixture.failClaim=false;bookFixture.holdClaim=true');page.locator('#sb-claim').click()
  assert page.locator('#sb-claim').is_disabled() and page.locator('#sb-claim').inner_text()=='Claiming…'
  page.locator('#sb-claim').dispatch_event('click');assert page.evaluate('bookFixture.claimAttempts')==2
+ assert page.evaluate('confirmations.length')==0,'Pending claim celebrated'
  page.evaluate('bookFixture.releaseClaim()');page.wait_for_function('document.querySelector("[data-book-balance]")?.textContent==="470"')
+ page.wait_for_function('confirmations.length===1');assert page.evaluate('confirmations[0].includes("is-coin")')
  assert page.locator('#sb-claim').count()==0 and 'Next 50 SIN' in page.locator('.sb-bankroll').inner_text()
  page.screenshot(path=str(OUT/'dark-claim-complete.png'))
+ page.wait_for_timeout(900);assert page.locator('.cabinet-confirm').count()==0
  page.evaluate('''async()=>{bookFixture.wallet.claimable=50;bookFixture.wallet.claimable_days=1;await bookPage.render(document.getElementById('view'))}''')
  page.locator('#sb-claim').click();page.wait_for_function('bookFixture.claimAttempts===3')
  page.evaluate('''()=>{bookPage.leave();document.getElementById('view').innerHTML='<h1>Other page</h1>';bookFixture.releaseClaim()}''');page.wait_for_timeout(200)
@@ -123,4 +142,4 @@ with sync_playwright() as p:
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   page.screenshot(path=str(OUT/f'{mode}-loading.png'))
  assert not errors,errors;b.close()
-server.shutdown();result={'layouts':checks,'slip':True,'enlargedText':True,'errors':errors,'writes':[],'claimTapChecks':12,'mockClaimRetry':True,'mockClaimSingleFlight':True,'mockServerBalance':470,'lateClaimKeepsDestination':True,'reducedMotion':True,'rapidTabsSettle':True,'loadingLayout':True};(OUT/'checks.json').write_text(json.dumps(result,indent=2));print(json.dumps(result))
+server.shutdown();result={'layouts':checks,'slip':True,'enlargedText':True,'errors':errors,'writes':[],'claimTapChecks':12,'successfulActionsOnly':True,'pickSaveRetry':True,'mockClaimRetry':True,'mockClaimSingleFlight':True,'mockServerBalance':470,'lateClaimKeepsDestination':True,'reducedMotion':True,'rapidTabsSettle':True,'loadingLayout':True};(OUT/'checks.json').write_text(json.dumps(result,indent=2));print(json.dumps(result))
