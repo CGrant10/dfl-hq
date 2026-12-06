@@ -1,0 +1,15 @@
+/* Keep existing proportions; give content and controls their own room. */
+#view.view[data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.ta-page-head) { min-width:0; flex-wrap:wrap; gap:8px 12px; }
+#view.view[data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.ta-page-head)>div { min-width:0; max-width:100%; }
+#view.view[data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.ta-page-head) h1 { min-width:0; max-width:100%; text-wrap:balance; }
+#view.view[data-route] :is(.page-head,.utility-head,.notification-head,.tb-head-row,.ta-page-head)>:is(button,a) { flex-shrink:0; max-width:100%; }
+:is(#view.view,#more,dialog) :is(.btn,.linkbtn):has(>.ico,>.ico-sm) { display:inline-flex; align-items:center; justify-content:center; gap:8px; max-width:100%; line-height:1.4; }
+:is(#view.view,#more,dialog) :is(.btn,.linkbtn)>:is(.ico,.ico-sm) { flex:none; margin:0; }
+/* Decorative arrows live outside the scroll viewport. Tab text never runs
+   beneath a chevron, and the selected indicator still belongs to its tab. */
+[data-tab-cue-rail] { box-sizing:border-box; width:calc(100% - 36px)!important; max-width:calc(100% - 36px); margin-inline:18px!important; }
+.dfl-scroll-cue { width:14px; font-size:20px; background:var(--bg); }
+.dfl-scroll-cue[data-side="start"] { background:var(--bg); }
+/* Full-bleed Home and Clubhouse own their inner gutters. Other pages keep
+   the shared 16px inset and respect a landscape display cutout. */
+#view.view[data-route]:not([data-route="home"]):not([data-route="clubhouse"]):not([data-route="arena"]):not([data-route="arena-beta"]):not([data-route="arena-viewer"]):not([data-route="broadcast"]) { padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right)); }

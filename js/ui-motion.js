@@ -305,7 +305,9 @@ export function mountPageMotion(root) {
   }
   return () => {
     receipts.stop();
-    stopScrollCues();
+    // The router captures scroll memory after teardown; retain rail widths
+    // until that snapshot so the browser cannot clamp a saved horizontal offset.
+    stopScrollCues({preserveLayout:true});
     stopSwipe();
     stopped = true; cancelAnimationFrame(frame); observer.disconnect(); resize.disconnect(); cancelUiMotion(root);
     root.removeEventListener('keydown', keydown, true);
