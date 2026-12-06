@@ -4334,3 +4334,21 @@ badges), including 99%, >99% and 100%. Screenshots opened and inspected; no
 number/ring or label collision and no horizontal overflow. Existing odds and
 navigation are unchanged. Theme/release/type/name checks and build passed.
 Evidence: `/workspace/dfl-ring-1637/`; physical Safari remains unverified.
+
+## 1.638.0 · Trade workspace reading system
+
+Preserved the Bungee/Chakra arcade direction, Medicine Wheel Dark/Light defaults
+and aliases, player/NFL colors and semantic grades. The new grouping uses
+`--cabinet-surface`, `--bg`, `--line-soft`, shared ink and existing accents;
+no gray replacement panels, new palette literals or theme entries were added.
+
+Inspected Light/Dark filters, larger type, offer cards and manual results.
+Actual compiled Trade passed 320/390px in both modes without detected page-edge
+or control-content violations. Protected-player choices, selected position
+buttons, keyboard focus, native selectors, offer actions and comparisons were
+reviewed through real handlers with isolated data. Tests: 116 filter/protection,
+112 offer reading, 100 manual editing and 152 final offer-board browser checks.
+Normal/200% text, mobile/tablet, motion off, reduced motion, Back and three-team
+routing were covered. Full suite 2,854; final trade suite 416; theme/release/type/
+name checks and production bundle passed. Evidence and physical-device limits:
+`design-qa.md` and `/workspace/dfl-trade-reading-1638/`.
