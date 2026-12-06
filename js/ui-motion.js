@@ -73,7 +73,7 @@ export function mountPressFeedback(doc=document,win=window) {
   let press=null;
   const release=()=>{if(press)delete press.node.dataset.uiPressed;press=null;};
   const action=target=>{
-    const node=target?.closest?.('button,a.btn,a.linkbtn,summary');
+    const node=target?.closest?.('button,a.btn,a.linkbtn,a.home-lineup-primary,summary');
     return node?.closest('.view,dialog,#more,.replay-dock')&&!node.matches(':disabled,[aria-disabled="true"],[role="tab"],[data-no-press]')&&!node.closest('[data-ui-rail],[inert]')&&canPlay(node)?node:null;
   };
   const down=event=>{

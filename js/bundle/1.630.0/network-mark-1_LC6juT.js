@@ -1,1 +1,0 @@
-import{Lr as e}from"./app-core-YRHd5pFP.js";function t(t){return`<span class="dfl-network-mark"><b>DFL</b><span>${e(t)}</span><i aria-hidden="true"></i></span>`}export{t};

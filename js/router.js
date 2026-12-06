@@ -18,6 +18,7 @@ import { captureView, restoreView, readViewMemory, writeViewMemory } from './vie
 import { getMemberId } from './members.js';
 import { mountRouteWarmup } from './performance-policy.js';
 import { mountPageMotion } from './ui-motion.js';
+import {mountCabinetPage} from './cabinet-page.js';
 import { syncTabIndicator, mountNavHighlight } from './nav-highlight.js';
 import { routePlaceholder } from './route-placeholder.js';
 import { beginRouteGlide } from './route-motion.js';
@@ -233,6 +234,7 @@ function spectatorArenaLinks(view, name) {
 
 let renderEpoch = 0;
 let stopPageMotion = () => {};
+let stopCabinetPage = () => {};
 let stopRecovery = () => {};
 let mountedHash = '', mountedMember = null, stopRestore = () => {};
 let announcedReady = false;
@@ -304,6 +306,7 @@ async function renderRoutePage({ retry = false, visit } = {}) {
   const routeGlide = beginRouteGlide(previousView.dataset.route, name);
   stopRestore();
   stopPageMotion();
+  stopCabinetPage();
   stopRecovery();
   if (mountedHash && !previousView.dataset.routeFailed && !previousView.classList.contains('is-route-loading')) {
     const snapshot=captureView(previousView);
@@ -415,6 +418,8 @@ async function renderRoutePage({ retry = false, visit } = {}) {
   const recovery=mountConnectionRecovery({root:view,active:()=>isCurrent()&&getMemberId()===renderedMember,
     failed:()=>view.dataset.routeFailed==='true',retry:()=>renderRoute({retry:true})});
   stopRecovery=()=>recovery.stop();
+  // Shared surfaces must settle before restoring a Back/refresh scroll offset.
+  stopCabinetPage = mountCabinetPage(view);
   const legacyRestore=restoring;
   window.scrollTo({top:restoreMemory?.y??(legacyRestore?Number(view.dataset.restoreScrollY)||0:0),behavior:'instant'});
   const focusPost=view.querySelector("[data-wall-focus],[data-route-focus]");
