@@ -1,3 +1,4 @@
+import {confirmCabinetAction} from '../cabinet-feedback.js';
 import {readPlayoffOffer} from '../trade-playoff-link.js';
 import {applyTradeOptions,tradeOptionsMarkup} from '../trade-search-options.js';
 import {readTradeWatch,writeTradeWatch,tradeWatchMarkup,tradeWatchSearch} from '../trade-watchlist.js';
@@ -624,6 +625,7 @@ function page(data, tradeAlerts = []) {
           if(adding&&watch.targets.length>=12){toast('12 targets saved. Remove one first.',true);return;}
           const targets=adding?[...watch.targets,id]:watch.targets.filter(value=>value!==id);
           if(!writeTradeWatch(me?.id,data.projectionSeason,selectedId,{...watch,targets})){toast('Could not save targets on this device.',true);return;}
+          if(adding)confirmCabinetAction(watchButton,{kind:'target'});
           watchOpen=true;paintWatch();body.querySelector('[data-tw-search]')?.focus({preventScroll:true});toast(adding?'Target saved on this device':'Target removed');return;
         }
 

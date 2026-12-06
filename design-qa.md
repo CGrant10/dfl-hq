@@ -1,92 +1,73 @@
-# Cabinet finish and two-frame sideline motion · 1.632.0
+# Cabinet actions, sideline homes and connected profiles · 1.633.0
 
-The user approved shared panel styling, disciplined typography, tactile buttons,
-cohesive scoreboards and small useful arcade details. Broadcast redesign (#2)
-was explicitly declined. The selected Clean Cabinet Bungee/Chakra direction is
-preserved. This release adds short football idle actions while a page is still.
+The approved five-part arcade polish continues the selected Bungee/Chakra Clean
+Cabinet direction. Existing broadcast layouts/content, scroll behavior, avatars,
+trade values, bets and account calculations remain unchanged.
 
-## Current-run evidence and findings
+## Delivered
 
-Screens were captured and opened before implementation, then captured and opened
-afterward. Evidence: `/workspace/dfl-cabinet-life-1632/`. Actual compiled app,
-390×844 CSS viewport, deviceScaleFactor 1; no device chrome recreation or density
-normalization. Before: `before/390-light-{home,clubhouse,trade,sportsbook}.png`.
-After: `final-390/`, `final-core/`, `final-trade/`, `after-320/`, and `large/`.
-Side-by-side comparisons: `home-comparison.png`, `clubhouse-comparison.png`,
-`sportsbook-comparison.png`. These are implementation comparisons, not a claim
-that live scores and provider data remained identical between captures.
-
-1. Home — passed. The selected readable arcade hierarchy remains. Next move is
-   compact with one action beside its headline. Major panels share a restrained
-   warm theme surface and a single perimeter treatment. Ordinary rows retain
-   spacing instead of extra rules. Broadcast layout, content generation, image
-   composition and transport are unchanged.
-2. Clubhouse — passed. Matchup numbers share the cabinet display style while
-   player names, scores and metadata retain compact readable type. Existing
-   responsive wide-score sizing is inherited. The section tabs remain on one
-   horizontal rail on narrow phones instead of dropping Recap onto another row.
-   Team imagery, swipes, selection motion and player interactions remain intact.
-3. Trades — passed. Generated-offer/receipt surfaces and upright arcade verdicts
-   use the shared finish. Filters and capabilities remain visible and functional.
-   The existing native open-state stamp is upgraded to a finite 320ms animation
-   without a retained rotated fill or a competing click controller. A tight
-   heading can omit idle artwork when there is insufficient space; controls and
-   names take priority. No trade values, routing or verdict calculations changed.
-4. Sportsbook — passed. Bankroll and numbers follow the same display/reading
-   roles. The referee sprite sits in measured free column-header space. Existing
-   claim/retry, fantasy markets, pick'em, slip and navigation remain usable.
-
-## Idle artwork and lifecycle
-
-Original art: `/workspace/generated_images/exec-a9898a90-a846-450e-958c-148a28dbb8ec.png`.
-Packaged asset: `assets/arcade-sideline-idle.webp` (56,530 bytes), two columns /
-four rows. Each 128px frame preserves the complete figure and registers feet at
-baseline 124. Poses: quarterback ball flip, lineman stance shift, coach gesture,
-referee whistle. These are decorative sideline characters, not member avatars.
-
-The first action waits for page idle (default 3.2 seconds); three two-frame
-cycles take 1.56 seconds, followed by a 10-second rest. One action runs at a time.
-Home can reserve up to three distinct section slots; other pages use one. Text,
-scores, rows and targets stay fixed. Placement measures actual text and controls,
-skips hidden/tight headings, and recalculates on layout/content changes. It does
-not introduce parallax, scroll reveals, a floating overlay or animation driven
-by scrolling. Intersection visibility excludes fixed top/bottom app chrome.
-
-Pointer, keyboard and wheel interaction pause the action. Focused forms, native
-modals, the More sheet, hidden/offscreen pages, reduced motion and Motion Off
-hold or clear animation work. Route teardown cancels timers/animations, removes
-sprites, disconnects observers and releases event listeners. No game polling or
-new provider calls were added. The app bundle remains 96 modules, with three
-startup modules and four Home modules. The single sprite atlas is shared/cached.
+- Measured header actors have a small raster turf base. True empty trade-target
+  and trending-pick collections get an original two-pose bench scene. Error and
+  unavailable-data states retain their existing recovery actions. All actors
+  share the existing finite idle controller: one plays at a time, then rests.
+- The compact hierarchy and warm panel surface extend to scoreboard loading
+  placeholders. Placeholder geometry never invents a score or progress count.
+- Positive confirmed SIN claims flip an original football coin. Successfully
+  persisted Pick'em cards and locally saved trade targets get a short check
+  stamp. Failed, pending, duplicate, zero-credit and rejected operations do not
+  trigger a success effect. Existing actual-result toasts remain authoritative.
+- Profile navigation connects the selected real team portrait with its profile
+  portrait. Back can reverse that connection without changing scroll handling.
+  Unsupported, reduced-motion, disabled-motion and offscreen cases navigate
+  normally. Rapid navigation, resize and preference changes release snapshots.
+  Only the portrait participates; the navigation bar does not cross-fade.
+- Printed bet-slip sharing opens more promptly from its existing origin and
+  reveals the first prepared canvas once. Existing close, retry, export, focus
+  restoration and route cancellation remain in place.
 
 ## Validation
 
-- Full unit suite: 338 files / 2,844 tests passed.
-- Build, typecheck, names, theme-color checks, release agreement and diff checks.
-- 77 new page-idle/button/receipt checks, 320/390px, Light/Dark: two actual frames,
-  finite rest, stable geometry, interaction/modal/offscreen pauses, reduced
-  motion, disabled motion, teardown, completed-matchup referee, button feedback
-  and an unchanged factual receipt verdict.
-- 77 prior Cabinet motion checks pass: champion salute, verified touchdown dash,
-  navigation hop, rapid reversal, static/reduced-motion and finite cleanup.
-- Broadcast remains independently verified: 96 normal / 60 enlarged layouts,
-  all daily sayings, readable bounds, stable height and correct destinations.
-  No broadcast contains the new panel markers or page-idle artwork.
-- Actual compiled pages in both themes at 320/390: Home, Clubhouse, Trades,
-  Sportsbook, Analyzer, Profile, History and Rules. The final 390px sweep checks
-  background refresh, exact Back scroll restoration and fresh-page defaults.
-  Shared surfaces now settle before restoration; the caught offset shift is fixed.
-- Enlarged 200% root text at 320px: Clubhouse, Trades and Sportsbook pass without
-  horizontal page overflow or browser exceptions. Sportsbook isolated checks
-  cover 12 layouts plus claim/retry/single-flight, slip, large text and rapid tabs.
-- Provider writes/notifications were blocked during read-only app reviews.
+Evidence: `/workspace/dfl-cabinet-actions-1633/`.
 
-## Limits and follow-up
+- `pnpm themes`, `pnpm release:check`, `pnpm typecheck`, `pnpm names`,
+  authored-source `git diff --check`: passed (generated bundle excluded).
+  The generated Supabase Realtime worker literal retains upstream trailing
+  spaces; it is not rewritten after hashing.
+- Full Vitest suite: 339 files / 2,852 tests passed. After the final profile
+  snapshot cleanup change, 21 related profile/matchup/archive tests passed.
+- Production build: 96 application modules; startup remains 3, Home remains 4.
+- Shared action/bench/loading/profile browser review: 61 checks passed, Light
+  and Dark, 320/390px, enlarged empty-state type, finite cleanup, single active
+  confirmation, zero/invalid claim rejection, motion preferences, real portrait
+  connection and settled scroll position. A check caught a parent animation
+  canceling the coin's frame animation; ordering was corrected and rechecked.
+- Existing shared idle/press/native receipt review: 77 checks passed. No actor
+  appears in broadcast content; score/name geometry remains unchanged.
+- Actual Sportsbook fixture: 12 Light/Dark phone layouts, enlarged type, failed
+  and held claim, single flight, actual credited balance, late-route response,
+  failed/successful Pick'em persistence, modal/tab/Back behavior passed. All
+  account mutations were isolated local mocks, never league writes.
+- Share preview/export review: 83 checks passed, including ten-pick slip, pending
+  result, missing portrait, retry, native-share gesture and 44px settled targets.
+- Broadcast regression: 96 normal and 60 enlarged layouts passed, along with
+  one-pass/replay and reduced-motion behavior. Broadcast code was not changed.
+- Actual compiled app: Home, Clubhouse, Trade, Sportsbook and Profile, both
+  themes at 390px: no horizontal/metric overflow or browser exceptions. Back,
+  fresh entry, rapid tab reversal and Sportsbook refresh state passed.
+- Update handoff: Light current updater / Dark legacy updater passed; actual
+  install portions were 2.04s / 1.37s on this machine, excluding deliberate
+  fixture render delay. No stale frames; contrast minimum 5.88:1.
 
-No P0/P1/P2 findings remain in this scope. Physical Safari frame pacing and
-measured device battery usage remain unverified. Idle art is intentionally
-omitted when a header has no safe room (P3 placement follow-up). The previously
-documented Arena two-racer result containment/browser-harness limitation remains
-outside this change; the race/result renderer is not modified.
+Inspected screenshots include actual compiled Light Trade/Dark Clubhouse,
+Light/Dark bench and scoreboard loading, coin frame, and Sportsbook successful
+claim. Bench/coin sources are original generated transparent raster art;
+registered equal atlas cells and a turf crop were packaged as small WebP assets.
 
-final result: passed
+## Limits
+
+Browser checks use Chromium emulating mobile CSS viewports, not physical Safari
+or Android hardware. Battery use and physical frame rates remain unmeasured.
+Connected portraits require native View Transitions and visible source/target
+art; ordinary navigation is the intentional fallback. Tight headers may omit
+optional decorative sprites rather than overlap controls. Existing NFL/provider
+latency, trade valuations and known unrelated Arena issues are outside this pass.

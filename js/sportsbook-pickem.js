@@ -1,3 +1,4 @@
+import {confirmCabinetAction} from './cabinet-feedback.js';
 import {teamLogo} from './nfl-teams.js';
 import {pickemSideLine,pickemWeather,pickemTeamCode} from './pickem-game-context.js';
 import { db } from "./supabase.js";
@@ -73,7 +74,7 @@ export function wirePickem(host,board,refresh){
     button.disabled=true;if(status)status.textContent="Locking your card…";
     const{error}=await db().rpc("pickem_save_entry",{target_season:Number(board.season),target_week:Number(board.week),picks,tiebreak_total:total});
     if(error){button.disabled=false;if(status)status.textContent=error.message;return}
-    toast("Pick'em card locked");await refresh();
+    confirmCabinetAction(button,{kind:"pick"});toast("Pick'em card locked");await refresh();
   });
 }
 

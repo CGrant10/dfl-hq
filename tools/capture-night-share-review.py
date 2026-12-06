@@ -66,6 +66,8 @@ with sync_playwright() as p:
    page.click('#open');page.wait_for_selector('.dfl-share-preview canvas');check(tag+' defaults to chosen Night Game',page.locator('.dfl-share-preview canvas').get_attribute('data-share-style')=='photo');check(tag+' artwork/font ready and photo clear of text',bounds(page,'.dfl-share-preview canvas') and page.locator('.dfl-share-preview canvas').evaluate('c=>c.shareLayoutFacts.artwork'))
 
    check(tag+' no horizontal overflow',page.evaluate('document.documentElement.scrollWidth<=innerWidth') and page.locator('.dfl-share-preview').evaluate('d=>d.scrollWidth<=d.clientWidth'))
+   # Measure settled touch targets, not the transient sheet scale on entry.
+   page.wait_for_function('!document.querySelector(".dfl-share-preview").getAnimations().some(a=>a.playState==="running")')
    check(tag+' controls keep 44px touch height',page.locator('.dfl-share-preview').evaluate('d=>[...d.querySelectorAll("button,select")].filter(e=>e.getClientRects().length).every(e=>e.getBoundingClientRect().height>=44)'))
    page.screenshot(path=str(OUT/f'preview-{tag}.png'))
    page.click('[data-share-send]');check(tag+' native share remains in the user gesture',page.evaluate('shareCalls.length===1&&shareCalls[0].active&&shareCalls[0].file.endsWith(".png")'));page.click('[data-share-save]');check(tag+' save remains available',page.evaluate('saved.length===1&&saved[0].endsWith(".png")'))

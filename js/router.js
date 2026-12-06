@@ -1,3 +1,5 @@
+import {mountProfileRouteMotion,renderWithProfileMotion} from './profile-route-motion.js';
+import {clearCabinetFeedback} from './cabinet-feedback.js';
 import {mountMatchupRouteMotion,renderWithMatchupMotion} from './matchup-route-motion.js';
 import {mountArchiveRouteMotion,renderWithArchiveMotion} from './archive-route-motion.js';
 import {mountTradeReceiptMotion,renderWithTradeReceiptMotion} from './trade-receipt-motion.js';
@@ -294,7 +296,7 @@ const setRouteCanvas = color => {
 export async function renderRoute(options={}){
  const visit=(routeHistory||=createRouteHistory()).visit({fresh:options.fresh===true,refresh:options.type!=='hashchange'});
  const previous=document.getElementById('view'),hash=location.hash,context={back:visit.kind==='back',visitId:visit.id};
- return renderWithMatchupMotion(()=>renderWithArchiveMotion(()=>renderWithTradeReceiptMotion(()=>renderRoutePage({...options,visit}),previous,hash,context),previous,hash,context),previous,hash);
+ return renderWithProfileMotion(()=>renderWithMatchupMotion(()=>renderWithArchiveMotion(()=>renderWithTradeReceiptMotion(()=>renderRoutePage({...options,visit}),previous,hash,context),previous,hash,context),previous,hash),previous,hash,context);
 }
 async function renderRoutePage({ retry = false, visit } = {}) {
   const routeStarted = performance.now();
@@ -307,6 +309,7 @@ async function renderRoutePage({ retry = false, visit } = {}) {
   stopRestore();
   stopPageMotion();
   stopCabinetPage();
+  clearCabinetFeedback();
   stopRecovery();
   if (mountedHash && !previousView.dataset.routeFailed && !previousView.classList.contains('is-route-loading')) {
     const snapshot=captureView(previousView);
@@ -449,6 +452,7 @@ async function renderRoutePage({ retry = false, visit } = {}) {
 
 let lastAnimated = null;
 export function startRouter() {
+  mountProfileRouteMotion();
   mountMatchupRouteMotion();
   mountArchiveRouteMotion();
   mountTradeReceiptMotion();
