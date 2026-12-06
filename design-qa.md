@@ -54,3 +54,16 @@ Physical landscape cutout insets and battery/frame-rate measurements were not
 available. Intentional horizontally scrolling rails can show part of the next
 label; their arrows now have separate space and do not paint over that label.
 Long team/player names retain the requested single-line ellipsis behavior.
+
+## 1.636.0 · Tab-arrow alignment after page entrance
+
+The live resize/navigation check caught a History rail entering with a finite
+CSS transform after its arrow coordinates were first measured. The controller
+now remeasures once each finite rail animation completes or cancels. No animation
+loop or scroll-driven effect was added. Browser coverage includes a 440ms rail
+entrance and requires the arrow to settle within 1px of its row.
+
+Final related suite: 8 files / 62 tests passed. The extended mobile control
+review passes 73 checks in both themes across 320/390/430px, including entrance
+settling, 200% text, resize and preserved Back geometry. Release/theme/type/name
+checks and production bundle pass, retaining 3 startup / 4 Home modules.

@@ -4321,3 +4321,6 @@ painted over labels. Existing full-bleed layouts retain their inner insets.
 Related tests pass 62 cases across 8 files; theme/release/type/name checks and
 production bundle pass. Evidence and physical-device limits: `design-qa.md`
 and `/workspace/dfl-spacing-1635/`.
+
+1.636.0 alignment follow-up: remeasure tab arrows after a finite rail entrance;
+no palette, typography or static layout changes.
