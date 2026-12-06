@@ -1,7 +1,7 @@
 const strips='#hist-tabs,#year-picker,.ta-jump,.tabs.tabscroll,.home-week-tabs,.home-position-tabs,.sb-tabs,.sb-product-tabs,.td-entry-actions,.page-activity-tabs';
 export function mountTabScrollCues(root) {
   let frame=0,stopped=false;
-  const states=new Map(),originalPosition=root.style.position;
+  const settling=new WeakSet(),states=new Map(),originalPosition=root.style.position;
   if(getComputedStyle(root).position==='static')root.style.position='relative';
   const schedule=()=>{if(!stopped&&!frame)frame=requestAnimationFrame(sync);};
   const resize=new ResizeObserver(schedule);resize.observe(root);
@@ -10,6 +10,12 @@ export function mountTabScrollCues(root) {
     const bars=new Set(root.querySelectorAll(strips));
     for(const [bar,state]of states)if(!bars.has(bar)){resize.unobserve(bar);bar.removeAttribute('data-tab-cue-rail');state.start.remove();state.end.remove();states.delete(bar);}
     for(const bar of bars){
+      // A finite page entrance can move a rail without resizing it. Re-measure
+      // once it settles; arrows live outside the animated rail itself.
+      for(const animation of bar.getAnimations?.()||[]){
+        if(settling.has(animation)||animation.effect?.getTiming().iterations===Infinity)continue;
+        settling.add(animation);animation.finished.then(schedule,schedule);
+      }
       let state=states.get(bar);
       if(!state){
         state={};
