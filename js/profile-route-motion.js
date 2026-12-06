@@ -17,6 +17,7 @@ export async function renderWithProfileMotion(render,previous,nextHash,{back=fal
  const interrupted=!!active,token=++sequence;cancel();const selected=intent;intent=null;
  const entering=selected&&selected.hash===nextHash&&performance.now()-selected.at<1500;
  const returning=back&&connection&&previous?.dataset.route==='profile'&&nextHash===connection.from;
+ if(!returning&&nextHash.split('?')[0]==='#/profile')connection=null;
  const source=entering?selected.mark:returning?previous.querySelector('.ph-team-mark'):null;
  if(!entering&&!returning||interrupted||!allowed()||!document.startViewTransition||!visible(source))return render();
  if(entering)connection={hash:selected.hash,from:selected.from};
@@ -25,7 +26,7 @@ export async function renderWithProfileMotion(render,previous,nextHash,{back=fal
  const cleanup=()=>{if(cleaned)return;cleaned=true;for(const[n,value]of styles)n.style.viewTransitionName=value;if(document.documentElement.dataset.profileTransition===String(token))delete document.documentElement.dataset.profileTransition;if(active?.cleanup===cleanup)active=null};mark(source);
  try{
   transition=document.startViewTransition(async()=>{
-   invoked=true;if(token!==sequence||location.hash!==nextHash){transition?.skipTransition();return}await render();if(token!==sequence||location.hash!==nextHash)return;
+   invoked=true;if(token!==sequence||location.hash!==nextHash){transition?.skipTransition();return}await render();if(cleaned||token!==sequence||location.hash!==nextHash)return;
    const root=document.getElementById('view'),target=entering?root?.querySelector('.ph-team-mark'):markFor([...root?.querySelectorAll('a[href]')||[]].find(a=>a.getAttribute('href')===connection.hash));
    if(!visible(target)){transition?.skipTransition();return}mark(target);target.getBoundingClientRect();
   });active={transition,cleanup};transition.ready.catch(()=>{});await transition.updateCallbackDone;

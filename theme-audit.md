@@ -4300,3 +4300,6 @@ suite: 2,852 tests; final related profile/matchup/archive rerun: 21 passed.
 Screenshots were opened and inspected. Evidence and precise limits are recorded
 in `design-qa.md` and `/workspace/dfl-cabinet-actions-1633/`. Physical Safari,
 physical battery use and frame-rate measurements remain unverified.
+
+1.634.0 follow-up: guarded profile snapshot assignment after an interrupted slow
+render. No theme or layout changes; the 1.633.0 mobile visual evidence applies.
