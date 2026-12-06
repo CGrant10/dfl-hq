@@ -428,12 +428,12 @@ function ticketMarkup(result, teamA, teamB, pool, sendA, sendB) {
 
     <div class="td-cols">
       <section class="td-col" aria-label="You send">
-        <header class="td-package-head"><small>You send</small><strong>${esc(teamName(teamA))}</strong></header>
+        <header class="td-package-head"><small>You send</small><strong data-ui-name title="${esc(teamName(teamA))}">${esc(teamName(teamA))}</strong></header>
         ${packageRows(sendA, pool, 0)}
         <div class="td-total"><small>Value out</small><b>${Math.round(num(result.valueToB))}</b></div>
       </section>
       <section class="td-col" aria-label="You receive">
-        <header class="td-package-head"><small>You receive</small><strong>${esc(teamName(teamB))}</strong></header>
+        <header class="td-package-head"><small>You receive</small><strong data-ui-name title="${esc(teamName(teamB))}">${esc(teamName(teamB))}</strong></header>
         ${packageRows(sendB, pool, 1)}
         <div class="td-total"><small>Value in</small><b class="td-in">${Math.round(num(result.valueToA))}</b></div>
       </section>
