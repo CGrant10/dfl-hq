@@ -71,3 +71,13 @@ Connected portraits require native View Transitions and visible source/target
 art; ordinary navigation is the intentional fallback. Tight headers may omit
 optional decorative sprites rather than overlap controls. Existing NFL/provider
 latency, trade valuations and known unrelated Arena issues are outside this pass.
+
+## 1.634.0 · Final interrupted-render cleanup
+
+A resize during a slow profile render now prevents assigning the destination
+snapshot name after cleanup has already run. A delayed-render regression test
+checks both portraits and the root marker. This is a narrow follow-up to the
+validated 1.633.0 visual pass; no layout, artwork or action behavior changed.
+
+The final related motion suite passes 22 tests. Release/theme/type/name checks
+and the 1.634.0 production build passed (96 modules, 3 startup / 4 Home).
