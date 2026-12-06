@@ -12549,7 +12549,7 @@ body { font-weight:400; }
 #view.view[data-route="home"] #home-wrap[data-home-studio] .home-week-focus { min-height:64px; }
 #view.view[data-route="home"] #home-wrap[data-home-studio] .home-lineup-primary { border-color:transparent; border-radius:6px; box-shadow:none; font-weight:600; }
 #view.view[data-route="home"] #home-wrap[data-home-studio] .home-playoff-race>a { border-left:0; padding:8px 0; min-height:64px; }
-#view.view[data-route="home"] #home-wrap[data-home-studio] .home-playoff-chance>strong { font-size:1.375rem; font-weight:650; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-playoff-chance>strong { font-size:1rem; font-weight:650; }
 #view.view[data-route="home"] #home-wrap[data-home-studio] :is(.home-week-desk,.home-league-desk,[data-page-detail="home-week"],[data-page-detail="home-week"]>summary) { border-block:0; }
 
 /* Real photos and status colors supply identity; everyday surfaces stay plain. */
