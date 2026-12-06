@@ -67,3 +67,20 @@ Final related suite: 8 files / 62 tests passed. The extended mobile control
 review passes 73 checks in both themes across 320/390/430px, including entrance
 settling, 200% text, resize and preserved Back geometry. Release/theme/type/name
 checks and production bundle pass, retaining 3 startup / 4 Home modules.
+
+## 1.637.0 · Playoff-percentage ring breathing room
+
+The Home playoff badge was 48px wide while its narrow-screen grid column was
+only 44px; a later shared rule also enlarged the ordinary percentage to 22px.
+The ring now uses a shared 3.5rem dimension (56px at default text size) for both
+its circle and its grid column. Percentage type is 1rem, with the existing
+smaller four-character treatment retained. Both circle and type scale with
+larger text. No odds, scenarios, navigation targets or artwork changed.
+
+Reviewed the actual Home card renderer with all eight labels (unknown, 0%, <1%,
+9%, 50%, 99%, >99%, 100%) at 320/390px in Light/Dark with normal/200% text: 64
+rendered badges, no number/ring crowding, label collision or page overflow.
+Screenshots opened and inspected; evidence `/workspace/dfl-ring-1637/`.
+Theme/release/type/name checks and production build passed; 96 modules, with
+unchanged 3 startup / 4 Home modules. This narrow CSS correction does not change
+animation or data behavior. Physical-device testing remains unverified.

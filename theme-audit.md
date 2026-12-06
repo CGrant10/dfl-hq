@@ -4324,3 +4324,13 @@ and `/workspace/dfl-spacing-1635/`.
 
 1.636.0 alignment follow-up: remeasure tab arrows after a finite rail entrance;
 no palette, typography or static layout changes.
+
+## 1.637.0 · Home playoff ring spacing
+
+Enlarged the ring and matching grid column together, balanced the percentage
+size, and retained the existing theme-driven accent and artwork. Checked all
+eight percentage formats in Light/Dark at 320/390px and normal/200% text (64
+badges), including 99%, >99% and 100%. Screenshots opened and inspected; no
+number/ring or label collision and no horizontal overflow. Existing odds and
+navigation are unchanged. Theme/release/type/name checks and build passed.
+Evidence: `/workspace/dfl-ring-1637/`; physical Safari remains unverified.
