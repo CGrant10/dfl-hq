@@ -1,86 +1,56 @@
-# Cabinet actions, sideline homes and connected profiles · 1.633.0
+# Mobile spacing polish · 1.635.0
 
-The approved five-part arcade polish continues the selected Bungee/Chakra Clean
-Cabinet direction. Existing broadcast layouts/content, scroll behavior, avatars,
-trade values, bets and account calculations remain unchanged.
+The requested scope is spacing and containment while preserving the selected
+Clean Cabinet arcade look, existing layouts and features. No broadcast redesign,
+new subtext, scroll effects, account mutations or trade-value changes.
 
-## Delivered
+## Findings and changes
 
-- Measured header actors have a small raster turf base. True empty trade-target
-  and trending-pick collections get an original two-pose bench scene. Error and
-  unavailable-data states retain their existing recovery actions. All actors
-  share the existing finite idle controller: one plays at a time, then rests.
-- The compact hierarchy and warm panel surface extend to scoreboard loading
-  placeholders. Placeholder geometry never invents a score or progress count.
-- Positive confirmed SIN claims flip an original football coin. Successfully
-  persisted Pick'em cards and locally saved trade targets get a short check
-  stamp. Failed, pending, duplicate, zero-credit and rejected operations do not
-  trigger a success effect. Existing actual-result toasts remain authoritative.
-- Profile navigation connects the selected real team portrait with its profile
-  portrait. Back can reverse that connection without changing scroll handling.
-  Unsupported, reduced-motion, disabled-motion and offscreen cases navigate
-  normally. Rapid navigation, resize and preference changes release snapshots.
-  Only the portrait participates; the navigation bar does not cross-fade.
-- Printed bet-slip sharing opens more promptly from its existing origin and
-  reveals the first prepared canvas once. Existing close, retry, export, focus
-  restoration and route cancellation remain in place.
+The initial compiled app audit found no page-wide overflow across 17 routes on
+320/390px phones in Light and Dark. Screenshots did show the shared scrolling-tab
+chevrons painted over partial labels, especially History and Activity.
+
+- Overflowing tab rails now reserve two small gutters; arrows sit outside the
+  scroll viewport instead of covering text. The selected indicator remains with
+  its tab. Initial reservation reveals the selected tab once, while manual
+  scrolling stays put. Gutters disappear when the full strip fits after resize.
+- Shared page headers allow their actions to reflow when text is enlarged.
+  Titles and child groups keep bounded widths instead of pushing controls out.
+- Icon buttons share an 8px gap and centered alignment. Legacy icon margins no
+  longer stack with that gap, and SVGs retain their intended width.
+- Standard pages retain a 16px screen inset and respect landscape safe areas.
+  Full-bleed Home/Clubhouse, Arena and broadcast surfaces keep their own gutters.
 
 ## Validation
 
-Evidence: `/workspace/dfl-cabinet-actions-1633/`.
+Evidence: `/workspace/dfl-spacing-1635/`.
 
-- `pnpm themes`, `pnpm release:check`, `pnpm typecheck`, `pnpm names`,
-  authored-source `git diff --check`: passed (generated bundle excluded).
-  The generated Supabase Realtime worker literal retains upstream trailing
-  spaces; it is not rewritten after hashing.
-- Full Vitest suite: 339 files / 2,852 tests passed. After the final profile
-  snapshot cleanup change, 21 related profile/matchup/archive tests passed.
-- Production build: 96 application modules; startup remains 3, Home remains 4.
-- Shared action/bench/loading/profile browser review: 61 checks passed, Light
-  and Dark, 320/390px, enlarged empty-state type, finite cleanup, single active
-  confirmation, zero/invalid claim rejection, motion preferences, real portrait
-  connection and settled scroll position. A check caught a parent animation
-  canceling the coin's frame animation; ordering was corrected and rechecked.
-- Existing shared idle/press/native receipt review: 77 checks passed. No actor
-  appears in broadcast content; score/name geometry remains unchanged.
-- Actual Sportsbook fixture: 12 Light/Dark phone layouts, enlarged type, failed
-  and held claim, single flight, actual credited balance, late-route response,
-  failed/successful Pick'em persistence, modal/tab/Back behavior passed. All
-  account mutations were isolated local mocks, never league writes.
-- Share preview/export review: 83 checks passed, including ten-pick slip, pending
-  result, missing portrait, retry, native-share gesture and 44px settled targets.
-- Broadcast regression: 96 normal and 60 enlarged layouts passed, along with
-  one-pass/replay and reduced-motion behavior. Broadcast code was not changed.
-- Actual compiled app: Home, Clubhouse, Trade, Sportsbook and Profile, both
-  themes at 390px: no horizontal/metric overflow or browser exceptions. Back,
-  fresh entry, rapid tab reversal and Sportsbook refresh state passed.
-- Update handoff: Light current updater / Dark legacy updater passed; actual
-  install portions were 2.04s / 1.37s on this machine, excluding deliberate
-  fixture render delay. No stale frames; contrast minimum 5.88:1.
+- Before: compiled 17-route audit at 320/390px in both themes; screenshots opened
+  for Profile, Activity, Analyzer, Calendar, Proposals, Fees, History, Trades,
+  Sportsbook and More. Header and body content remained within the screen.
+- After: all 68 compiled route/theme/width cases passed at 320/390px, with
+  zero detected control/edge violations or browser exceptions. Top/middle/bottom
+  captures and DOM edge/control-content checks. Screenshots opened for History,
+  Analyzer and enlarged dark controls to verify actual reflow and arrow spacing.
+- Shared controller/CSS review: 67 browser checks passed across 320/390/430px,
+  Light/Dark, normal/200% text. Includes separate arrow gutters, full keyboard
+  reveal of the last tab, manual-position preservation, resize removal/restore,
+  finite teardown, preserved rail geometry for Back snapshots and no browser exceptions. The fixture stops its original
+  page-motion owner before installing the controller under review.
+- Sportsbook: 12 phone layouts, normal/enlarged claim targets, tabs, reduced
+  motion, slip open/close, and failed/held/successful mocked persistence passed.
+- Related UI motion/theme/scroll/swipe suite: 8 files / 62 tests passed.
+- Theme/release/type/name checks and production build passed. Bundle remains
+  96 modules with 3 startup / 4 Home modules. Authored-source whitespace check
+  passed; existing generated vendor/template literals are preserved after hash.
 
-Inspected screenshots include actual compiled Light Trade/Dark Clubhouse,
-Light/Dark bench and scoreboard loading, coin frame, and Sportsbook successful
-claim. Bench/coin sources are original generated transparent raster art;
-registered equal atlas cells and a turf crop were packaged as small WebP assets.
+No live league data was written during review. Account actions in Sportsbook
+browser checks use isolated mocked RPCs.
 
 ## Limits
 
-Browser checks use Chromium emulating mobile CSS viewports, not physical Safari
-or Android hardware. Battery use and physical frame rates remain unmeasured.
-Connected portraits require native View Transitions and visible source/target
-art; ordinary navigation is the intentional fallback. Tight headers may omit
-optional decorative sprites rather than overlap controls. Existing NFL/provider
-latency, trade valuations and known unrelated Arena issues are outside this pass.
-
-## 1.634.0 · Final interrupted-render cleanup
-
-A resize during a slow profile render now prevents assigning the destination
-snapshot name after cleanup has already run. A delayed-render regression test
-checks both portraits and the root marker. This is a narrow follow-up to the
-validated 1.633.0 visual pass; no layout, artwork or action behavior changed.
-
-The final related motion suite passes 23 tests. Release/theme/type/name checks
-and the 1.634.0 production build passed (96 modules, 3 startup / 4 Home).
-
-Entering another profile without connected motion also clears the previous
-return connection, preventing a different team portrait from pairing on Back.
+Automated mobile viewport reviews use Chromium, not physical Safari/Android.
+Physical landscape cutout insets and battery/frame-rate measurements were not
+available. Intentional horizontally scrolling rails can show part of the next
+label; their arrows now have separate space and do not paint over that label.
+Long team/player names retain the requested single-line ellipsis behavior.

@@ -4303,3 +4303,21 @@ physical battery use and frame-rate measurements remain unverified.
 
 1.634.0 follow-up: guarded profile snapshot assignment after an interrupted slow
 render. No theme or layout changes; the 1.633.0 mobile visual evidence applies.
+
+## 1.635.0 · Mobile spacing and tab gutters
+
+Preserved Medicine Wheel Dark/Light defaults, legacy aliases, Bungee/Chakra type,
+NFL/member identities and semantic colors. New arrows use existing `--bg` and
+body-ink tokens. No new accent colors or theme entries.
+
+Reviewed actual compiled Home, Clubhouse, Trades, Sportsbook, Analyzer, Profile,
+History, Activity, Rules, Fees, Calendar, Polls, Proposals, Wall, Playoff Race,
+Keepers and Arena lobby at 320/390px in Light/Dark, including page top/middle/
+bottom and More. Shared control checks pass 67 cases at 320/390/430px in both
+modes with normal/200% type, keyboard focus, manual tab scrolling and resizing.
+Screenshots were opened and inspected; separate chevron gutters replace arrows
+painted over labels. Existing full-bleed layouts retain their inner insets.
+
+Related tests pass 62 cases across 8 files; theme/release/type/name checks and
+production bundle pass. Evidence and physical-device limits: `design-qa.md`
+and `/workspace/dfl-spacing-1635/`.
