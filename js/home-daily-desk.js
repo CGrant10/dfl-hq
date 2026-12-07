@@ -17,12 +17,13 @@ export function dailyHomeDesk({outlook=null,briefing=null,edition={},now=new Dat
 const actionLabel=d=>d.href.startsWith('#/trade')?'Trade desk':d.href.startsWith('#/clubhouse')?'Clubhouse':d.href.startsWith('https://')?'Open Sleeper':'Review lineup';
 export function homeDailyDeskMarkup(input={}){
  const d=dailyHomeDesk(input),external=d.href.startsWith('https://');
- return `<section class="home-week-focus home-daily-focus" aria-label="Your next move"><header><small>NEXT MOVE</small><h2 data-home-next-title>${esc(d.text)}</h2><span${d.week?'':' hidden'}>${d.week?`Week ${esc(d.week)}`:''}</span></header><a class="home-lineup-primary" data-home-primary${d.advice?' data-daily-action="true"':''}${d.urgent?' data-action-urgent="true"':''} href="${esc(d.href)}"${external?' target="_blank" rel="noopener noreferrer"':''}><span>${actionLabel(d)}</span><svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></a></section>`;
+ return `<section class="home-week-focus home-daily-focus" aria-label="Your next move"${d.advice?'':' hidden'}><header><small>NEXT MOVE</small><h2 data-home-next-title>${esc(d.text)}</h2><span${d.week?'':' hidden'}>${d.week?`Week ${esc(d.week)}`:''}</span></header><a class="home-lineup-primary" data-home-primary${d.advice?' data-daily-action="true"':''}${d.urgent?' data-action-urgent="true"':''} href="${esc(d.href)}"${external?' target="_blank" rel="noopener noreferrer"':''}><span>${actionLabel(d)}</span><svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></a></section>`;
 }
 // Keep advice and action updated without replacing a focused link.
 export function updateHomeDailyDesk(host,input){
  const d=dailyHomeDesk(input),primary=host?.querySelector('[data-home-primary]');
  if(!primary){if(host)host.innerHTML=homeDailyDeskMarkup(input);return}
+ primary.closest('.home-daily-focus').hidden=!d.advice;
  host.querySelector('h2').textContent=d.text;const week=host.querySelector('header>span');week.hidden=!d.week;week.textContent=d.week?`Week ${d.week}`:'';
  primary.querySelector('span').textContent=actionLabel(d);primary.href=d.href;delete primary.dataset.gamedayWatch;
  primary.toggleAttribute('data-daily-action',d.advice);if(d.advice)primary.dataset.dailyAction='true';

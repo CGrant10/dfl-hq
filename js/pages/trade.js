@@ -434,6 +434,7 @@ function page(data, tradeAlerts = []) {
         if(event.target.matches('.tb-setup')){shop.setupOpen=event.target.open;saveDraft?.();}
         if(event.target.matches('.tb-refine')){shop.refineOpen=event.target.open;saveDraft?.();}
         if(event.target.matches('.tb-position-filter'))shop.positionsOpen=event.target.open;
+        if(event.target.matches('.tb-size-options'))shop.sizeOpen=event.target.open;
       },true);
 
       let sharing = false;
@@ -446,6 +447,7 @@ function page(data, tradeAlerts = []) {
         const setup=body.querySelector("details.tb-setup");if(setup)shop.setupOpen=setup.open;
         const refine=body.querySelector('.tb-refine'),comparison=body.querySelector('.td-proposals');
         const positions=body.querySelector('.tb-position-filter');if(positions)shop.positionsOpen=positions.open;
+        const sizeOptions=body.querySelector('.tb-size-options');if(sizeOptions)shop.sizeOpen=sizeOptions.open;
         const watchPanel=body.querySelector('.trade-watch');if(watchPanel)watchOpen=watchPanel.open;
         if(refine)shop.refineOpen=refine.open;
         if(comparison)proposalsOpen=comparison.open;

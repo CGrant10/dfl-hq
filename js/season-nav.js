@@ -30,10 +30,10 @@ export const SECONDARY_SEASON_ROUTES = [
 ];
 
 export const SECONDARY_SEASON_GROUPS = [
-  { label: "Football & records", routes: ["analyzer", "stakes", "history", "facts", "keepers"] },
-  { label: "League business", routes: ["calendar", "finances", "rules", "proposals"] },
-  { label: "League life", routes: ["arena", "golf", "polls", "wall"] },
-  { label: "Your account", routes: ["notifications", "profile", "admin"] },
+  { label: "League", routes: ["analyzer", "stakes", "history", "facts", "arena"] },
+  { label: "League tools", folded:true, routes: ["calendar", "finances", "rules", "keepers", "proposals"] },
+  { label: "Your account", folded:true, routes: ["notifications", "profile", "admin"] },
+  { label: "Golf, polls & Wall", folded:true, routes: ["golf", "polls", "wall"] },
 ];
 const navLabel=label=>label;
 const primaryIcons = { home: 'house', clubhouse: 'users-round', sportsbook: 'book-open', trade: 'arrow-left-right', analyzer: 'chart-no-axes-column-increasing' };
@@ -49,7 +49,10 @@ export function primarySeasonNavMarkup() {
 }
 
 export function secondarySeasonNavMarkup() {
-  return SECONDARY_SEASON_GROUPS.map((group, index) => `<section class="quicknav-group" aria-labelledby="quicknav-group-${index}"><h2 id="quicknav-group-${index}">${group.label.replace('&', '&amp;')}</h2><div>${group.routes.map(route => quickLink(SECONDARY_SEASON_ROUTES.find(item => item.route === route))).join("")}</div></section>`).join("");
+  return SECONDARY_SEASON_GROUPS.map((group, index) => {
+    const title=`<h2 id="quicknav-group-${index}">${group.label.replace('&', '&amp;')}</h2>`,links=`<div>${group.routes.map(route => quickLink(SECONDARY_SEASON_ROUTES.find(item => item.route === route))).join("")}</div>`;
+    return group.folded?`<details class="quicknav-group quicknav-fold"><summary><span class="quicknav-fold-label">${group.label.replace('&', '&amp;')}</span></summary>${links}</details>`:`<section class="quicknav-group" aria-labelledby="quicknav-group-${index}">${title}${links}</section>`;
+  }).join("");
 }
 
 export function mountSeasonNavigation(root = document) {

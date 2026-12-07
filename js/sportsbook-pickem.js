@@ -44,11 +44,10 @@ export function pickemMarkup(board,esc,canBook=false){
         <button type="button" data-pickem-team="${esc(g.home_team_id)}" aria-pressed="${String(picks[g.provider_event_id])===String(g.home_team_id)}" ${isLocked?"disabled":""}>${pickemTeamMarkup(g,'home',esc)}${final?`<b>${Number(g.home_score)}</b>`:""}${isLocked?`<small>${Number(g.homePickPct||0)}%${Number(g.homePickPct||0)>0&&Number(g.homePickPct||0)<35?" · UPSET":""}</small>`:""}</button>
       </div><p class="sb-pickem-weather"><span>Weather</span> <span data-pickem-weather>${esc(pickemWeather(g))}</span></p></article>`}).join("")}</div>
     <div class="sb-pickem-lock"><label><span>Monday night total</span><input type="number" min="0" max="150" inputmode="decimal" id="pickem-total" value="${board.entry?.tiebreakTotal??""}" placeholder="47.5" ${isLocked?"disabled":""}></label>${!isLocked?`<button type="button" class="btn" id="pickem-save">Lock my card</button>`:""}<p id="pickem-status" class="muted tiny" aria-live="polite"></p></div>
-    ${pickemStandings(board.standings||[],esc,"Weekly board",false,games,isLocked)}
-    ${pickemStandings(board.seasonStandings||[],esc,"Season race",true)}
+    <details id="sb-pickem-results" class="sb-secondary sb-pickem-results"><summary>Weekly & season standings</summary>${pickemStandings(board.standings||[],esc,"Weekly board",false,games,isLocked)}${pickemStandings(board.seasonStandings||[],esc,"Season race",true)}</details>
     ${board.lastRecap?.winner ? `<details class="sb-secondary"><summary>Last week’s Pick’em receipts</summary>${recapMarkup(board.lastRecap,esc)}</details>` : ""}
     ${pickemArchive(board,esc)}
-    ${canBook?`<form class="sb-pickem-prize" id="pickem-prize-form"><label><span>Weekly winner prize</span><input name="prize" type="number" min="0" max="10000" step="25" value="${Number(board.weeklyPrize||0)}"><small>Set 0 to keep Pick'em bragging-rights only.</small></label><button class="btn small" type="submit">Save SIN prize</button></form>`:""}
+    ${canBook?`<details class="sb-secondary"><summary>Pick’em prize settings</summary><form class="sb-pickem-prize" id="pickem-prize-form"><label><span>Weekly winner prize</span><input name="prize" type="number" min="0" max="10000" step="25" value="${Number(board.weeklyPrize||0)}"><small>0 = no SIN prize</small></label><button class="btn small" type="submit">Save SIN prize</button></form></details>`:""}
   </section>`;
 }
 

@@ -33,17 +33,21 @@ export function tradeOptionsMarkup(shop,pool){
  const minimum=offerPlayerLimit(2,shop.sendAnchors,shop.receiveAnchors,2+(shop.memberIds?.length||0));
  const select=(field,label,options)=>`<label><span>${label}</span><select data-tb-option="${field}" aria-label="${label}">${options.map(([value,text,disabled])=>`<option value="${value}"${String(shop[field])===String(value)?' selected':''}${disabled?' disabled':''}>${text}</option>`).join('')}</select></label>`;
  const counts=(side,other)=>[['any','Any'],...Array.from({length:7},(_,i)=>{const n=i+1;return [String(n),String(n),n<(shop[side+'Anchors']||[]).length||n+Math.max(1,Number(shop[other+'Count'])||0,(shop[other+'Anchors']||[]).length)+(shop.memberIds?.length||0)>shop.maxPlayers]})];
+ const sizeSummary=[shop.sendCount!=='any'?`Send ${shop.sendCount}`:'',shop.receiveCount!=='any'?`Get ${shop.receiveCount}`:'',`Max ${shop.maxPlayers}`,shop.horizon==='next4'?'Next 4 weeks':'Season'].filter(Boolean).join(' · ');
+ const sizeCustom=shop.sendCount!=='any'||shop.receiveCount!=='any'||shop.maxPlayers<8||shop.horizon==='next4';
  return `<section class="tb-options-bar" aria-label="Search settings">
   <header class="tb-settings-heading"><h2>Filters</h2><button type="button" class="linkbtn" data-tb-reset-options${chips.length?'':' disabled'}>Reset filters</button></header>
   <div class="tb-settings-positions"><span>Positions <small>Both sides</small></span>${receivePositionsMarkup(positions)}</div>
   <div class="tb-settings-fields">
    ${select('goal','Find me',goals.map(([id,label])=>[id,label,['QB','RB','WR','TE'].includes(id)&&!positions.includes(id)]))}
+   <div class="tb-settings-protected">${protectedPlayersButton(shop.excludedSendIds)}</div>
+  </div>
+  <details id="trade-size-options" class="tb-size-options"${(shop.sizeOpen??sizeCustom)?' open':''}><summary><strong>Size & timeframe</strong><span data-tb-size-summary>${esc(sizeSummary)}</span></summary><div class="tb-settings-fields">
    ${select('horizon','Plan for',[['season','Season'],['next4','Next 4 weeks']])}
    ${select('sendCount','You send',counts('send','receive'))}
    ${select('receiveCount','You get',counts('receive','send'))}
    ${select('maxPlayers','Max players',Array.from({length:9-minimum},(_,i)=>[String(i+minimum),String(i+minimum)]))}
-   <div class="tb-settings-protected">${protectedPlayersButton(shop.excludedSendIds)}</div>
-  </div>
+  </div></details>
   <div class="tb-settings-bottom"><a href="https://fantasycalc.com/database" target="_blank" rel="noopener noreferrer" aria-label="Open FantasyCalc trade database; choose 12 teams, one quarterback, full PPR and redraft">Real trade market <span aria-hidden="true">↗</span></a></div>
   <div class="tb-options-status" role="status">${shop.scheduleLoading?'Checking schedules…':shop.scheduleError?'Schedules unavailable <button type="button" class="linkbtn" data-tb-retry-schedules>Retry</button>':''}</div>
  </section><div class="tb-active-filters" data-tb-active-filters aria-label="Players excluded from offers">${chips.filter(([key])=>key.startsWith('protect:')).map(([key,label])=>`<button type="button" data-tb-remove-filter="${esc(key)}" aria-label="Remove filter: ${esc(label)}"><span data-ui-name>${esc(label)}</span><i aria-hidden="true">×</i></button>`).join('')}</div>`;

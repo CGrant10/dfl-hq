@@ -276,7 +276,7 @@ function page(data) {
         const team = data.teams.find(item => item.id === selectedId) || data.teams[0];
         const opponent = data.teams.find(item => item.id === compareId && item.id !== team.id) || data.teams.find(item => item.id !== team.id) || team;
         compareId = opponent.id;
-        body.innerHTML = `${scoutingSummary(team, data.teams.length)}${disclosure("analyzer-season-report","Season report",`${team.overallGrade} roster · grades, comparisons and season outlook`,briefing(team, data.teams, projections, data.teams.length))}${positionReport(team)}${rosterReport(team, data.pool)}${disclosure("analyzer-outlook","Season outlook","Playoff odds, projected finish and championship chances",seasonOutlook(team, projections, data.teams, stakes))}${comparison(team, opponent, data.teams)}${trendReport(team)}${rankings(data.teams, team.id, myTeamId)}`;
+        body.innerHTML = `${scoutingSummary(team, data.teams.length)}<div class="analyzer-report-index">${positionReport(team)}${rosterReport(team, data.pool)}${disclosure("analyzer-season-summary","Season outlook & team report","",briefing(team, data.teams, projections, data.teams.length)+seasonOutlook(team, projections, data.teams, stakes))}${disclosure("analyzer-compare-tools","Compare & trends","",comparison(team, opponent, data.teams)+trendReport(team)+rankings(data.teams, team.id, myTeamId))}</div>`;
         wirePageDisclosures(body);
         view.querySelector("[data-ta-team-select]").value = team.id;
         view.querySelector("[data-ta-identity]").innerHTML = `${teamPortrait(team)}<span class="ta-picker-copy"><strong>${esc(teamName(team))}</strong><small>${esc(team.overallGrade)} roster · ${ordinal(team.overallRank)} of ${data.teams.length}</small></span>`;
