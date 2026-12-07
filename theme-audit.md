@@ -4352,3 +4352,29 @@ Normal/200% text, mobile/tablet, motion off, reduced motion, Back and three-team
 routing were covered. Full suite 2,854; final trade suite 416; theme/release/type/
 name checks and production bundle passed. Evidence and physical-device limits:
 `design-qa.md` and `/workspace/dfl-trade-reading-1638/`.
+
+
+## 1.639.0 · App clarity and supporting reports
+
+Kept the clean Bungee/Chakra arcade direction, Medicine Wheel Light/Dark
+and legacy aliases. New section rows use existing surface, ink, line and accent
+tokens. NFL/member portraits, semantic grades and original graphics remain.
+
+Inspected current compiled Home, Clubhouse, Trades, Sportsbook, Analyzer and
+More before/after in both themes on mobile. Also inspected 200% text reflow:
+report titles wrap, long names retain accessible ellipsis, and navigation
+clears content. Sixteen routes were captured at 390px in both themes as a
+broader top/middle/bottom sample; core routes were checked at 320/390px and
+200% text. No detected horizontal overflow or page-edge/control-content
+violations in those samples.
+
+Primary controls remain visible. Named native disclosures group secondary
+reports; current trade size restrictions stay visible in their summary.
+Focus, keyboard opening, More's summary controls, Back restoration, position
+filters on both sides, protected players, reset, and multi-team routing were
+exercised. Existing finite disclosure motion and reduced-motion handling are
+reused; no scroll effects or continuous animation loops were added.
+
+Evidence: `/workspace/dfl-app-clarity-1639/review.md`, current-run screenshots,
+JSON checks and logs. Physical Safari/Android and assistive technology were not
+tested; viewport screenshots are not an accessibility conformance assessment.

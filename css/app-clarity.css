@@ -1,0 +1,49 @@
+/* One main task per view; supporting reports stay a named, native action away.
+   No new reveal/scroll effects or smaller reading sizes. */
+#view.view[data-route="home"] .home-daily-focus[hidden] { display:none; }
+
+#view.view[data-page-system][data-route][data-route="trade"] .tb-size-options { margin:0; min-width:0; border:0; border-radius:0; background:transparent; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-size-options>summary { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; min-height:44px; padding:8px 0; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-size-options>summary>strong { flex:1 1 auto; font:600 .75rem/1.4 var(--font-ui); }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-size-options>summary>span { color:var(--muted); font:400 .6875rem/1.4 var(--font-ui); }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-size-options>summary::after { content:''; flex:0 0 6px; width:6px; height:6px; margin-inline:2px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-size-options[open]>summary::after { transform:rotate(225deg); }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-size-options>.tb-settings-fields { padding-top:8px; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-options-status:empty { display:none; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-settings-bottom>a { min-height:44px; }
+
+#view.view[data-route="clubhouse"] :is(.clubhouse-matchup-breakdown,.clubhouse-matchup-conversation) { margin:8px 0 0; border:0; border-radius:0; background:transparent; }
+#view.view[data-route="clubhouse"] :is(.clubhouse-matchup-breakdown,.clubhouse-matchup-conversation)>summary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; padding:10px 0; font:600 .875rem/1.4 var(--font-ui); }
+#view.view[data-route="clubhouse"] :is(.clubhouse-matchup-breakdown,.clubhouse-matchup-conversation)>summary::after { content:''; flex:none; width:6px; height:6px; margin-right:4px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); }
+#view.view[data-route="clubhouse"] :is(.clubhouse-matchup-breakdown,.clubhouse-matchup-conversation)[open]>summary::after { transform:rotate(225deg); }
+#view.view[data-route="clubhouse"] .clarity-detail-body { padding:4px 0 12px; }
+#view.view[data-route="clubhouse"] .clarity-detail-body>.clubhouse-matchup-rivalry { margin-top:0; }
+
+#view.view[data-page-system][data-route][data-route="analyzer"] .analyzer-report-index { display:grid; gap:0; margin-top:16px; }
+#view.view[data-page-system][data-route][data-route="analyzer"] .analyzer-report-index>:is(details,.page-disclosure) { margin:0; border:0; background:transparent; border-radius:0; }
+#view.view[data-page-system][data-route][data-route="analyzer"] .analyzer-report-index>:is(details,.page-disclosure)>summary { min-height:56px; padding:12px 0; }
+#view.view[data-page-system][data-route][data-route="analyzer"] .analyzer-report-index>.ta-report-section>summary small { display:none; }
+#view.view[data-page-system][data-route][data-route="analyzer"] .analyzer-report-index>details>summary :is(h2,strong) { font:600 .9375rem/1.4 var(--font-ui); }
+#view.view[data-page-system][data-route][data-route="analyzer"] .analyzer-report-index>details>summary h2 { font-family:var(--font-ui)!important; }
+#view.view[data-page-system][data-route][data-route="analyzer"] .analyzer-report-index>details>.ta-report-title::after { display:none; }
+#view.view[data-page-system][data-route][data-route="analyzer"] .analyzer-report-index>details[open] { margin-bottom:12px; }
+#view.view[data-page-system][data-route][data-route="analyzer"] .analyzer-report-index .page-detail-body { padding:0; }
+
+#view.view[data-page-system][data-route][data-route="sportsbook"] .sb-book-reference { margin:12px 0 0; }
+#view.view[data-page-system][data-route][data-route="sportsbook"] :is(.sb-book-reference,.sb-pickem-results)>summary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; font:600 .875rem/1.4 var(--font-ui); letter-spacing:0; text-transform:none; }
+#view.view[data-page-system][data-route][data-route="sportsbook"] :is(.sb-book-reference,.sb-pickem-results)>summary::after { content:''; flex:none; width:6px; height:6px; margin-right:4px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); }
+#view.view[data-page-system][data-route][data-route="sportsbook"] :is(.sb-book-reference,.sb-pickem-results)[open]>summary::after { transform:rotate(225deg); }
+#view.view[data-page-system][data-route][data-route="sportsbook"] .sb-book-reference .clarity-detail-body { padding:8px 0; }
+
+#more .quicknav-group { min-width:0; }
+#more .quicknav-group a { border:0; border-radius:0; min-height:48px; }
+#more .quicknav-group .qn-label { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#more .quicknav-fold { background:transparent; border:0; border-radius:0; }
+#more .quicknav-fold>summary { display:flex; align-items:center; gap:12px; min-height:48px; padding:10px 0; }
+#more .quicknav-fold>summary>.quicknav-fold-label { flex:1; margin:0; color:var(--text); font:600 .875rem/1.4 var(--font-ui); letter-spacing:0; text-transform:none; }
+#more .quicknav-fold>summary::after { content:''; width:6px; height:6px; margin-right:6px; flex:none; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); }
+#more .quicknav-fold[open]>summary::after { transform:rotate(225deg); }
+#more .quicknav-fold>div { padding:0 0 8px 12px; }
+#more .quicknav-fold+ .quicknav-group { margin-top:0; }
+#more .quicknav-fold>summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media(min-width:700px) { #more .quicknav { align-items:start; } }

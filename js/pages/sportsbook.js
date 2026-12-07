@@ -195,13 +195,13 @@ export async function render(view){
     <div id="sb-tickets" role="region" aria-label="My bets" hidden>
     ${ticketsMarkup(bets,marketMap,outcomeMap)}
     </div>
-    <div class="sb-book-extras">${disclosure("sportsbook-trends","Trending picks",`${trends.length} picks`,trendingPicks(trends))}
+    <div class="sb-book-extras"><details id="sb-book-reference" class="sb-secondary sb-book-reference"><summary>Book stats & receipts</summary><div class="clarity-detail-body">${disclosure("sportsbook-trends","Trending picks",`${trends.length} picks`,trendingPicks(trends))}
     ${recap?.available ? `<details class="sb-secondary"><summary>Last week’s sportsbook recap</summary>${weeklyRecapMarkup(recap)}</details>` : ""}
-    ${canBook&&rulings.length?rulingQueue(rulings,byMarket):""}
-    ${canBook?`<details class="sb-secondary sb-book-tools"><summary>Book controls</summary>${refreshFeedControl(feedStatus)}</details>`:""}
 
     <details class="sb-secondary"><summary>SIN leaderboard</summary><section class="block"><div class="card"><div class="card-body">${leaders.length?leaders.slice(0,12).map((r,i)=>`<div class="row" style="justify-content:space-between;padding:6px 0"><span><strong>${i+1}.</strong> ${esc(r.display_name)}</span><strong>${num(r.balance)} SIN</strong></div>`).join(""):`<span class="muted">No bankrolls yet.</span>`}</div></div></section></details>
-    <details class="card"><summary class="card-title">Receipts</summary><div class="card-body" data-book-ledger>${ledgerMarkup(ledger)}</div></details>
+    <details class="card"><summary class="card-title">Receipts</summary><div class="card-body" data-book-ledger>${ledgerMarkup(ledger)}</div></details></div></details>
+    ${canBook&&rulings.length?rulingQueue(rulings,byMarket):""}
+    ${canBook?`<details class="sb-secondary sb-book-tools"><summary>Book controls</summary>${refreshFeedControl(feedStatus)}</details>`:""}
     </div>
     <div id="sb-pickem-panel" role="tabpanel" aria-labelledby="sb-tab-pickem" hidden>${pickemMarkup(pickem,esc,canBook)}</div>
     ${slipBar(slip,outcomeMap,marketMap)}

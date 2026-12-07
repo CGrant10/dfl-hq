@@ -70,3 +70,40 @@ Mobile reviews use Chromium viewport emulation, not physical Safari/Android.
 Intentional long-name ellipsis preserves the user's one-line preference; full
 names remain in accessible labels/titles and player cards. No expert values,
 injury assumptions, counteroffer math or notification behavior changed here.
+
+
+## 1.639.0 · App clarity review
+
+Five reviewed paths: Home's daily view; Clubhouse matchups; trade search;
+Sportsbook/Pick’em; Team Analyzer plus More. Current-run before/after evidence
+and numbered findings: `/workspace/dfl-app-clarity-1639/review.md`.
+
+- Home hides the generic next-action placeholder until actual advice exists.
+  Fresh advice updates preserve a focused link.
+- Clubhouse keeps starters, weekly stats and scoring targets visible; breakdown
+  and rivalry/conversation are named native sections. Duplicate destination
+  links were removed, with their destinations still in primary navigation/More.
+- Trades retain positions, goal and protection in view. Size & timeframe shows
+  selected counts, maximum and horizon, and opens all exact sizing controls.
+  Protected picks, exclusions on both sides and multi-team routes are intact.
+- Analyzer has four report entry points. Evidence links open all necessary
+  ancestors; no report data or valuation logic was removed.
+- Sportsbook retains all current matchups and collapsed early lines. Optional
+  reference reports and Pick’em standings are grouped; commissioner rulings
+  stay outside the reference section.
+- More prioritizes five direct league routes and groups occasional tools,
+  preserves every destination and keeps Wall last. Native summaries now belong
+  to the focus trap; closed links remain outside it. New report IDs allow Back
+  restoration. Deliberately saved disclosure choices remain preferences.
+
+Validation: 2,854 unit tests; 128 trade-control browser checks; 56 compiled
+core-flow assertions plus More keyboard loops; 40 router/Back checks; isolated Sportsbook pick, slip, claim/retry and reduced-motion checks
+with 12 mobile layouts. Captured sixteen routes in both themes at 390px and
+core routes at 320/390px and 200% text. Theme, release, type, name, source
+whitespace and production bundle checks pass. Bundle stays at 96 modules,
+3 startup / 4 Home. Review scripts block remote mutations.
+
+Limits: Chromium viewport emulation, not physical mobile or assistive technology.
+Secondary-route samples do not verify every action or live-game situation.
+Real wager/trade/account writes were not exercised. Values, notifications,
+league settings and broadcast layouts are unchanged by this release.
