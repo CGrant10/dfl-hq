@@ -49,12 +49,12 @@ with sync_playwright() as p:
     document.querySelector('.home-broadcast').innerHTML=renderStage([champ],{editorial:true,wide:true});
     window.champStage=startStage(document.querySelector('[data-bx-stage]'),[champ]);champStage.suspend('cabinet-review',true);
     document.querySelector('[data-bx-stage]').scrollIntoView({block:'center'});
-   }''');page.wait_for_selector('.arcade-champion-peak',state='attached');page.wait_for_function("document.querySelector('.arcade-champion-peak')&&Number(getComputedStyle(document.querySelector('.arcade-champion-peak')).opacity)>.95")
-   before=page.locator('.bx-brief').evaluate('e=>[...e.querySelectorAll(":scope>.bx-kicker,:scope>.bx-head,:scope>.bx-brief-body,:scope>.bx-brief-action")].map(n=>{const r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})')
+   }''');page.wait_for_selector('.arcade-champion-peak',state='attached');page.wait_for_function("document.querySelector('.arcade-champion-peak')&&Number(getComputedStyle(document.querySelector('.arcade-champion-peak')).opacity)>.95");page.wait_for_timeout(500)
+   before=page.locator('.bx-brief:not(.bx-leaving):not(.bx-preview)').evaluate('e=>[...e.querySelectorAll(":scope>.bx-kicker,:scope>.bx-head,:scope>.bx-brief-body,:scope>.bx-brief-action")].map(n=>{const r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})')
    page.wait_for_timeout(150);page.screenshot(path=str(OUT/f'{mode}-{width}-salute.png'))
-   check(tag+' salute only changes illustration opacity',page.locator('.arcade-champion-peak').count()==1 and page.locator('.bx-brief').evaluate('e=>[...e.querySelectorAll(":scope>.bx-kicker,:scope>.bx-head,:scope>.bx-brief-body,:scope>.bx-brief-action")].map(n=>{const r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})')==before)
-   page.wait_for_timeout(850);check(tag+' champion returns to the original resting art',page.locator('.arcade-champion-peak').count()==0 and page.locator('.bx-brief-art>img').evaluate('e=>getComputedStyle(e).opacity==="1"'))
-   page.evaluate('scrollTo(0,0)');page.locator('[data-bx-stage]').scroll_into_view_if_needed();page.wait_for_timeout(150);check(tag+' scrolling back never restarts the salute',page.locator('.arcade-champion-peak').count()==0)
+   check(tag+' salute only changes illustration opacity',page.locator('.arcade-champion-peak').count()==1 and page.locator('.bx-brief:not(.bx-leaving):not(.bx-preview)').evaluate('e=>[...e.querySelectorAll(":scope>.bx-kicker,:scope>.bx-head,:scope>.bx-brief-body,:scope>.bx-brief-action")].map(n=>{const r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})')==before)
+   page.wait_for_timeout(850);check(tag+' champion retains one repeating pose owner',page.locator('.arcade-champion-peak').count()==1 and page.locator('[data-idle-actor="broadcast"]').count()==1)
+   page.evaluate('scrollTo(0,0)');page.locator('[data-bx-stage]').scroll_into_view_if_needed();page.wait_for_timeout(150);check(tag+' scrolling back resumes one salute owner',page.locator('.arcade-champion-peak').count()==1)
    # The actual side-by-side renderer owns the corridor. No effect changes
    # its height, players' names, scores or stat positions.
    page.evaluate('''async()=>{

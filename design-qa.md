@@ -380,3 +380,40 @@ Bundle remains 96 modules, 3 startup / 4 Home. New transparent WebP sprites tota
 Evidence: `/workspace/dfl-arcade-idle-1645/`. Browser checks use isolated fixtures
 or block league mutations. Physical installed iOS/Android, assistive technology
 and on-device battery/frame profiling remain unverified.
+
+## 1.646.0 · Immediate idle motion and moving broadcast artwork
+
+Removed the crowd from between the Clubhouse teams. The header pennant remains.
+Page and Arena idles now begin as soon as their visible art is ready; removed
+the 3.2-second inherited page wait and 2.6-second Arena wait. Scroll/input pauses
+resume after 120ms of rest. Legacy heading actors also start without an initial
+wait. No settings, data, scores or layouts were removed.
+
+Broadcast illustrations now repeat stepped idle motion instead of restricting
+motion to a delayed, once-per-visit champion salute. The champion alternates its
+actual resting/salute poses; the daily opener, Chip Eater, record, ring, rivalry
+and news illustrations use bounded two-state weight shifts. Movement uses
+individual translate/rotate/scale properties and never takes over swipe or
+entrance transform tracks. Real NFL/member portraits, text, scores and stadium
+backgrounds stay fixed. Artwork scales inward during its offset frame to keep
+scrollable bounds inside the existing art column.
+
+Explicit Pause stops the broadcast artwork; automatic deck completion/reading
+holds do not silently freeze it. Revisited slides move again. Gesture/picker,
+More/dialog, background/offscreen, Motion off and reduced-motion gates cancel
+work. A canceled swipe resumes the idle after settling back. Timers run at about
+2 fps, with no per-frame layout measurement or continuous RAF loop. Shared
+permission/cancellation was extracted without changing touchdown/nav APIs.
+
+Validation: full unit suite 340 files / 2,880 tests; mobile broadcast layout
+review 96 normal and 60 enlarged-text layouts with no browser errors; current
+compiled Home/Clubhouse/Book/Trades reviews in Light/Dark. 342 idle/controller assertions plus 77 final targeted assertions pass. This
+coverage checks immediate first movement, removal of the matchup crowd, repeated
+broadcast frames and revisits, fixed copy/control geometry, Pause, canceled
+swipe, More, reduced motion, background/viewport gating and cleanup. Theme/type/
+name/release/build and source whitespace checks pass. Build remains 96 modules,
+3 startup / 4 Home, with no new image asset or data polling.
+
+Evidence: `/workspace/dfl-arcade-motion-1646/`. Reviews use isolated fixtures or
+block league mutations. Physical iOS/Android, assistive technology and device
+battery profiling remain unverified.

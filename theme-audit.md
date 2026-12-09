@@ -4485,3 +4485,21 @@ unverified; no battery or frame-rate measurement is claimed.
 
 The idle lifecycle suite passes 254 assertions, including background resume after
 shared-scope cancellation, offscreen gating and route teardown.
+
+## 1.646.0 · Immediate idle and broadcast motion
+
+No palette, typography, content spacing, team identity or semantic color change.
+Removed the Clubhouse center crowd and preserved its header pennant. Existing
+arcade artwork now moves without an initial idle delay. Broadcast copy and
+portraits remain fixed; original opacity and transform properties are restored
+on cancellation. Champion pose opacity alternates without changing its column.
+Other illustrations shift inward within the same art area, preserving soft
+transparent edges and avoiding a new backing plate.
+
+Inspected Light/Dark mobile page and broadcast frames, normal/enlarged broadcast
+layouts (96/60), and current compiled Home/Clubhouse/Book/Trades. Motion off,
+reduced motion, explicit Pause, More/dialog, hidden/offscreen and swipe states
+stop motion. No separate Medicine Wheel options were added; legacy aliases
+remain covered by the theme tests. Theme/type/name/release/build checks pass.
+Evidence: `/workspace/dfl-arcade-motion-1646/`; physical devices and assistive
+technology remain unverified.
