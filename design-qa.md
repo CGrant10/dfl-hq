@@ -178,3 +178,22 @@ Evidence: `/workspace/dfl-daily-details-1641/`. Browser tests use Chromium mobil
 emulation and block remote mutations; physical devices and assistive technology
 are unverified. Current-data screens are samples, not coverage of every live
 league situation.
+
+
+## 1.642.0 · Sportsbook referee removal
+
+Sportsbook no longer mounts the small idle sideline/referee sprite beside
+headings. Panel feedback and other pages retain their existing behavior; the
+shared sprite asset remains available for those pages. No betting, valuation,
+settlement, notification, layout, palette or broadcast changes.
+
+Validation: production build and release/theme/type/name/whitespace checks pass.
+Current-data compiled Sportsbook checked in Light/Dark at 390px with no page
+errors or detected edge/control overflow. Confirmed the cabinet system remains
+mounted with zero heading sprites, Book reference disclosure and browser Back
+restoration, Pick'em standings, and More keyboard/focus behavior. Remote writes
+blocked. Evidence: `/workspace/dfl-sportsbook-directions-1642/`. Chromium
+emulation only; physical devices and assistive technology unverified.
+
+Sportsbook redesign images are proposals for selection, not implemented in this
+release.

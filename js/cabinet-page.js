@@ -77,7 +77,8 @@ export function mountCabinetPage(root,{delay=3200,interval=10000}={}) {
    image.onload=()=>{if(!stopped&&!running)schedule(Math.max(250,delay-(performance.now()-lastActivity)))};
    image.onerror=()=>{node.hidden=true;host.classList.remove('cabinet-empty')};
   }
-  const candidates=[...root.querySelectorAll(headings)].filter(n=>!n.closest(excluded)&&!n.matches('.sr-only')&&n.textContent.trim()&&!n.closest('.gameday-player,.tb-offer,.power-row-main'));
+  // Keep the betting board free of sideline mascots; panel feedback is retained.
+  const candidates=root.dataset.route==='sportsbook'?[]:[...root.querySelectorAll(headings)].filter(n=>!n.closest(excluded)&&!n.matches('.sr-only')&&n.textContent.trim()&&!n.closest('.gameday-player,.tb-offer,.power-row-main'));
   for(const host of candidates){
    if([...slots.values()].filter(s=>!s.bench).length>=(root.dataset.route==='home'?3:1))break;if(slots.has(host))continue;const hostBox=host.getBoundingClientRect();if(hostBox.height<14||hostBox.width<20)continue;
    const size=innerWidth<=360||root.dataset.route==='trade'?32:40,role=host.id==='home-injury-title'||host.closest('.home-week-receipt')?3:root.dataset.route==='home'&&host.closest('.power-edition')?2:root.dataset.route==='clubhouse'&&root.querySelector('.clubhouse-duel[data-matchup-state="final"]')?3:roles[root.dataset.route];
