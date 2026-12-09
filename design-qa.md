@@ -197,3 +197,79 @@ emulation only; physical devices and assistive technology unverified.
 
 Sportsbook redesign images are proposals for selection, not implemented in this
 release.
+
+
+## 1.643.0 · Classic sportsbook odds board and paper slip
+
+Source visual truth: `/workspace/generated_images/exec-d5ba4632-d6f2-4e3a-8bf1-e25b309d1157.png`
+(selected first displayed result from the paper-slip variation set).
+Implementation: `/workspace/dfl-sportsbook-odds-board-1643/release390/390-dark-sportsbook-selected.png`.
+Viewport 390 × 844 CSS px, deviceScaleFactor 1. Source 852 × 1846 raster pixels,
+normalized to 390 × 844 for comparison. State: Fantasy, Week 14, Deadly selected,
+paper slip visible. Live values/avatars are used rather than frozen mock data.
+
+Full-view comparison: `/workspace/dfl-sportsbook-odds-board-1643/comparison-release.png`.
+Focused comparisons: `comparison-release-prices.png` and
+`comparison-release-paper.png` in the same evidence directory, both containing
+source and implementation together. Also reviewed Light/Dark at 320/390px,
+200% text, and isolated 320/390/430px interaction captures.
+
+**Findings and comparison history**
+
+- [P2, resolved] At 320px / 200% text, the title's min-content width pushed the
+  claim/account past the edge. Bounded container-aware title sizing and a stacked
+  account keep the controls readable and tappable. Evidence: first failure
+  `flows/light-320-claim-failure.png`; post-fix `flows-final/` claim-large captures
+  and twelve passing claim geometry/hit-target checks.
+- [P2, resolved] Older global border removal erased fixture grouping from the
+  chosen odds-board composition. Restored one muted theme baseline per pair,
+  without adding per-team lines. Compare `comparison-first.png` with
+  `comparison-release.png` and the focused prices comparison.
+- No actionable P0/P1/P2 findings remain in the reviewed states.
+
+**Required fidelity surfaces**
+
+- Fonts/typography: local Bungee headings and paper label; Chakra Petch names,
+  controls and tabular prices. Single-line accessible names retain full titles.
+  Compact 13px board names follow the app's reading scale; enlarged text reflows.
+- Spacing/layout: numbered fixture groups, aligned forecast/odds columns, quiet
+  paired separators, left-aligned week and adjacent arrow controls. Actual price
+  targets remain at least 44px tall, making rows roomier than the generated mock.
+- Colors/tokens: Medicine Wheel Light/Dark and legacy aliases retained. Gold
+  prices in Dark and deep red in Light; selected prices use the appropriate
+  theme contrast pair. The paper surface has fixed dark readable ink and a red
+  review action. Existing shared header/navigation stay consistent across pages.
+- Image quality: real DFL/member identities reused. Generated alpha paper and
+  warm-light assets are raster WebP, not CSS approximations of artwork. Nine-slice
+  paper edges retain their notches/perforation when the ticket grows. Original
+  image assets remain in `/workspace/generated_images/`. New deployed artwork
+  totals about 158KB and loads with Sportsbook; no new font request.
+- Copy/content: no concept names, taglines or explanatory filler added. Actual
+  bankroll, outcomes, live prices, refreshed forecasts and open/locked states
+  remain authoritative. Every league fixture remains visible by default; Early
+  lines stay collapsed. Clear and freshness controls are preserved.
+
+**Interactions and verification**
+
+2,875 unit tests passed; 115 focused Sportsbook/page/theme tests also passed.
+Compiled current-data workflows exercise paper review, stake updates, close/focus
+restoration, clearing, measured slip space, Book reference/Back, Pick'em standings
+and More keyboard focus. Isolated actual-page tests cover twelve mobile board/
+Pick'em layouts, claim retry/single-flight/late-route protection, reduced motion,
+rapid tab switching, 200% text and no remote writes. No detected page errors,
+horizontal overflow or control-content edge violations in the final samples.
+Quote patches target the numeric span, preserving the selected check icon. The
+slip reserve uses a cleaned-up ResizeObserver with graceful unavailability fallback.
+Build: 96 modules, 3 startup / 4 Home. Theme/release/type/name/source-whitespace
+checks pass. Broadcast, trade valuation, market calculations and settlements
+were not changed.
+
+**Follow-up polish / limits**
+
+Physical installed Safari/Android and assistive technology are unverified.
+Current-data captures are samples, not every league/feed state. Venue ambience
+is intentionally restricted to this page; shared navigation was not restyled.
+
+Final 320px compact-ticket refinement verified in `compact320/`: both themes retain a single-row paper dock with no detected overflow; enlarged-text reflow is unchanged.
+
+final result: passed

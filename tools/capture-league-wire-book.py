@@ -49,7 +49,7 @@ with sync_playwright() as p:
    assert page.locator('.sb-fantasy-slate .sb-market').count()==2
    assert page.locator('.sb-market[data-market-state="open"]').count()>=2
    assert page.locator('.sb-fantasy-slate[data-fantasy-period="current"] .sb-line-columns').is_visible()
-   assert page.locator('.sb-desk-outcomes .sb-outcome-name').evaluate_all('es=>es.length===4&&es.every(e=>getComputedStyle(e).textTransform==="none"&&parseFloat(getComputedStyle(e).fontSize)===12)')
+   assert page.locator('.sb-desk-outcomes .sb-outcome-name').evaluate_all('es=>es.length===4&&es.every(e=>getComputedStyle(e).textTransform==="none"&&parseFloat(getComputedStyle(e).fontSize)===13)')
    assert page.locator('.sb-desk-outcomes .sb-team-mark').evaluate_all('es=>es.every(e=>e.getBoundingClientRect().width===(innerWidth<=360?24:28))')
    baselines=page.locator('.sb-desk-outcomes').evaluate_all('es=>es.map(e=>[...e.querySelectorAll(".sb-outcome")].map(n=>({price:n.querySelector(".sb-price").getBoundingClientRect().y,height:n.getBoundingClientRect().height,rows:getComputedStyle(n).gridTemplateRows,align:getComputedStyle(n).alignSelf})))')
    assert all(len(rows)==2 and rows[1]['price']>rows[0]['price'] for rows in baselines),(mode,width,baselines)
@@ -66,7 +66,8 @@ with sync_playwright() as p:
    for size in [16,32]:
     page.evaluate('size=>document.documentElement.style.fontSize=size+"px"',size);page.wait_for_timeout(80)
     claim=page.locator('#sb-claim')
-    metrics=claim.evaluate('''e=>{const r=e.getBoundingClientRect(),tabs=document.querySelector('.sb-tabs').getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {fits:r.left>=0&&r.right<=innerWidth&&r.height>=44,clear:r.bottom<=tabs.top,tappable:e.contains(hit),overflow:document.documentElement.scrollWidth>innerWidth}}''')
+    metrics=claim.evaluate('''e=>{const r=e.getBoundingClientRect(),tabs=document.querySelector('.sb-tabs').getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {box:r.toJSON(),fits:r.left>=0&&r.right<=innerWidth&&r.height>=44,clear:r.bottom<=tabs.top,tappable:e.contains(hit),overflow:document.documentElement.scrollWidth>innerWidth}}''')
+    if not metrics['fits']:page.screenshot(path=str(OUT/f'{mode}-{width}-claim-failure.png'))
     assert metrics['fits'] and metrics['clear'] and metrics['tappable'] and not metrics['overflow'],(mode,width,size,metrics)
     if size==32:page.screenshot(path=str(OUT/f'{mode}-{width}-claim-large.png'))
    page.evaluate('document.documentElement.style.fontSize=""')
