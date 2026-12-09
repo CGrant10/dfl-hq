@@ -4408,3 +4408,13 @@ and tap feedback are preserved.
 
 Evidence: `/workspace/dfl-daily-details-1641/`. Chromium emulation; physical mobile
 and assistive technology were not tested.
+
+
+## 1.642.0 · Sportsbook heading sprite removal
+
+No color, typography or spacing changes. Medicine Wheel Light/Dark and aliases
+retained. Inspected compiled current-data Sportsbook top/middle/bottom in both
+modes at 390px; no referee heading sprite and no detected overflow/browser
+errors. Existing focus, selected tabs, pick buttons, header and navigation remain.
+Theme/release/type/name/build checks pass. Evidence:
+`/workspace/dfl-sportsbook-directions-1642/`; physical mobile unverified.
