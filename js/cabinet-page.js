@@ -1,5 +1,6 @@
 import {animateUi,cancelUiMotion} from './ui-motion.js';
 import {arcadeMotionScope} from './arcade-motion.js';
+import {mountArcadePage} from './arcade-idle.js';
 
 const roles={home:0,clubhouse:1,trade:2,sportsbook:3,analyzer:2,history:3,stakes:1,rules:3,profile:0,notifications:3,facts:2,finances:2,calendar:3,polls:2,wall:0,keepers:2,proposals:2};
 const excluded='.bx-stage,.home-broadcast,.nfl-game-center,.home-reel-player,[data-nfl-game-center],dialog,.state.is-error';
@@ -13,6 +14,8 @@ const mounts=new WeakMap();
 export function mountCabinetPage(root,{delay=3200,interval=10000}={}) {
  mounts.get(root)?.();
  if(!root||!(root.dataset.route in roles))return()=>{};
+ const stopIdle=mountArcadePage(root,{delay});
+ const modern=['home','clubhouse','sportsbook','trade'].includes(root.dataset.route);
  const scope=arcadeMotionScope(),bindings=new AbortController(),slots=new Map();
  let stopped=false,timer=0,layoutFrame=0,running=null,next=0,generation=0,lastActivity=performance.now();
  root.dataset.cabinetSystem='1';
@@ -68,7 +71,7 @@ export function mountCabinetPage(root,{delay=3200,interval=10000}={}) {
   }
   // Only genuine empty collections receive the bench, never API errors or
   // unavailable data. The reserved row exists before scroll restoration.
-  for(const host of root.querySelectorAll(emptyPlaces)){
+  for(const host of modern?[]:root.querySelectorAll(emptyPlaces)){
    if(slots.has(host)||host.closest(excluded)||[...slots.values()].some(s=>s.bench))continue;
    const size=64,originalPosition=host.style.position;
    const node=document.createElement('span');node.className='cabinet-idle cabinet-bench';node.setAttribute('aria-hidden','true');node.style.setProperty('--idle-size',`${size}px`);
@@ -77,8 +80,9 @@ export function mountCabinetPage(root,{delay=3200,interval=10000}={}) {
    image.onload=()=>{if(!stopped&&!running)schedule(Math.max(250,delay-(performance.now()-lastActivity)))};
    image.onerror=()=>{node.hidden=true;host.classList.remove('cabinet-empty')};
   }
-  // Keep the betting board free of sideline mascots; panel feedback is retained.
-  const candidates=root.dataset.route==='sportsbook'?[]:[...root.querySelectorAll(headings)].filter(n=>!n.closest(excluded)&&!n.matches('.sr-only')&&n.textContent.trim()&&!n.closest('.gameday-player,.tb-offer,.power-row-main'));
+  // Trades never mounts an atlas figure, including during its loading state.
+  // Dedicated idle art owns Home, Clubhouse and Book; panel feedback remains.
+  const candidates=modern?[]:[...root.querySelectorAll(headings)].filter(n=>!n.closest(excluded)&&!n.matches('.sr-only')&&n.textContent.trim()&&!n.closest('.gameday-player,.tb-offer,.power-row-main'));
   for(const host of candidates){
    if([...slots.values()].filter(s=>!s.bench).length>=(root.dataset.route==='home'?3:1))break;if(slots.has(host))continue;const hostBox=host.getBoundingClientRect();if(hostBox.height<14||hostBox.width<20)continue;
    const size=innerWidth<=360||root.dataset.route==='trade'?32:40,role=host.id==='home-injury-title'||host.closest('.home-week-receipt')?3:root.dataset.route==='home'&&host.closest('.power-edition')?2:root.dataset.route==='clubhouse'&&root.querySelector('.clubhouse-duel[data-matchup-state="final"]')?3:roles[root.dataset.route];
@@ -105,6 +109,6 @@ export function mountCabinetPage(root,{delay=3200,interval=10000}={}) {
  const more=document.getElementById('more-btn');const moreObserver=new MutationObserver(preference);if(more)moreObserver.observe(more,{attributes:true,attributeFilter:['aria-expanded']});
  const media=matchMedia('(prefers-reduced-motion:reduce)');media.addEventListener('change',preference);
  window.addEventListener('resize',()=>{clearRunning();queueScan();schedule(delay)},{signal:bindings.signal});
- const stop=()=>{if(stopped)return;stopped=true;clearTimer();clearRunning();releaseRunning();scope.stop();bindings.abort();media.removeEventListener('change',preference);intersection.disconnect();dialogs.disconnect();moreObserver.disconnect();sizeObserver.disconnect();changes.disconnect();cancelAnimationFrame(layoutFrame);for(const s of slots.values()){s.image.onload=null;s.image.onerror=null;cancelUiMotion(s.image);s.node.remove();if(s.bench)s.host.classList.remove('cabinet-empty');s.host.style.position=s.originalPosition}slots.clear();if(mounts.get(root)===stop)mounts.delete(root)};
+ const stop=()=>{if(stopped)return;stopped=true;stopIdle();clearTimer();clearRunning();releaseRunning();scope.stop();bindings.abort();media.removeEventListener('change',preference);intersection.disconnect();dialogs.disconnect();moreObserver.disconnect();sizeObserver.disconnect();changes.disconnect();cancelAnimationFrame(layoutFrame);for(const s of slots.values()){s.image.onload=null;s.image.onerror=null;cancelUiMotion(s.image);s.node.remove();if(s.bench)s.host.classList.remove('cabinet-empty');s.host.style.position=s.originalPosition}slots.clear();if(mounts.get(root)===stop)mounts.delete(root)};
  mounts.set(root,stop);scan();document.fonts?.ready.then(queueScan);return stop;
 }

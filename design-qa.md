@@ -337,3 +337,46 @@ Evidence: `/workspace/dfl-core-experience-1644/`. Isolated tests block remote
 writes; compiled current-data reviews block league mutations. Chromium viewport
 emulation only; physical installed Safari/Android, assistive technology, device
 battery and frame-rate profiling are unverified.
+
+## 1.645.0 · Idle football arcade details
+
+Added small, clipped two-frame QB art beside Home's matchup heading (reel
+heading fallback), a two-frame SIN coin at Book's bankroll, and a pennant plus
+small cheering crowd in Clubhouse. The paper slip and real team/player photos
+are unchanged. The Arena lobby and own starting-grid portrait use the member's
+saved kit and four cached glove/cleat idle poses. Idle decoration releases its
+canvas when the race starts; race timing, seed, positions and outcomes are
+unchanged. Late kit loads cannot overwrite an edit, and the lobby waits for its
+kit read before revealing the actor.
+
+Trades no longer mounts the old multi-role sideline atlas, even in its empty
+state; route-scoped CSS also prevents a stale legacy figure on first paint.
+Home/Clubhouse/Book use dedicated assets rather than the old referee sheet.
+
+One idle actor moves per page at roughly 2 fps. Interaction/scroll pauses and
+restarts a single idle timer without measuring layout. Intersection gates work;
+background, More, dialogs, editing, Motion off, reduced motion, pagehide and
+teardown cancel it. No continuously running requestAnimationFrame loop or
+additional data polling was added. No-op race-state writes are ignored. Art
+never changes text/score/control geometry and yields when names or enlarged
+text need the space. Header containing blocks preserve heading ellipsis without
+clipping the adjacent QB. Replaced scoreboard children remount exactly one
+crowd instead of retaining a detached actor.
+
+Reviewed compiled current-data Home/Clubhouse/Book/Trades in Light and Dark at
+320/390px and 320px with 200% text. Final compiled checks wait for actual moving
+frames and watch the Trades DOM from route entry for legacy sprite insertion.
+254 isolated real-controller assertions pass, covering 320/390/430px, frame differences, one moving
+owner, data/control geometry, enlarged text, scoreboard replacement, first-paint
+Trades, four personalized poses, saved-kit repaint, input/scroll/More/dialog/
+visibility/motion/viewport gating and teardown. Existing full Arena controller
+suite passes 337 browser assertions across 2–32 racers, portrait/landscape,
+commissioner setup, uniform editing, replay and finish presentation.
+
+The full unit suite passes 340 files / 2,880 tests. Theme/type/name/release/build
+and source whitespace checks pass.
+Bundle remains 96 modules, 3 startup / 4 Home. New transparent WebP sprites total
+43,538 bytes. Broadcast source, styles and art remain unchanged.
+Evidence: `/workspace/dfl-arcade-idle-1645/`. Browser checks use isolated fixtures
+or block league mutations. Physical installed iOS/Android, assistive technology
+and on-device battery/frame profiling remain unverified.
