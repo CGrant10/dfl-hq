@@ -4440,3 +4440,25 @@ prices/paper regions: `/workspace/dfl-sportsbook-odds-board-1643/comparison-rele
 See the 1.643 design QA entry for source dimensions, resolved enlarged-title and
 pair-separator findings and accepted production differences. Theme, release,
 type, name and build checks pass. Physical mobile/assistive technology unverified.
+
+
+## 1.644.0 · Core decision and player reading surfaces
+
+Kept Medicine Wheel Light/Dark defaults and legacy aliases, Bungee headings,
+Chakra Petch data, real NFL/member portraits and semantic state colors. New
+impact labels use body/ink, positive/negative semantic tokens; zero is neutral.
+No broadcast, sportsbook or NFL play-by-play restyle and no new palette options.
+
+Inspected current compiled Home/Clubhouse/Trades, actual Clubhouse player-card
+entry, source-controller player availability/form/errors, and offer failure/
+retry in Light/Dark. Core layouts cover 320/390px and 200% text; isolated offer
+reading also covers 768px. Names stay on one line with full titles; estimate
+labels and control targets remain inside the viewport. Verified final Balance
+caption fixes on both real-data and isolated cards. Season/recent references
+share stable tracks, while optional data cannot replace controls or shift the
+reading position. Status/score rows mirror correctly and retain hot/cold effects.
+
+Finite portrait/disclosure/tap motion respects Motion off and reduced-motion
+settings. No scroll effects or continuous animation loops added. Theme, release,
+type, name and build checks pass. Evidence: `/workspace/dfl-core-experience-1644/`;
+physical mobile/assistive technology are unverified.

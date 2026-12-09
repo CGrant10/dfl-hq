@@ -1,6 +1,7 @@
 import {animateUi,cancelUiMotion} from './ui-motion.js';
 import {connectPortrait} from './connected-portrait.js';
 import {enterSheet} from './sheet-drag.js';
+import {uiMotion} from './motion-tokens.js';
 
 // The photo arrives first. The panel then opens around the stationary photo;
 // fetching details never controls the start of either movement.
@@ -33,7 +34,7 @@ export function enterPlayerCard(dialog,source,{motion=true,target='.dfl-player-p
   if(visibility==='hidden')visibility='';
   dialog.dataset.playerCardStage='card';
   const inset=`inset(${Math.max(0,photo.top-box.top)}px ${Math.max(0,box.right-photo.right)}px ${Math.max(0,box.bottom-photo.bottom)}px ${Math.max(0,photo.left-box.left)}px round ${getComputedStyle(portrait).borderRadius})`;
-  const animation=animateUi(dialog,[{clipPath:inset},{clipPath:`inset(0px 0px 0px 0px round ${getComputedStyle(dialog).borderRadius})`}],{duration:280,easing:'cubic-bezier(.16,1,.3,1)',motion});
+  const animation=animateUi(dialog,[{clipPath:inset},{clipPath:`inset(0px 0px 0px 0px round ${getComputedStyle(dialog).borderRadius})`}],{duration:uiMotion.sheet,easing:uiMotion.easing,motion});
   if(animation)animation.finished.then(()=>stop(),()=>stop());else stop();
  };
  const start=()=>{

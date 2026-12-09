@@ -1,5 +1,5 @@
 import {patchPlayerCardScore} from './player-card-score.js';
-import {playerGameHeadline} from './player-card-summary.js';
+import {playerGameHeadline,playerRecentAverageMarkup} from './player-card-summary.js';
 import {esc} from './ui.js';
 import {playerFormHtml} from './player-form.js';
 import {playerGame,playerGameGroups,playerGameShareSpec} from './player-game-model.js';
@@ -26,6 +26,10 @@ export function mountPlayerGameExplorer(root,model,{initialWeek,getMotion=()=>tr
   const score=root.querySelector('.gameday-spotlight-score > span'),status=root.querySelector('.gameday-spotlight-score > span:last-child');
   if(score&&game){patchPlayerCardScore(score,{...model.player,week:game.week,points:game.points,state:game.current?model.state:game.points!==null&&game.opponent?'final':'unknown',afterHalftime:model.afterHalftime},{motion:getMotion(),feedback:true});status.textContent=`${game.state} · Week ${game.week}`;}
   const line=root.querySelector('[data-player-game-line]');if(line){const text=playerGameHeadline(game,model.player.position);if(line.textContent!==text)line.textContent=text;line.hidden=!text;}
+  const averages=root.querySelector('.player-card-averages');if(averages){
+   const current=averages.querySelector('.player-card-recent-average'),markup=playerRecentAverageMarkup(model);
+   if(markup){const template=document.createElement('template');template.innerHTML=markup;const next=template.content.firstElementChild;if(current){current.setAttribute('aria-label',next.getAttribute('aria-label'));patchGameDay(current,next.innerHTML);}else averages.append(next);}else current?.remove();
+  }
   const time=root.querySelector('.gameday-stat-time');if(time){const at=game?.stats?.updatedAt;time.hidden=!at;if(at){time.dateTime=new Date(at).toISOString();time.textContent='Stats · '+new Date(at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}}
   const host=root.querySelector('[data-player-game-details]');if(host){const stamp=JSON.stringify([game?.week,game?.opponent,game?.stats,game?.rawStats,game?.points===null||game?.state==='Yet to play']);if(stamp!==lastDetails){const opened=lastDetailsWeek===game?.week?new Set([...host.querySelectorAll('[data-player-stat-key][aria-expanded="true"]')].map(b=>b.dataset.playerStatKey)):new Set();cancelGroups();patchGameDay(host,playerGameDetailsHtml(game));for(const b of host.querySelectorAll('[data-player-stat-key]'))if(opened.has(b.dataset.playerStatKey)){b.setAttribute('aria-expanded','true');b.nextElementSibling.hidden=false;}lastDetails=stamp;lastDetailsWeek=game?.week;}if(announce)host.querySelector('[data-player-game-announcement]').textContent=slider?.getAttribute('aria-valuetext')||'';}
  };

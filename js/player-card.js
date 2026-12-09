@@ -21,7 +21,7 @@ import {playerCardPreviewMatches} from './player-card-model.js';
 import {sleeperAction} from './sleeper-links.js';
 import {mountPlayerGameExplorer,playerGameDetailsHtml} from './player-game-explorer.js';
 import {playerGame} from './player-game-model.js';
-import {playerGameHeadline,playerAverageMarkup,playerAvailabilityMarkup} from './player-card-summary.js';
+import {playerGameHeadline,playerAverageMarkup,playerRecentAverageMarkup,playerAvailabilityMarkup} from './player-card-summary.js';
 import {mountDisclosureMotion} from './disclosure-motion.js';
 
 let dialog, body, request = 0, opener, returnContainer, activeContext = null, sheetDrag, stopConnection = () => {};
@@ -79,7 +79,7 @@ function render(model) {
   const moreTools=`<details class="player-card-more"><summary>More player tools <i aria-hidden="true"></i></summary><nav class="player-card-tools" aria-label="More player actions">${journey.highlights?`<a class="linkbtn" href="${esc(journey.highlights)}">Highlights</a>`:''}${journey.matchup?`<a class="linkbtn" href="${esc(journey.matchup)}">View matchup</a>`:''}${trade ? `<a class="linkbtn" href="#/trade?team=${encodeURIComponent(model.myRosterId)}&target=${encodeURIComponent(p.id)}&partner=${encodeURIComponent(model.owner.id)}">Explore a trade</a>` : ''}<a class="linkbtn" href="#/analyzer">Team analyzer</a>${sleeperAction(model.leagueId,model.owner?'roster':'waivers',{className:'linkbtn'})}</nav></details>`;
   const oldWeek=gameExplorer?.selectedWeek,openStats=new Set([...body.querySelectorAll('[data-player-stat-key][aria-expanded="true"]')].map(b=>b.dataset.playerStatKey));
   const oldWatch=body.querySelector('[data-player-watch]'),watchState=oldWatch?{text:oldWatch.textContent,pressed:oldWatch.getAttribute('aria-pressed'),hidden:oldWatch.hidden,disabled:oldWatch.disabled}:null;
-  patchGameDay(body,`<section class="player-card-hero"${heroStyle} aria-label="Player identity">${playerIdentity({ ...p, injuryStatus: '' },{portraitSize:116})}<div class="player-card-owner"><small>DFL ROSTER</small>${model.owner?.memberId ? `<a data-ui-name title="${esc(model.ownerLabel)}" href="#/profile?id=${esc(model.owner.memberId)}">${esc(model.ownerLabel)}</a>` : `<strong data-ui-name title="${esc(model.ownerLabel)}">${esc(model.ownerLabel)}</strong>`}</div></section>${playerAvailabilityMarkup(model.injury)}<section class="player-card-scoring" aria-label="Fantasy performance"><div class="gameday-spotlight-score"><span>${thermalScore(model.points, playerScoreTemperature({ ...p, points: model.points, state: model.state, afterHalftime: model.afterHalftime }), { tag: 'strong' })}<small>Fantasy points</small></span><span>${esc(state)} · Week ${model.week}</span></div><div class="player-card-week-summary"><p data-player-game-line>${esc(playerGameHeadline(playerGame(model),p.position))}</p>${playerAverageMarkup(model.seasonAverage)}</div></section>${newActions}<div data-player-game-chart>${playerFormHtml(model,{interactive:true,selectedWeek:oldWeek??model.week})}</div><section class="player-card-game-stats" data-player-game-details aria-label="Selected game stats">${playerGameDetailsHtml(playerGame(model))}</section>${moreTools}${model.stats.updatedAt ? `<time class="gameday-stat-time" datetime="${esc(new Date(model.stats.updatedAt).toISOString())}">Stats · ${esc(new Date(model.stats.updatedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }))}</time>` : ''}`);
+  patchGameDay(body,`<section class="player-card-hero"${heroStyle} aria-label="Player identity">${playerIdentity({ ...p, injuryStatus: '' },{portraitSize:116})}<div class="player-card-owner"><small>DFL ROSTER</small>${model.owner?.memberId ? `<a data-ui-name title="${esc(model.ownerLabel)}" href="#/profile?id=${esc(model.owner.memberId)}">${esc(model.ownerLabel)}</a>` : `<strong data-ui-name title="${esc(model.ownerLabel)}">${esc(model.ownerLabel)}</strong>`}</div></section>${playerAvailabilityMarkup(model.injury)}<section class="player-card-scoring" aria-label="Fantasy performance"><div class="gameday-spotlight-score"><span>${thermalScore(model.points, playerScoreTemperature({ ...p, points: model.points, state: model.state, afterHalftime: model.afterHalftime }), { tag: 'strong' })}<small>Fantasy points</small></span><span>${esc(state)} · Week ${model.week}</span></div><div class="player-card-week-summary"><p data-player-game-line>${esc(playerGameHeadline(playerGame(model),p.position))}</p><div class="player-card-averages">${playerAverageMarkup(model.seasonAverage)}${playerRecentAverageMarkup(model)}</div></div></section>${newActions}<div data-player-game-chart>${playerFormHtml(model,{interactive:true,selectedWeek:oldWeek??model.week})}</div><section class="player-card-game-stats" data-player-game-details aria-label="Selected game stats">${playerGameDetailsHtml(playerGame(model))}</section>${moreTools}${model.stats.updatedAt ? `<time class="gameday-stat-time" datetime="${esc(new Date(model.stats.updatedAt).toISOString())}">Stats · ${esc(new Date(model.stats.updatedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }))}</time>` : ''}`);
   const watch=body.querySelector('[data-player-watch]');if(watch===oldWatch&&watchState){watch.textContent=watchState.text;watch.setAttribute('aria-pressed',watchState.pressed);watch.hidden=watchState.hidden;watch.disabled=watchState.disabled;}else mountWatchButton(watch,p.id);
   const photo=body.querySelector('.player-card-hero img');if(photo)photo.loading='eager';
   wireGameExplorer(model);
@@ -93,11 +93,11 @@ export async function openPlayerCard(selection, { context = null, motion = true,
   const origin=dialog.querySelector('[data-player-card-origin]'),label={clubhouse:'Clubhouse',trade:'Trade board',home:'Home',sportsbook:'The Book',analyzer:'Team analyzer'}[route];
   origin.textContent=label||'';origin.hidden=!label;
   const memberId=currentMember()?.id??null,hasPreview=playerCardPreviewMatches(preview,selection,context,memberId)&&!!body.querySelector('.player-card-hero');
-  const finish=()=>{if(hasPreview){body.dataset.contentState='ready';body.removeAttribute('aria-busy');}else finishLoadingContent(body);};
+  const finish=()=>{if(hasPreview){body.dataset.contentState='ready';body.removeAttribute('aria-busy');}else finishLoadingContent(body);body.querySelectorAll('.player-card-primary,.player-card-tools').forEach(node=>node.inert=false);};
   dialog.dataset.motion = motion ? 'on' : 'off';
   body.dataset.contentState = hasPreview?'refreshing':'loading'; body.setAttribute('aria-busy', 'true'); body.scrollTop = 0;
   body.querySelector('[data-player-card-refresh-error]')?.remove();
-  if(hasPreview){const more=body.querySelector('.player-card-more');if(more)more.open=false;body.querySelectorAll('.player-card-primary,.player-card-tools').forEach(node=>node.inert=true);wireGameExplorer(preview.model);}
+  if(hasPreview){body.querySelectorAll('.player-card-more,.player-injury-report').forEach(node=>node.open=false);body.querySelectorAll('.player-card-primary,.player-card-tools').forEach(node=>node.inert=true);wireGameExplorer(preview.model);}
   else body.innerHTML = playerCardPlaceholder(context?.name || selection.name || source?.textContent?.trim());
   let entranceDone = Promise.resolve();
   const sourcePortrait=source?.matches?.('.dfl-player-portrait')?source:source?.querySelector('.dfl-player-portrait')||source?.closest('.dfl-player')?.querySelector('.dfl-player-portrait');
@@ -121,7 +121,7 @@ export async function openPlayerCard(selection, { context = null, motion = true,
     const entrance=enterPlayerCard(dialog,source,{motion});
     stopEntrance=entrance.stop;stopConnection=entrance.connection;entranceDone=entrance.arrived;
   }
-  moreMotion=mountDisclosureMotion(dialog,{selector:'.player-card-more',getMotion:()=>dialog.dataset.motion!=='off',active:()=>dialog.open&&!dialog.dataset.uiClosing});
+  moreMotion=mountDisclosureMotion(dialog,{selector:'.player-card-more,.player-injury-report',getMotion:()=>dialog.dataset.motion!=='off',active:()=>dialog.open&&!dialog.dataset.uiClosing});
   dialog.querySelector('h2').focus({ preventScroll: true });
   let average,loadedModel=null,painted=false;
   try {
@@ -141,8 +141,11 @@ export async function openPlayerCard(selection, { context = null, motion = true,
     if(!hasPreview)animateUi(body.querySelector('.player-form-chart'), [{ opacity:0, transform:'translateY(4px)' }, { opacity:1, transform:'translateY(0)' }], { duration:240, motion:dialog.dataset.motion !== 'off' });
   }
   catch (error) { await entranceDone;if (token === request && dialog.open && !dialog.dataset.uiClosing && (currentMember()?.id??null)===memberId) {
-    const retry=`<div data-player-card-refresh-error><p role="status">${hasPreview?'Refresh unavailable. Showing the last checked stats.':esc(error.message || 'Player data unavailable.')}</p><button type="button" class="linkbtn" data-player-card-retry>Retry</button></div>`;
-    if(hasPreview)body.insertAdjacentHTML('afterbegin',retry);else body.innerHTML=retry;
+    const retry=`<div data-player-card-refresh-error><p role="status">${hasPreview?'Refresh unavailable. Showing the last checked stats.':'Player stats unavailable. Try again.'}</p><button type="button" class="linkbtn" data-player-card-retry>Retry</button></div>`;
+    if(hasPreview)body.insertAdjacentHTML('afterbegin',retry);else{
+      const seed=body.querySelector('[data-player-card-loading]');
+      if(seed){seed.removeAttribute('data-player-card-loading');seed.removeAttribute('role');seed.removeAttribute('aria-label');seed.querySelector('.sr-only')?.remove();seed.querySelector('.loading-player-details')?.remove();seed.querySelectorAll('.loading-player-identity > i,.loading-player-identity > div > [aria-hidden="true"],.dfl-player-copy > [aria-hidden="true"]').forEach(node=>node.remove());seed.insertAdjacentHTML('beforeend',retry);}else body.innerHTML=retry;
+    }
     finish();body.querySelector('[data-player-card-retry]').onclick = () => void openPlayerCard(selection, { context, motion:dialog.dataset.motion !== 'off', source });
   } }
 }

@@ -8,7 +8,10 @@ export function matchupChirpHtml(chirp, { href = '',compact=false } = {}) {
 
 export function clubhouseChirp(game, model) {
   const sides = model.chirpScores?.get(String(game.matchup_id)) || [game.left, game.right];
-  return matchupChirp({ left: sides[0], right: sides[1], season: model.season, week: model.week,
+  const chirp=matchupChirp({ left: sides[0], right: sides[1], season: model.season, week: model.week,
     id: game.matchup_id, completed: model.completed,
     live: sides.some(side => Number(side.live) > 0), history: model.chirpHistory || [] });
+  // The final-whistle receipt already owns the result roast. Ordinary
+  // pregame browsing stays quiet; a meaningful live lead/bench mistake earns it.
+  return chirp?.kind==='live'||chirp?.kind==='final'&&!model.leagueId?chirp:null;
 }
