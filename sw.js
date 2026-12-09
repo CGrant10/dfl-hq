@@ -1,6 +1,11 @@
 // DFL HQ service worker
-const CACHE_NAME = "dfl-hq-v1.639.0";
+const CACHE_NAME = "dfl-hq-v1.640.0";
 const APP_CACHE_PREFIX = "dfl-hq-v";
+const IMAGE_CACHE_NAME = `${CACHE_NAME}-images`;
+const IMAGE_RECHECK_MS = 60 * 1000;
+const IMAGE_CACHE_LIMIT = 192;
+const imageChecks = new Map(), imageLoads = new Map();
+let imageWrites = 0, imageMaintenance = Promise.resolve();
 const CDN_HOSTS = new Set(["cdn.jsdelivr.net","fonts.googleapis.com","fonts.gstatic.com","a.espncdn.com"]);
 const APP_SHELL = [
   "./css/app-clarity.css",
@@ -43,7 +48,7 @@ const APP_SHELL = [
   "./js/home-daily-desk.js","./js/trade-watchlist.js","./css/everyday-desk.css",
   "./css/onair-motion.css",
   "./css/broadcast-nfl.css",
-  "./css/league-finish.css","./css/app-shared.css?v=1.639.0","./js/trade-receive-controls.js","./js/trade-offer-search.js","./js/trade-offer-catalog.js","./js/trade-offer-preview.js","./css/trade-book-reading.css","./js/workers/trade-offers.js","./js/tab-scroll-cues.js",
+  "./css/league-finish.css","./css/app-shared.css?v=1.640.0","./js/trade-receive-controls.js","./js/trade-offer-search.js","./js/trade-offer-catalog.js","./js/trade-offer-preview.js","./css/trade-book-reading.css","./js/workers/trade-offers.js","./js/tab-scroll-cues.js",
   "./js/player-watchlist-data.js","./js/player-watchlist-model.js","./js/watchlist-alerts.js","./js/player-watchlist-ui.js",
   "./js/loading-presentation.js","./js/home-primary-action.js","./js/home-rhythm.js","./js/home-moment-stories.js","./js/connected-artwork.js","./js/archive-route-motion.js","./js/broadcast-gesture-motion.js",
   "./js/player-form.js","./js/player-game-model.js","./js/player-game-explorer.js",
@@ -163,7 +168,7 @@ const APP_SHELL = [
   "./js/service-worker.js","./js/pickem-state.js","./js/golf-event-status.js","./js/pages/calendar.js",
   "./","./index.html","./manifest.json","./css/stakes.css",
   "./css/tokens.css","./css/style.css","./css/ui.css","./css/screens.css","./css/sportsbook.css","./js/sportsbook-slip.js","./js/sportsbook-pickem.js","./js/pickem-game-context.js","./js/sleeper-prop-import.js","./js/sleeper-prop-import-ui.js","./css/golf.css","./css/home.css","./css/breaking-trade.css","./css/update-gate.css",
-  "./js/wall-continuity.js","./js/wall-live.js","./js/sportsbook-fantasy-results.js","./js/sportsbook-live-ticket.js","./js/sportsbook-fantasy-data.js","./js/sportsbook-fantasy-projections.js","./js/sportsbook-live.js","./js/sportsbook-settlement.js","./js/sportsbook-account-motion.js","./js/live-score-refresh.js","./js/score-freshness.js","./js/game-day-readiness.js","./js/matchup-finish.js","./js/matchup-finish-model.js","./css/matchup-finish.css","./js/lineup-alert-model.js","./js/waiver-coach.js","./js/advice-receipts.js","./js/advice-receipts-data.js","./js/advice-receipts-ui.js","./css/advice-receipts.css?v=1.639.0","./js/waiver-history-data.js","./js/waiver-intelligence.js","./js/waiver-intelligence-ui.js","./js/roster-coach-data.js","./js/roster-coach-ui.js","./js/matchup-targets.js","./js/weekly-roasts.js",
+  "./js/wall-continuity.js","./js/wall-live.js","./js/sportsbook-fantasy-results.js","./js/sportsbook-live-ticket.js","./js/sportsbook-fantasy-data.js","./js/sportsbook-fantasy-projections.js","./js/sportsbook-live.js","./js/sportsbook-settlement.js","./js/sportsbook-account-motion.js","./js/live-score-refresh.js","./js/score-freshness.js","./js/game-day-readiness.js","./js/matchup-finish.js","./js/matchup-finish-model.js","./css/matchup-finish.css","./js/lineup-alert-model.js","./js/waiver-coach.js","./js/advice-receipts.js","./js/advice-receipts-data.js","./js/advice-receipts-ui.js","./css/advice-receipts.css?v=1.640.0","./js/waiver-history-data.js","./js/waiver-intelligence.js","./js/waiver-intelligence-ui.js","./js/roster-coach-data.js","./js/roster-coach-ui.js","./js/matchup-targets.js","./js/weekly-roasts.js",
   "./js/config.js","./js/app.js","./js/season-nav.js","./js/router.js","./js/connection-recovery.js","./js/ui.js","./js/store.js","./js/supabase.js","./js/members.js","./js/member-preview.js","./js/member-lock.js",
   "./js/app-diagnostics.js","./js/performance.js","./js/performance-findings.js","./js/pages/admin_performance.js","./js/pages/admin_operations.js","./js/breaking-trade.js","./js/custom-alerts.js","./js/league-state.js","./js/league-stakes.js","./js/playoff-race-model.js","./js/playoff-race-data.js","./js/playoff-race-ui.js","./js/playoff-league-scenarios.js","./js/playoff-bracket.js","./js/playoff-simulator-ui.js","./js/playoff-race-moves.js","./js/trade-playoff-link.js","./css/playoff-race.css","./css/home-studio.css","./css/studio-system.css","./css/studio-broadcast.css","./js/home-studio.js","./assets/studio-hero-player.webp","./css/broadcast-photo-edition.css","./css/broadcast-ink-edition.css","./css/football-ink-system.css","./css/football-ink-reactions.css","./css/reading-rhythm.css","./js/football-ink-model.js","./js/football-ink-motion.js","./assets/football-ink-impact.webp","./assets/broadcast-runner-ink.webp","./assets/broadcast-defender-ink.webp","./assets/broadcast-champion-ink.webp","./assets/broadcast-chip-ink.webp","./assets/broadcast-rivalry-ink.webp","./assets/broadcast-ring-ink.webp","./assets/broadcast-record-ink.webp","./assets/broadcast-press-ink.webp","./assets/studio-hero-ink.webp","./assets/football-ink-edge.webp","./assets/broadcast-champion-photo.webp","./assets/broadcast-chip-photo.webp","./assets/broadcast-rivalry-photo.webp","./assets/broadcast-ring-photo.webp","./assets/broadcast-record-photo.webp","./assets/broadcast-press-photo.webp","./assets/studio-stadium-lights.webp","./assets/studio-playoff-ring.webp","./js/workers/playoff-race.js","./js/weekly-briefing.js","./js/roster-next-action.js","./js/pages/stakes.js","./js/sleeper-sync-schedule.js",
   "./js/notifications.js","./js/notification-core.js","./js/notify-nudge.js","./js/profile-notifications.js","./js/weekly-outlook.js","./js/trade-desk.js",
@@ -181,7 +186,7 @@ const APP_SHELL = [
 // The worker imports the manifest into its own installed script resources.
 // A missing or mismatched bundle cannot activate under the new release label.
 if(typeof importScripts==='function'){
-  importScripts('./js/bundle/1.639.0/precache.js');
+  importScripts('./js/bundle/1.640.0/precache.js');
   if(self.DFL_BUNDLE_RELEASE!==CACHE_NAME.slice(APP_CACHE_PREFIX.length)||!Array.isArray(self.DFL_BUNDLE_SHELL)||!self.DFL_BUNDLE_SHELL.length)throw Error('Application bundle release mismatch');
 }
 const BUNDLED_STYLES=new Set(self.DFL_BUNDLE_STYLES||[]);
@@ -216,7 +221,7 @@ self.addEventListener('message',event=>{
   if(event.data?.type==='DFL_CACHE_PAUSE')warmAllowed=false;
   if(event.data?.type==='DFL_CACHE_EXTRAS'){
     warmAllowed=true;
-    warming||=cacheAssets(EXTRA_CACHE,2,true).finally(()=>warming=null);
+    warming||=retireReleaseCaches().then(()=>cacheAssets(EXTRA_CACHE,2,true)).finally(()=>warming=null);
     event.waitUntil(warming);
   }
 });
@@ -246,12 +251,13 @@ async function cacheAssets(urls,limit=6,optional=false){
   if(missing.length)console.warn("[sw] not precached:",missing);
 }
 self.addEventListener("install",e=>e.waitUntil(installFiles().then(files=>cacheAssets(files)).then(()=>self.skipWaiting())));
-self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys
+function retireReleaseCaches(){return caches.keys().then(keys=>Promise.all(keys
   /* Retire old app shells only. Sleeper data caches have their own expiry
      rules and must survive a DFL release. */
-  .filter(k=>k.startsWith(APP_CACHE_PREFIX)&&k!==CACHE_NAME)
-  .map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-function revalidating(request){try{return new Request(request,{cache:"no-cache"});}catch{return request;}}
+  .filter(k=>k.startsWith(APP_CACHE_PREFIX)&&k!==CACHE_NAME&&k!==IMAGE_CACHE_NAME)
+  .map(k=>caches.delete(k))))}
+self.addEventListener("activate",e=>e.waitUntil(retireReleaseCaches().then(()=>self.clients.claim())));
+function revalidating(request){try{return new Request(request,{cache:request.cache==="no-store"?"no-store":"no-cache"});}catch{return request;}}
 async function refreshCached(request){
   try{
     const response=await fetch(revalidating(request));
@@ -267,8 +273,69 @@ function usableCached(response,request){
   if(request.mode==="navigate")return type.includes("text/html");
   return true;
 }
+function imageRequest(request,url){
+  return request.destination==="image"||/\.(?:avif|gif|ico|jpe?g|png|svg|webp)$/i.test(url.pathname)
+    ||url.hostname==="sleepercdn.com"&&/^\/(?:avatars|content\/nfl\/players)\//.test(url.pathname);
+}
+function usableImage(response,request){
+  // Cross-origin <img> responses are opaque; their bytes cannot be inspected.
+  return !!response&&(response.type==="opaque"?request.mode==="no-cors":response.ok&&/^image\//i.test(response.headers.get("content-type")||""));
+}
+async function freshImage(request){
+  let cache=null,appCache=null,saved=null;
+  try{cache=await caches.open(IMAGE_CACHE_NAME);appCache=await caches.open(CACHE_NAME);saved=await cache.match(request)||await appCache.match(request);}catch{}
+  const fallback=usableImage(saved,request)?saved:null;
+  const checked=imageChecks.get(request.url),age=Date.now()-checked;
+  const explicit=["reload","no-cache","no-store"].includes(request.cache);
+  if(fallback&&(self.navigator?.onLine===false||!explicit&&checked!=null&&age>=0&&age<IMAGE_RECHECK_MS))return fallback;
+  const controller=typeof AbortController!=="undefined"?new AbortController():null;
+  const timeout=controller?setTimeout(()=>controller.abort(),fallback?2500:12000):null;
+  try{
+    // Keep the exact URL, credentials and signed query. Revalidate the browser
+    // HTTP cache too, before giving this request its first displayed pixels.
+    const reload=revalidating(request);
+    const response=await fetch(controller?new Request(reload,{signal:controller.signal}):reload);
+    if(usableImage(response,request)){
+      const host=new URL(request.url).hostname;
+      const publicOpaque=response.type!=="opaque"||CDN_HOSTS.has(host)||host==="sleepercdn.com"||host.endsWith(".supabase.co");
+      if(cache&&publicOpaque&&request.cache!=="no-store"&&!/\b(?:no-store|private)\b/i.test(response.headers.get("cache-control")||"")){
+        try{
+          await cache.put(request,response.clone());
+          imageChecks.delete(request.url);imageChecks.set(request.url,Date.now());
+          while(imageChecks.size>IMAGE_CACHE_LIMIT)imageChecks.delete(imageChecks.keys().next().value);
+          // Bound accumulated photos without an interval or a scan on every hit.
+          if(++imageWrites%16===0){
+            imageMaintenance=imageMaintenance.catch(()=>{}).then(async()=>{
+              const keys=await cache.keys();
+              await Promise.all(keys.slice(0,Math.max(0,keys.length-IMAGE_CACHE_LIMIT)).map(key=>cache.delete(key)));
+            });
+            await imageMaintenance.catch(()=>{});
+          }
+        }catch{/* An image must still display when device storage is full. */}
+      }else{imageChecks.delete(request.url);await cache?.delete(request).catch(()=>{});await appCache?.delete(request).catch(()=>{});}
+      return response;
+    }
+    // An explicit removal should use the page's image fallback, not resurrect
+    // an older portrait on the next offline visit.
+    if(response.status===404||response.status===410){await cache?.delete(request).catch(()=>{});await appCache?.delete(request).catch(()=>{});imageChecks.delete(request.url);return response;}
+    return fallback||Response.error();
+  }catch{return fallback||Response.error();}
+  finally{if(timeout!==null)clearTimeout(timeout);}
+}
+function loadImage(request){
+  const key=[request.url,request.cache,request.mode,request.credentials].join('|');
+  let pending=imageLoads.get(key);
+  if(!pending){pending=freshImage(request).finally(()=>imageLoads.delete(key));imageLoads.set(key,pending);}
+  return pending.then(response=>response.clone());
+}
 self.addEventListener("fetch",event=>{
   const{request}=event;if(request.method!=="GET")return;const url=new URL(request.url);
+  // Images have their own release-scoped cache. Supabase photo requests are
+  // included here; league/API requests below keep their existing data policy.
+  if(imageRequest(request,url)){
+    if(request.headers?.has('authorization')||request.headers?.has('range')){event.respondWith(fetch(revalidating(request)));return;}
+    const image=loadImage(request);event.respondWith(image);event.waitUntil(image.then(()=>{},()=>{}));return;
+  }
   if(url.hostname.endsWith("supabase.co")||url.hostname.endsWith("sleeper.app")||url.pathname.endsWith("/version.txt"))return;
   // Only the app entry points use the cached app document. Standalone pages
   // and directly opened images must receive their own network responses.

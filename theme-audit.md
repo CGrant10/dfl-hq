@@ -4378,3 +4378,14 @@ reused; no scroll effects or continuous animation loops were added.
 Evidence: `/workspace/dfl-app-clarity-1639/review.md`, current-run screenshots,
 JSON checks and logs. Physical Safari/Android and assistive technology were not
 tested; viewport screenshots are not an accessibility conformance assessment.
+
+
+## 1.640.0 · Fresh image delivery
+
+No palette, font or layout changes. Retained Medicine Wheel Light/Dark defaults
+and aliases, existing artwork and member/NFL photo selection. Inspected current
+compiled Home, Trades and Sportsbook in both modes, plus actual update-gate and
+opening screenshots from the isolated updater review. Image cache handling
+preserves the existing image/fallback components and finite effects.
+
+Evidence: `/workspace/dfl-image-freshness-1640/`; physical mobile is unverified.

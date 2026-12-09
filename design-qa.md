@@ -107,3 +107,37 @@ Limits: Chromium viewport emulation, not physical mobile or assistive technology
 Secondary-route samples do not verify every action or live-game situation.
 Real wager/trade/account writes were not exercised. Values, notifications,
 league settings and broadcast layouts are unchanged by this release.
+
+
+## 1.640.0 · Image freshness and retired-cache cleanup
+
+Images previously shared the shell's cached-first response path. A background
+refresh could update storage while the rendered card kept old pixels. Images
+now have a separate release-scoped cache and validate the browser HTTP entry
+before the first display. Recently checked images are reused for 60 seconds
+when requested again; there is no polling interval. Explicit reload/no-cache/
+no-store requests bypass that reuse. Identical in-flight requests are shared.
+
+Old DFL release caches are retired on activation and again before optional
+warming, which catches caches recreated by a retired worker. Image fallback
+uses only the current release's caches and exact URL, including its query.
+Sleeper JSON/data caches and browser preferences are preserved. Signed URLs
+and credentials are unchanged; no timestamp query is added to media URLs.
+
+The image cache targets 192 variants with batched eviction. Storage failure
+still permits network display. Transient upstream errors/HTML retain the
+current valid offline copy; 404/410 removals clear it. Trusted opaque avatar
+responses can work offline without being returned to CORS fetches. Unknown
+opaque/private/no-store responses are not persisted by the image cache.
+
+Validation: 2,872 unit tests, 63 targeted worker/update/offline tests, actual old/new worker browser
+upgrade with a deliberately fresh-but-outdated HTTP image entry, current-image
+offline use, retired external-cache rejection, and preservation of seeded
+Sleeper data/preferences. The real updater handoff passes Light/Dark and 200%
+text checks with zero stale UI frames. Current compiled Home/Trades/Book
+screens were inspected in both themes to ground the follow-up UI suggestions.
+
+Evidence: `/workspace/dfl-image-freshness-1640/`. Browser tests use isolated
+local data and Chromium. Physical installed Safari/Android remain unverified.
+No front-end layout, artwork, theme palette, trade valuation or league data
+was changed by this release.
