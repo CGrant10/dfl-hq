@@ -4389,3 +4389,22 @@ opening screenshots from the isolated updater review. Image cache handling
 preserves the existing image/fallback components and finite effects.
 
 Evidence: `/workspace/dfl-image-freshness-1640/`; physical mobile is unverified.
+
+
+## 1.641.0 · Trade setup, score clarity and expanded reports
+
+Retained Bungee/Chakra Petch and Medicine Wheel Light/Dark with legacy aliases.
+New styles use existing ink, body, muted and accent tokens. No broadcast palette,
+artwork or layout changes. Real member/player photos and semantic grades remain.
+
+Reviewed compiled Home, Trades and Analyzer at 320/390px in both modes and 200%
+text, including native select focus, keyboard Targets, long names, report odds,
+Home loading/projected/live/final states and recovery focus. Larger text stacks
+trade selectors and the Clubhouse link; favourite percentages remain separate
+from ellipsized names. Home section links wrap when text needs more room.
+Theme, release, type, name and build checks pass. No scroll-triggered animation
+or continuous effect was introduced. Existing reduced-motion disclosure behavior
+and tap feedback are preserved.
+
+Evidence: `/workspace/dfl-daily-details-1641/`. Chromium emulation; physical mobile
+and assistive technology were not tested.

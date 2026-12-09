@@ -48,7 +48,7 @@ export function tradeOptionsMarkup(shop,pool){
    ${select('receiveCount','You get',counts('receive','send'))}
    ${select('maxPlayers','Max players',Array.from({length:9-minimum},(_,i)=>[String(i+minimum),String(i+minimum)]))}
   </div></details>
-  <div class="tb-settings-bottom"><a href="https://fantasycalc.com/database" target="_blank" rel="noopener noreferrer" aria-label="Open FantasyCalc trade database; choose 12 teams, one quarterback, full PPR and redraft">Real trade market <span aria-hidden="true">↗</span></a></div>
+  <div class="tb-settings-bottom"><a href="https://fantasycalc.com/database" target="_blank" rel="noopener noreferrer" aria-label="Open FantasyCalc trade database; choose 12 teams, one quarterback, full PPR and redraft">Real trade market <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
   <div class="tb-options-status" role="status">${shop.scheduleLoading?'Checking schedules…':shop.scheduleError?'Schedules unavailable <button type="button" class="linkbtn" data-tb-retry-schedules>Retry</button>':''}</div>
  </section><div class="tb-active-filters" data-tb-active-filters aria-label="Players excluded from offers">${chips.filter(([key])=>key.startsWith('protect:')).map(([key,label])=>`<button type="button" data-tb-remove-filter="${esc(key)}" aria-label="Remove filter: ${esc(label)}"><span data-ui-name>${esc(label)}</span><i aria-hidden="true">×</i></button>`).join('')}</div>`;
 }

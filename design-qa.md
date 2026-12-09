@@ -141,3 +141,40 @@ Evidence: `/workspace/dfl-image-freshness-1640/`. Browser tests use isolated
 local data and Chromium. Physical installed Safari/Android remain unverified.
 No front-end layout, artwork, theme palette, trade valuation or league data
 was changed by this release.
+
+
+## 1.641.0 · Compact trade setup and clearer score/report states
+
+Trading as and Trade with share a row when space permits, with full-tile native
+selects and real profile images. Multi-team and saved Targets share a utility
+row. All essential filters, both-sided position controls, protected players,
+package limits and multi-team destinations remain available. Target search,
+adding/removing, saved counts and keyboard focus are preserved. The market link
+uses an SVG arrow so the arcade font does not leave a missing-glyph box.
+
+Home labels the score pair once: Projected, Live, In progress or Final. Missing
+pregame projections use a placeholder; verified live/final zero scores remain
+0.00. Forecasts must match the week, season and both owners with set lineups.
+Earned points take precedence over stale pregame status. Failed refreshes retain
+verified scores, and successful Retry returns focus to the matchup. At larger
+text sizes, teams align and Open Clubhouse becomes a separate touch row. Home
+section links wrap rather than squeeze their labels.
+
+The expanded Analyzer report removes duplicate team identity/overall-grade
+blocks, report headings and nested frames. Findings, evidence links, forecast
+inputs, all odds and favourite teams remain. Start/Sit names stay on one line;
+long favourite names truncate accessibly while percentages remain visible.
+
+Validation: 2,875 unit tests; 68 focused follow-up tests; 144 trade-control
+browser assertions; 28 actual Home-controller score-state browser assertions.
+Compiled Home/Trades/Analyzer flows were reviewed in Light/Dark at 320/390px
+and at 200% text, including disclosure/evidence links, Targets keyboard search,
+position filters, exclusions, package/reset and multi-team destination controls.
+Theme/release/type/name/source-whitespace and production bundle checks pass.
+Bundle remains 96 modules, 3 startup / 4 Home. Broadcast source, styling, artwork,
+trade valuation and notifications are unchanged.
+
+Evidence: `/workspace/dfl-daily-details-1641/`. Browser tests use Chromium mobile
+emulation and block remote mutations; physical devices and assistive technology
+are unverified. Current-data screens are samples, not coverage of every live
+league situation.

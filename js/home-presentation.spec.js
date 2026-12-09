@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { homeNewspaperMasthead, homeBroadcastDeck, homeThermalLeaders, homeThermalBoard, homeGameDayMatchup, homeGameDayPhase, homeLeagueFile } from './home-presentation.js';
+import { homeNewspaperMasthead, homeBroadcastDeck, homeThermalLeaders, homeThermalBoard, homeGameDayMatchup, homeGameDayPhase, homeMatchupScoreState, homeLeagueFile } from './home-presentation.js';
 import { playerScoreTemperature } from './score-temperature.js';
 import { leaguePlayers } from './game-day-league.js';
 
@@ -97,7 +97,7 @@ describe('selected Home presentation', () => {
       { roster: '2', name: 'Pending team', score: null, remaining: null },
     ] }] };
     const html = homeGameDayMatchup(model);
-    expect(html).toContain('Actual scores');
+    expect(html).toContain('Live scores');
     expect(html).toContain('0.00');
     expect(html).toContain('3 left · 1 playing');
     expect(html).toContain('Scores pending');
@@ -112,19 +112,21 @@ describe('selected Home presentation', () => {
     expect(homeGameDayMatchup(model,weekly)).not.toContain('data-gameday-total-key');
     expect(homeGameDayMatchup(model,weekly)).toContain('data-gameday-watch');
     expect(homeGameDayMatchup(model,weekly)).not.toContain('Ready for kickoff');
-    for(const stale of [{...weekly,week:4},{...weekly,season:2025},{...weekly,teams:weekly.teams.slice(0,1)}])expect(homeGameDayMatchup(model,stale)).toContain('Actual scores');
+    for(const stale of [{...weekly,week:4},{...weekly,season:2025},{...weekly,teams:weekly.teams.slice(0,1)}]){
+      const html=homeGameDayMatchup(model,stale);expect(html).toContain('Projection unavailable');expect(html).not.toContain('0.00');expect(html).not.toContain('data-gameday-total-key');
+    }
     weekly.teams[0].lineupIsSet=false;
-    expect(homeGameDayMatchup(model,weekly)).toContain('Actual scores');
+    expect(homeGameDayMatchup(model,weekly)).toContain('Projection unavailable');
   });
   it('never replaces live or final scores with a forecast', () => {
     const sides = ['a','b'].map(uid=>({uid,name:`Team ${uid}`,known:true,live:1,score:31.25,starters:[{state:'live'}]}));
     const model = {season:2026,week:5,games:[{isMine:true,sides}]};
     const weekly = {season:2026,week:5,teams:sides.map(team=>({sleeper_user_id:team.uid,projection:100,lineupIsSet:true}))};
-    expect(homeGameDayMatchup(model,weekly)).toContain('Actual scores');
+    expect(homeGameDayMatchup(model,weekly)).toContain('Live scores');
     expect(homeGameDayMatchup(model,weekly)).toContain('31.25');
     expect(homeGameDayMatchup({...model,completed:true},weekly)).toContain('Final scores');
     sides.forEach(team=>{team.known=false;team.live=0;team.starters=[{state:'unknown'}]});
-    expect(homeGameDayMatchup(model,weekly)).toContain('Actual scores');
+    expect(homeGameDayMatchup(model,weekly)).toContain('Current scores');
   });
   it('keeps the full custom team name ahead of the owner name', () => {
     const html=homeGameDayMatchup({games:[{isMine:true,sides:[{name:'Fallback name',score:0,identity:{display_name:'Owner',team_name:'The Bayou Bombers <script>'}}]}]});
@@ -133,7 +135,24 @@ describe('selected Home presentation', () => {
   });
   it('makes the current matchup reachable with an honest personal lead and actual-total feedback',()=>{
     const html=homeGameDayMatchup({season:2026,week:5,memberId:2,games:[{isMine:true,sides:[{roster:'1',name:'The Boys',memberId:1,score:100,live:1},{roster:'2',name:'The Rivals',memberId:2,score:94,live:0}]}]});
-    expect(html).toContain('You trail by 6.00');expect(html).toContain('aria-label="Open matchup. Actual scores.');expect(html).toContain('#/clubhouse?season=2026&week=5&tab=matchups');expect(html).toContain('data-gameday-total-key="2"');
+    expect(html).toContain('You trail by 6.00');expect(html).toContain('aria-label="Open matchup. Live scores.');expect(html).toContain('#/clubhouse?season=2026&week=5&tab=matchups');expect(html).toContain('data-gameday-total-key="2"');
+  });
+  it('keeps metadata and projection loading distinct from a real live zero',()=>{
+    const sides=['a','b'].map(uid=>({uid,name:uid,score:0,starters:[],known:false})),model={season:2026,week:14,games:[{isMine:true,sides}]};
+    expect(homeMatchupScoreState(model)).toMatchObject({kind:'loading',pending:true,values:[null,null]});expect(homeGameDayMatchup(model)).not.toContain('0.00');
+    const upcoming={...model,events:[{state:'upcoming'}]};expect(homeMatchupScoreState(upcoming)).toMatchObject({kind:'projection-pending',pending:true});
+    const weekly={season:2026,week:14,teams:sides.map(s=>({sleeper_user_id:s.uid,lineupIsSet:true,projection:111.2}))};
+    expect(homeMatchupScoreState(upcoming,weekly)).toMatchObject({kind:'projected',values:[111.2,111.2]});
+    sides[0].live=1;expect(homeMatchupScoreState(model,weekly)).toMatchObject({kind:'live',pending:false,values:[0,0]});expect(homeGameDayMatchup(model,weekly)).toContain('0.00');
+  });
+  it('never hides earned points behind a stale upcoming schedule or mixes points and projections',()=>{
+    const sides=['a','b'].map(uid=>({uid,name:uid,score:0,known:true,live:0,starters:[{state:'upcoming'}]})),model={season:2026,week:14,games:[{isMine:true,sides}]};
+    sides[0].score=4.2;const weekly={season:2026,week:14,teams:sides.map(s=>({sleeper_user_id:s.uid,lineupIsSet:true,projection:110}))};
+    expect(homeMatchupScoreState(model,weekly)).toMatchObject({projected:false,pending:false,values:[4.2,0]});expect(homeGameDayMatchup(model,weekly)).toContain('4.20');expect(homeGameDayMatchup(model,weekly)).not.toContain('110.0');
+  });
+  it('labels a finished matchup final even while other league games remain',()=>{
+    const sides=[{name:'a',score:0},{name:'b',score:110}].map(s=>({...s,known:true,live:0,remaining:0,starters:[{state:'final'}]}));
+    expect(homeMatchupScoreState({games:[{isMine:true,sides}]})).toMatchObject({kind:'final',pending:false,values:[0,110]});
   });
 });
 
