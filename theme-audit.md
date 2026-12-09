@@ -4418,3 +4418,25 @@ modes at 390px; no referee heading sprite and no detected overflow/browser
 errors. Existing focus, selected tabs, pick buttons, header and navigation remain.
 Theme/release/type/name/build checks pass. Evidence:
 `/workspace/dfl-sportsbook-directions-1642/`; physical mobile unverified.
+
+
+## 1.643.0 · Classic sportsbook board and paper ticket
+
+Retained Medicine Wheel Light/Dark and legacy aliases; Bungee + Chakra Petch.
+Board columns, rules, selected prices and focus use existing theme tokens. The
+cream paper ticket deliberately retains dark ink and the red review action in
+both modes; no alternate theme or global navigation treatment was added.
+
+Inspected current compiled Fantasy, selected odds/paper dock, Review dialog,
+claim/account, Pick'em and reference reports in both themes at 320/390px and
+200% text; isolated actual-page checks also cover 430px. No detected overflow,
+page errors or edge/control-content violations in these samples. Selected-price
+contrast checks pass in both modes. Claim retry, keyboard/focus, rapid tabs and
+reduced motion remain functional. Resize observation stops on route leave;
+no scroll animation or idle animation loop was added. Referee remains absent.
+
+Compared selected mock and current implementation together, full-view and focused
+prices/paper regions: `/workspace/dfl-sportsbook-odds-board-1643/comparison-release.png`.
+See the 1.643 design QA entry for source dimensions, resolved enlarged-title and
+pair-separator findings and accepted production differences. Theme, release,
+type, name and build checks pass. Physical mobile/assistive technology unverified.

@@ -74,7 +74,7 @@ function scopeOf(markets){
   against the database before anything is placed.
 */
 let slip=[];
-let slipStake=null,slipStakeMember=null,stopSlipDrag=null;
+let slipStake=null,slipStakeMember=null,stopSlipDrag=null,stopSlipReserve=()=>{};
 const propGameCache=new Map();
 let stopLive=null,stopBankroll=()=>{},activeBook=null,renderGeneration=0;
 
@@ -306,7 +306,7 @@ export async function render(view){
       if(!quote||!market)continue;
       if(!presentOutcomes.has(String(quote.id)))market.status='locked';
       button.disabled=!present.has(String(market.id))||!isOpen(market);
-      const price=button.querySelector('.sb-price');if(price)updateBookQuote(price,fmtOdds(quote.odds_american));
+      const price=button.querySelector('[data-book-price]')||button.querySelector('.sb-price');if(price)updateBookQuote(price,fmtOdds(quote.odds_american));
       const name=button.querySelector('.sb-outcome-name'),label=name?.querySelector('[data-sb-outcome-name]');if(label){label.textContent=quote.label;label.title=quote.label}else if(name?.firstChild?.nodeType===3)name.firstChild.textContent=quote.label;
       const line=button.closest('.sb-player-line');
       if(line){updateBookQuote(line.querySelector('.sb-player-stat strong'),propLine(market));const meta=propMarketMeta(market,[quote]);button.setAttribute('aria-label',`${meta.player}, ${meta.stat}, ${quote.label}, ${fmtOdds(quote.odds_american)}`);}
@@ -440,7 +440,7 @@ function outcomeButtons(m,outcomes,picked,held,members=[]){
     <button class="sb-outcome${held?" is-mine":""}${inSlip?" is-picked":""}" data-bet-outcome="${o.id}" aria-pressed="${inSlip}"${!isOpen(m)?' disabled':''}>
       ${prop?`<span class="sb-prop-side" aria-hidden="true">${i===0?"O":"U"}</span>`:teamPortrait({team_name:o.label,identity:identities.get(identityKey(o.label))||null},{className:"sb-team-mark"})}
       <span class="sb-outcome-label"><span class="sb-outcome-name" data-ui-row-title><span data-ui-name data-sb-outcome-name title="${esc(o.label)}">${esc(o.label)}</span>${held?`<span class="sb-held">Held</span>`:""}</span>${paired?'':`<small>${prop?propSource:"Moneyline"}</small>`}</span>
-      ${paired?`<span class="sb-outcome-projection" data-book-projection aria-label="Projected points">${projected[i]?esc(projected[i]):'—'}</span>`:''}<strong class="sb-price" data-ui-number>${fmtOdds(o.odds_american)}</strong>
+      ${paired?`<span class="sb-outcome-projection" data-book-projection aria-label="Projected points">${projected[i]?esc(projected[i]):'—'}</span>`:''}<strong class="sb-price" data-ui-number><span data-book-price>${fmtOdds(o.odds_american)}</span>${paired?`<span class="sb-price-check" aria-hidden="true">${slipIcons['check-lg']}</span>`:''}</strong>
     </button>`}).join("")}</div>`;
 }
 function houseControls(m,outcomes,canBook){return canBook?`<div class="sb-house">${outcomes.map(o=>`<button type="button" class="linkbtn" data-settle-market="${m.id}" data-settle-outcome="${o.id}">${esc(o.label)}</button>`).join(" · ")} · <button type="button" class="linkbtn" data-void-market="${m.id}">Void</button></div>`:""}
@@ -515,9 +515,9 @@ function fantasySlateHtml(slate,clock,byMarket,canBook,picked,held,members,membe
  const heading=upcoming?`Week ${slate.week} early lines`:`Week ${slate.week} lines`;
  const member=memberId==null?null:members.find(m=>String(m.id)===String(memberId));
  const ownNames=new Set([member?.team_name,member?.display_name].filter(Boolean).map(identityKey));
- const cards=slate.markets.map(m=>{
+ const cards=slate.markets.map((m,index)=>{
   const mine=(byMarket.get(String(m.id))||[]).some(o=>ownNames.has(identityKey(o.label)));
-  const card=marketCard(m,byMarket.get(String(m.id))||[],canBook,picked,held,members);
+  const card=marketCard(m,byMarket.get(String(m.id))||[],canBook,picked,held,members).replace('<div class="card-title-row">',`<span class="sb-rotation" aria-hidden="true">${String(index+1).padStart(2,'0')}</span><div class="card-title-row">`);
   return mine?card.replace('class="card sb-market"','class="card sb-market sb-your-matchup" data-your-matchup').replace('<small class="sb-market-kicker">','<span class="sb-your-matchup-label">Your matchup</span><small class="sb-market-kicker">'):card;
  });
  const finalCount=slate.markets.filter(m=>m.status==='settled'||m.status==='void').length,lockedCount=slate.markets.length-openCount-finalCount;
@@ -604,13 +604,11 @@ function slipBar(ids,outcomeMap,marketMap){
   const combined=combineOdds(odds);
   return `<div class="sb-slipbar" role="region" aria-label="Entry slip">
     <div class="sb-slipbar-body">
-      <div class="sb-slipbar-head">
-        <strong>${ids.length} pick${ids.length===1?"":"s"}</strong>
-        <span class="sb-slipbar-odds">${ids.length===1?esc(outcomeMap.get(String(ids[0]))?.label||'')+' ':''}${combined===null?"—":fmtOdds(combined)}</span>
-      </div>
+      <div class="sb-slipbar-head"><strong>Bet slip</strong><span class="sb-slipbar-count">${ids.length} pick${ids.length===1?"":"s"}</span></div>
+      <span class="sb-slipbar-odds" title="${esc(ids.length===1?outcomeMap.get(String(ids[0]))?.label||'':'Combined odds')}">${ids.length===1?esc(outcomeMap.get(String(ids[0]))?.label||'')+' ':''}${combined===null?"—":fmtOdds(combined)}</span>
     </div>
     <button type="button" class="btn sb-slipbar-go" data-slip-open aria-label="Review ${ids.length} selected pick${ids.length===1?'':'s'}">Review slip</button>
-    <button type="button" class="linkbtn sb-slipbar-clear" data-slip-clear aria-label="Clear selected picks">Clear</button>
+    <button type="button" class="linkbtn sb-slipbar-clear" data-slip-clear aria-label="Clear selected picks" title="Clear selected picks">${replayIcon('x-lg')}</button>
   </div>`;
 }
 
@@ -632,6 +630,10 @@ function slipBar(ids,outcomeMap,marketMap){
 */
 function wireSlipAndPicks(view,outcomeMap,marketMap,wallet){
   const wrap=view.querySelector("#sportsbook-wrap");
+  let reservedBar=null;
+  const reserveSpace=bar=>{const height=bar?.getBoundingClientRect?.().height;if(height)wrap?.style.setProperty('--book-slip-space',`${Math.ceil(height)}px`)};
+  const reserve=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{for(const entry of entries)if(entry.target===reservedBar)reserveSpace(entry.target)}):null;
+  stopSlipReserve();stopSlipReserve=()=>reserve?.disconnect();
 
   const paintRow=button=>{
     const id=String(button.dataset.betOutcome);
@@ -641,6 +643,8 @@ function wireSlipAndPicks(view,outcomeMap,marketMap,wallet){
   };
 
   const wireBar=()=>{
+    const bar=view.querySelector('.sb-slipbar');
+    if(bar!==reservedBar){if(reservedBar)reserve?.unobserve(reservedBar);reservedBar=bar;if(bar){reserve?.observe(bar);reserveSpace(bar);}else wrap?.style.removeProperty('--book-slip-space');}
     const clear=view.querySelector('[data-slip-clear]'),open=view.querySelector('[data-slip-open]');
     if(clear&&!clear._bookSlipWired){clear._bookSlipWired=true;clear.addEventListener('click',()=>{slip=[];slipStake=null;refresh()});}
     if(open&&!open._bookSlipWired){open._bookSlipWired=true;open.addEventListener('click',()=>openSlip(view,outcomeMap,marketMap,wallet,refresh));}
@@ -899,7 +903,7 @@ function wireBookTabs(view,memberId) {
 }
 
 let stopRemembering=null;
-export function leave(){activeBook?._bookTicketController?.abort();activeBook=null;renderGeneration++;stopLive?.();stopLive=null;stopBankroll();stopBankroll=()=>{};stopRemembering?.();stopRemembering=null;stopSlipDrag?.();stopSlipDrag=null}
+export function leave(){activeBook?._bookTicketController?.abort();activeBook=null;renderGeneration++;stopLive?.();stopLive=null;stopBankroll();stopBankroll=()=>{};stopRemembering?.();stopRemembering=null;stopSlipDrag?.();stopSlipDrag=null;stopSlipReserve();stopSlipReserve=()=>{}}
 function rememberView(view,memberId){
   if(!view.isConnected)return;
   stopRemembering?.();stopRemembering=null;
