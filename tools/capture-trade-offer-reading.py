@@ -26,6 +26,7 @@ with sync_playwright() as p:
    assert page.locator('[data-tb-receive-position]').first.is_visible()
    tag=f'{width}px {theme}';card=page.locator('.tb-offer').first;summary=card.locator('.tb-offer-preview>summary');details=card.locator('.tb-offer-preview')
    check(tag+' compact balance stays visible and deeper metrics start folded',card.locator('.tb-offer-verdict strong').is_visible() and card.locator('.tb-offer-verdict strong').inner_text().endswith('%') and not card.locator('.tb-offer-summary').is_visible())
+   check(tag+' Balance caption and both impact estimates stay readable',card.locator('.tb-offer-value small').evaluate('e=>e.textContent==="Balance"&&e.scrollWidth<=e.clientWidth+1') and card.locator('.tb-offer-impact>span').count()==2)
    check(tag+' starter previews are lazy',page.locator('[data-offer-lineup]>div').count()==0)
    card.evaluate('e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-90,behavior:"instant"})');page.screenshot(path=str(OUT/f'offers-{width}-{theme}.png'))
    check(tag+' collapsed offer remains compact '+str(card.evaluate('e=>e.getBoundingClientRect().height')),card.evaluate('e=>e.getBoundingClientRect().height<280'))

@@ -33,7 +33,7 @@ import {tradeAssessment} from '/js/trade-assessment.js';
 import {sleeperAction} from '/js/sleeper-links.js';
 import {createTradeNegotiation as createRealTradeNegotiation} from '/js/trade-negotiation-ui.js';
 const createTradeNegotiation=options=>createRealTradeNegotiation({...options,...window.reviewRoomApi?{createApi:async()=>window.reviewRoomApi}:{}});
-import {tradeLineupFitLabel} from '/js/trade-suggestion-quality.js';
+import {tradeOfferImpact} from '/js/trade-offer-impact.js';
 import {createTradeConnection} from '/js/trade-connected-motion.js';
 import {offerLineupMarkup} from '/js/trade-offer-preview.js';
 import {incomingTradeRisks,incomingTradeRiskMarkup,tradeDecisionMarkup} from '/js/trade-decision-ui.js';

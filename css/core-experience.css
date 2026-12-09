@@ -1,0 +1,59 @@
+/* Compact decisions and stable reading tracks across the core pages. */
+#view.view[data-page-system][data-route][data-route="trade"] .tb-offer>header { display:grid; grid-template-columns:minmax(0,1fr) max-content; align-items:center; gap:8px; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-offer>header .tb-offer-verdict { display:grid; justify-items:end; gap:2px; max-width:11rem; min-width:0; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-offer .tb-offer-verdict>span { max-width:100%; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-offer .tb-offer-verdict>span:empty { display:none; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-offer .tb-offer-verdict>.tb-offer-value { display:flex; align-items:baseline; gap:5px; max-width:none; overflow:visible; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-offer-value small { color:var(--body-text); font:500 .625rem/1.4 var(--font-ui); }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-offer-value strong { color:var(--text); font:700 1rem/1.3 var(--font-ui); font-variant-numeric:tabular-nums; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-offer-preview>summary>.tb-offer-impact { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); flex:1; gap:12px; min-width:0; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-offer-preview>summary { gap:10px; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-offer-preview>summary>i { flex:none; margin-right:4px; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-offer-impact>span { display:flex; align-items:baseline; justify-content:space-between; gap:6px; min-width:0; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-offer-impact small { margin:0; color:var(--body-text); font:500 .625rem/1.4 var(--font-ui); }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-offer-impact b { flex:none; font:600 .8125rem/1.4 var(--font-ui); font-variant-numeric:tabular-nums; }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-offer-impact .is-up { color:var(--ok); }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-offer-impact .is-down { color:var(--danger-ink); }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-search-status { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; color:var(--body-text); font:500 .8125rem/1.5 var(--font-ui); }
+#view.view[data-page-system][data-route][data-route="trade"] .tb-search-status .linkbtn { min-height:44px; color:var(--accent); }
+@container trade-offer (max-width:17rem) {
+ #view.view[data-page-system][data-route][data-route="trade"] .tb-offer>header { grid-template-columns:minmax(0,1fr); gap:4px; }
+ #view.view[data-page-system][data-route][data-route="trade"] .tb-offer>header .tb-offer-verdict { display:flex; justify-content:space-between; justify-items:start; gap:8px; max-width:none; }
+}
+
+body dialog.dfl-player-card .player-card-scoring { grid-template-rows:auto auto auto; gap:6px 12px; }
+body dialog.dfl-player-card .player-card-scoring>.player-card-week-summary { display:contents; }
+body dialog.dfl-player-card .player-card-scoring [data-player-game-line] { grid-column:1/-1; grid-row:2; }
+body dialog.dfl-player-card .player-card-averages { grid-column:1/-1; grid-row:3; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start; min-height:3rem; }
+body dialog.dfl-player-card .player-card-averages .player-card-season-average { grid-column:auto; grid-row:auto; }
+body dialog.dfl-player-card :is(.player-card-season-average,.player-card-recent-average) { display:grid; min-width:0; gap:2px; text-align:left; }
+body dialog.dfl-player-card :is(.player-card-season-average,.player-card-recent-average) strong { color:var(--text); font:700 1.125rem/1.3 var(--font-ui); font-variant-numeric:tabular-nums; }
+body dialog.dfl-player-card :is(.player-card-season-average,.player-card-recent-average) small { color:var(--body-text); font:500 .6875rem/1.4 var(--font-ui); }
+body dialog.dfl-player-card .player-card-availability { display:grid; grid-template-columns:max-content minmax(0,1fr); align-items:baseline; gap:2px 8px; border:0; }
+body dialog.dfl-player-card .player-injury-report { grid-column:1/-1; margin:0; border:0; padding:0; }
+body dialog.dfl-player-card .player-injury-report>summary { display:flex; align-items:center; width:max-content; max-width:100%; min-height:44px; padding:4px 0; color:var(--accent); font:600 .75rem/1.4 var(--font-ui); cursor:pointer; }
+body dialog.dfl-player-card .player-injury-report p { margin:0 0 8px; color:var(--body-text); font:400 .8125rem/1.5 var(--font-ui); overflow-wrap:anywhere; }
+body dialog.dfl-player-card [data-player-card-refresh-error] { display:grid; gap:4px; padding-block:10px; background:transparent; }
+body dialog.dfl-player-card [data-player-card-refresh-error] p { margin:0; color:var(--body-text); font:500 .8125rem/1.5 var(--font-ui); overflow-wrap:anywhere; }
+body dialog.dfl-player-card [data-player-card-retry] { width:max-content; min-height:44px; padding:6px 0; color:var(--accent); }
+
+#view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .gd-compare-player .gameday-player-score>small { white-space:nowrap; font:400 .6875rem/1.4 var(--font-ui); min-height:1.4em; }
+#view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .gd-player-stat-line { font:400 .65625rem/1.4 var(--font-ui); }
+#view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .gd-player-week-average { min-height:1.4em; font-variant-numeric:tabular-nums; }
+#view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .gd-compare-player .dfl-player-portrait { align-self:center; }
+@container clubhouse-lineups (max-width:16rem) {
+ #view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .gd-compare-player .gameday-player-score { grid-template-columns:minmax(0,1fr); gap:2px; }
+ #view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .gd-compare-player .gameday-player-score>b { grid-column:1; grid-row:1; justify-self:end; }
+ #view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .gd-compare-player .gameday-player-score>small { grid-column:1; grid-row:2; justify-self:start; text-align:left; }
+ #view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .gd-compare-player:nth-child(3) .gameday-player-score>b { justify-self:start; }
+ #view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .gd-compare-player:nth-child(3) .gameday-player-score>small { grid-column:1; justify-self:end; text-align:right; }
+}
+
+#view.view>.state { min-width:0; padding:16px 0; border:0; border-radius:0; background:transparent; color:var(--body-text); font:400 .875rem/1.5 var(--font-ui); }
+#view.view>.state .state-title { display:block; margin:0 0 6px; color:var(--text); font:600 1rem/1.4 var(--font-ui); }
+#view.view>.state p { margin:0 0 12px; }
+#view.view>.state .row { flex-wrap:wrap; gap:8px; }
+#view.view>.state :is(button,a) { min-height:44px; }
+.ui-empty-state { color:var(--body-text); font:400 .875rem/1.5 var(--font-ui); }
+.ui-empty-state>strong { color:var(--text); font:600 .9375rem/1.4 var(--font-ui); }
+.ui-empty-state>p { margin:6px 0 12px; }

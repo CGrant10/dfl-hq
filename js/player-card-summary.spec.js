@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {playerGameHeadline,playerSeasonAverage,playerAverageMarkup,playerAvailabilityMarkup} from './player-card-summary.js';
+import {playerGameHeadline,playerSeasonAverage,playerAverageMarkup,playerAvailabilityMarkup,playerRecentAverage} from './player-card-summary.js';
 it('shows the selected game line with genuine zeroes and combined receiving/rushing TDs',()=>{
  expect(playerGameHeadline({rawStats:{rec:0,rec_yd:0,rec_td:0}},'WR')).toBe('0 rec · 0 yd');
  expect(playerGameHeadline({rawStats:{rec:8,rec_yd:120,rec_td:1,rush_td:1}},'WR')).toBe('8 rec · 120 yd · 2 TD');
@@ -21,5 +21,11 @@ it('omits redundant healthy/no-tag rows without claiming unknown availability',(
 });
 it('keeps actual availability details and escapes provider text',()=>{
  const html=playerAvailabilityMarkup({tag:'Q',availability:'Game-time decision',body:'Knee <report>'});
- expect(html).toContain('Game-time decision · Knee &lt;report&gt;');expect(html).toContain('data-availability="questionable"');
+ expect(html).toContain('Game-time decision</span>');expect(html).toContain('<summary>Injury report</summary><p>Knee &lt;report&gt;');expect(html).toContain('data-availability="questionable"');expect(html).not.toContain('<report>');
+});
+it('uses completed appearances for recent form, retaining actual zeroes and excluding bye/DNP/live weeks',()=>{
+ const model={week:7,state:'live',recent:[{week:2,points:40,rawStats:{gp:1}},{week:3,points:10,rawStats:{gp:1}},{week:4,points:0,rawStats:{gp:1}},{week:5,points:0,rawStats:{gp:0}},{week:6,points:20,rawStats:{gp:1}},{week:7,points:35,rawStats:{gp:1}}]};
+ expect(playerRecentAverage(model)).toEqual({value:10,games:3,stale:false});
+ expect(playerRecentAverage({...model,state:'final'}).value).toBeCloseTo(55/3);
+ expect(playerRecentAverage({week:7,recent:[{week:6,points:15,rawStats:{}}]})).toBeNull();
 });

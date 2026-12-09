@@ -16,7 +16,6 @@ import {createTradeIntentions} from '../trade-intentions-ui.js';
 import {tradeAssessment} from '../trade-assessment.js';
 import {sleeperAction} from '../sleeper-links.js';
 import {createTradeNegotiation} from '../trade-negotiation-ui.js';
-import {tradeLineupFitLabel} from '../trade-suggestion-quality.js';
 import {createTradeConnection} from '../trade-connected-motion.js';
 import {offerLineupMarkup} from '../trade-offer-preview.js';
 import {incomingTradeRisks,incomingTradeRiskMarkup,tradeDecisionMarkup} from '../trade-decision-ui.js';
@@ -63,6 +62,7 @@ import { mountTradePlayerPickers, focusTradePicker } from '../trade-player-picke
 
 import {completedTradeMarkup} from '../trade-receipt-ui.js';
 export {completedTradeMarkup} from '../trade-receipt-ui.js';
+import {tradeOfferImpact} from '../trade-offer-impact.js';
 
 const teamName = team => team?.team_name || team?.ownerName || `Team ${team?.roster_id || ""}`;
 const signed = value => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(Number(value) || 0).toFixed(1)}`;
@@ -106,10 +106,8 @@ function offerBalance(offer){
 }
 
 const offerPreview=(offer,pool)=>{
- const deltas=offer.windowDeltas||offer.weeklyDeltas||[offer.weeklyDeltaA,offer.weeklyDeltaB];
- const points=value=>value==null||!Number.isFinite(Number(value))?'—':signed(value);
- const impact=offer.parties?tradeLineupFitLabel(deltas):`You ${points(deltas[0])} · Them ${points(deltas[1])} pts/wk`;
- return `<div class="tb-offer-inspect"><details class="tb-offer-preview"><summary><span>Lineup & risk<small>${esc(impact)}</small></span><i aria-hidden="true"></i></summary>${offerSummary(offer,pool)}<div data-offer-lineup></div></details></div>`;
+ const impact=tradeOfferImpact(offer),metric=(key,label)=>`<span><small>${label}</small><b class="${impact[key]===null||impact[key]===0?'':impact[key]<0?'is-down':'is-up'}">${impact[key]===null?'—':signed(impact[key])}</b></span>`;
+ return `<div class="tb-offer-inspect"><details class="tb-offer-preview"><summary aria-label="Lineup & risk. Your lineup ${impact.lineup===null?'unavailable':signed(impact.lineup)} points per week. Your depth ${impact.depth===null?'unavailable':signed(impact.depth)} points per week. Show details."><span class="tb-offer-impact">${metric('lineup','Lineup /wk')}${metric('depth','Depth /wk')}</span><i aria-hidden="true"></i></summary>${offerSummary(offer,pool)}<div data-offer-lineup></div></details></div>`;
 };
 
 function offerMarkup(offer, pool) {
@@ -117,7 +115,7 @@ function offerMarkup(offer, pool) {
   const assessment=tradeAssessment(offer);
   const call = incomingTradeRisks(offer,pool).length?'Risky return':(assessment.needsReview&&assessment.price.headline==='Balanced'?'Estimated balance':assessment.price.headline);
   return `<article class="tb-offer" data-offer-key="${esc(offerKey(offer))}">
-    <header><small class="tb-offer-owner">${teamPortrait(offer.other, { className: "tb-team-mark" })}<strong title="${esc(teamName(offer.other))}">${esc(teamName(offer.other))}</strong></small><b class="tb-offer-verdict"><span>${esc(call)}</span><strong aria-label="${Math.round(assessment.fairness)} percent value balance">${Math.round(assessment.fairness)}%</strong></b></header>
+    <header><small class="tb-offer-owner">${teamPortrait(offer.other, { className: "tb-team-mark" })}<strong title="${esc(teamName(offer.other))}">${esc(teamName(offer.other))}</strong></small><b class="tb-offer-verdict"><span>${esc(call==='Balanced'?'':call==='Estimated balance'?'Estimate':call)}</span><span class="tb-offer-value"><small>Balance</small><strong aria-label="${Math.round(assessment.fairness)} percent value balance">${Math.round(assessment.fairness)}%</strong></span></b></header>
     <div class="tb-offer-flow">${offerPackage(offer.sendA,pool,'You send')}${offerPackage(offer.sendB,pool,'You get')}</div>
     ${incomingTradeRiskMarkup(offer,pool,{label:false})}${tradeCoverageMarkup(offer,pool,{compact:true,parties:[null,offer.other]})}${offerBalance(offer)}${offerPreview(offer,pool)}
     <footer class="tb-offer-footer"><button type="button" class="tb-offer-analyze" data-ui-action="primary" aria-label="Analyze ${shapeLabel(offer)} offer" data-td-load-offer data-partner="${esc(offer.other.id)}" data-send-a="${esc(offer.sendA.join(','))}" data-send-b="${esc(offer.sendB.join(','))}" data-weekly-delta="${Number(offer.weeklyDeltaA)||0}">Analyze <span aria-hidden="true">→</span></button>${offerControls(offer,pool)}</footer>
@@ -248,7 +246,7 @@ function tradeLab(team, teams, pool, shop) {
     <section class="tb-layout-section" data-tb-offers tabindex="-1">
       <h2 class="section-title" data-ui-section-head>Generated offers<span class="count">${searching?'':failed?'Try again':closestOffers.length?`${closestOffers.length} alternatives`:`Showing ${visibleOffers.length} of ${tierOffers.length}${allPartners ? ` · ${representedTeams} teams` : ""}`}</span></h2>
       ${tradeOpportunitiesMarkup(opportunities,{loading:searching,open:shop.scoutOpen})}<div class="tb-offers-card" aria-busy="${searching}">${shop.lastPassed?'<div class="tb-pass-status" role="status">Offer passed <button type="button" class="linkbtn" data-tb-undo-pass>Undo</button></div>':''}
-        ${searching?'<p class="tb-search-status" role="status">Finding offers…</p><div class="tb-search-placeholder" aria-hidden="true"><div class="tb-loading-offer"><i class="tb-loading-owner"></i><div class="tb-loading-packages"><div><span><i></i><i></i></span><span><i></i><i></i></span></div><div><span><i></i><i></i></span><span><i></i><i></i></span></div></div><i class="tb-loading-footer"></i></div><div class="tb-loading-offer"><i class="tb-loading-owner"></i><div class="tb-loading-packages"><div><span><i></i><i></i></span><span><i></i><i></i></span></div><div><span><i></i><i></i></span><span><i></i><i></i></span></div></div><i class="tb-loading-footer"></i></div></div>':failed?'<p class="tb-search-status" role="status">Couldn’t find offers.</p><button type="button" class="btn ghost small" data-tb-retry>Try again</button>':`
+        ${searching?'<p class="tb-search-status" role="status">Finding offers…</p><div class="tb-search-placeholder" aria-hidden="true"><div class="tb-loading-offer"><i class="tb-loading-owner"></i><div class="tb-loading-packages"><div><span><i></i><i></i></span><span><i></i><i></i></span></div><div><span><i></i><i></i></span><span><i></i><i></i></span></div></div><i class="tb-loading-footer"></i></div><div class="tb-loading-offer"><i class="tb-loading-owner"></i><div class="tb-loading-packages"><div><span><i></i><i></i></span><span><i></i><i></i></span></div><div><span><i></i><i></i></span><span><i></i><i></i></span></div></div><i class="tb-loading-footer"></i></div></div>':failed?'<p class="tb-search-status tb-search-error" role="status">Couldn’t find offers.</p><button type="button" class="btn ghost small" data-tb-retry>Try again</button>':`
         ${tierOffers.length || !closestOffers.length ? `<div class="tb-tiers">${tierMarkup(intent, visibleOffers, pool, true, tierOffers.length)}</div>` : ""}
         ${tierOffers.length ? "" : `<div class="ta-empty" role="status">${esc(receivePositions.length?tradeOfferEmptyCopy(intent, shop.receiveAnchors.map(id=>pool.get(String(id))?.position),allOffers):'Select a position to find offers.')}${tradeSearchRestricted(shop)?`<button type="button" class="btn ghost small" data-tb-reset-search>Reset search · all teams</button>`:""}</div>`}
         ${closestOffers.length ? `<div data-tb-closest><p class="tb-search-status">Closest available</p><div class="tb-tiers">${tierMarkup(closestTier,closestOffers,pool,true)}</div><button type="button" class="btn ghost small" data-tb-intent="${closestTier}">See all ${tierCopy[closestTier].title} offers</button></div>` : ""}
@@ -344,12 +342,13 @@ function page(data, tradeAlerts = []) {
           if(!slot.childElementCount){const offer=shop.offerState?.offers?.find(o=>offerKey(o)===key);if(offer)slot.innerHTML=offerLineupMarkup(offer,data.teams.find(t=>String(t.id)===String(selectedId)),data.pool);}
         }else openPreviews.delete(key);
       };
-      const wireOfferTiers=scope=>{scope.querySelectorAll('.tb-offer-preview').forEach(details=>{if(openPreviews.has(details.closest('[data-offer-key]').dataset.offerKey)){details.open=true;fillOfferPreview(details);}});scope.querySelectorAll(".tb-supporting").forEach(d=>{d.open=!!shop.openPackages?.has(d.dataset.pageDetail)});scope.querySelectorAll('[data-tb-tier]').forEach(section=>section.addEventListener('toggle',()=>{
+      const wiredTiers=new WeakSet();
+      const wireOfferTiers=scope=>{scope.querySelectorAll('.tb-offer-preview').forEach(details=>{if(openPreviews.has(details.closest('[data-offer-key]').dataset.offerKey)){details.open=true;fillOfferPreview(details);}});scope.querySelectorAll(".tb-supporting").forEach(d=>{d.open=!!shop.openPackages?.has(d.dataset.pageDetail)});scope.querySelectorAll('[data-tb-tier]').forEach(section=>{if(wiredTiers.has(section))return;wiredTiers.add(section);section.addEventListener('toggle',()=>{
         if(!current()||!body.contains(section))return;
         const tier=section.dataset.tbTier;
         if(section.open)shop.openTiers.add(tier);else shop.openTiers.delete(tier);
         saveDraft?.();
-      }));};
+      });});};
       const paintOffers=({countsOnly=false,updateControls=false,preservePrevious=true}={})=>{
         if(!current()||shop.mode!=='offers')return;ensureProtected();
         const old=body.querySelector('[data-tb-offers]');if(!old)return;
@@ -396,10 +395,12 @@ function page(data, tradeAlerts = []) {
         const filters=body.querySelector('[data-tb-active-filters]'),nextFilters=template.content.querySelector('[data-tb-active-filters]');if(filters&&nextFilters)patchGameDay(filters,nextFilters.innerHTML);
         if(countsOnly){offerBoard.sync();offerMenus.layout();return;}
         const next=template.content.querySelector('[data-tb-offers]');
-        if(preservePrevious&&next.querySelector('.tb-offers-card[aria-busy="true"]')&&old.querySelector('.tb-offer')){
-          old.setAttribute('aria-busy','true');
+        const pending=!!next.querySelector('.tb-offers-card[aria-busy="true"]'),failed=!!next.querySelector('.tb-search-error');
+        if(preservePrevious&&(pending||failed)&&old.querySelector('.tb-offer')){
+          old.setAttribute('aria-busy',String(pending));
           old.querySelectorAll('[data-td-load-offer],[data-tb-pass],[data-tb-save],[data-tb-pin],[data-tob-compare],[data-tob-edit]').forEach(button=>button.disabled=true);
-          if(!old.querySelector('[data-ti-search-status]')){const status=document.createElement('p');status.className='tb-search-status';status.dataset.tiSearchStatus='';status.setAttribute('role','status');status.textContent='Updating offers…';old.querySelector('.tb-offers-card')?.prepend(status);}
+          let status=old.querySelector('[data-ti-search-status]');if(!status){status=document.createElement('div');status.className='tb-search-status';status.dataset.tiSearchStatus='';status.setAttribute('role','status');old.querySelector('.tb-offers-card')?.prepend(status);}
+          status.innerHTML=pending?'Updating offers…':'Couldn’t update. Previous offers shown. <button type="button" class="linkbtn" data-tb-retry>Retry</button>';
           return;
         }
         const previousCards=new Map([...old.querySelectorAll('[data-offer-key]')].map(card=>[card.dataset.offerKey,card])),entering=[];
@@ -438,7 +439,7 @@ function page(data, tradeAlerts = []) {
       },true);
 
       let sharing = false;
-      const draw = () => {
+      const draw = ({preserveOffers=false}={}) => {
         if (!current()) return;ensureProtected();connection.cancel();stopDesk();stopPickers();
         if(shop.mode!=='offers'){shop.offerState=null;catalog.cancel();}
         // Native toggle events can arrive after an immediate control redraw.
@@ -451,6 +452,7 @@ function page(data, tradeAlerts = []) {
         const watchPanel=body.querySelector('.trade-watch');if(watchPanel)watchOpen=watchPanel.open;
         if(refine)shop.refineOpen=refine.open;
         if(comparison)proposalsOpen=comparison.open;
+        const priorOffers=preserveOffers&&shop.mode==='offers'?body.querySelector('[data-tb-offers]'):null;
         const team = data.teams.find(item => item.id === selectedId) || data.teams[0];
         const openPackages=new Set([...body.querySelectorAll(".tb-supporting[open]")].map(d=>d.dataset.pageDetail));if(body.querySelector(".tb-supporting"))shop.openPackages=openPackages;
         body.dataset.mode=shop.mode||"offers";
@@ -464,6 +466,9 @@ function page(data, tradeAlerts = []) {
           <div data-td-proposals-slot>${proposalsMarkup(proposals,data.teams,data.pool,proposalsOpen)}</div>${tradeDataContext(data,data.pool)}
           <div data-td-health>${tradeModelHealthMarkup({ ...tradeModelHealth(data.pool), accountability: recommendationOutcomes(data.pool, localStorage,
             shop.sharedAudit.filter(row => !row.season || Number(row.season) === Number(data.projectionSeason))) }, esc, true)}</div>`;
+        if(priorOffers?.querySelector('.tb-offer')&&body.querySelector('.tb-offers-card[aria-busy="true"],.tb-search-error')){
+          body.querySelector('[data-tb-offers]')?.replaceWith(priorOffers);paintOffers();
+        }
         paintWatch();
         const share = body.querySelector("[data-td-share]");
         const send = body.querySelector('[data-td-negotiate]');
@@ -677,7 +682,7 @@ function page(data, tradeAlerts = []) {
         if(event.target.closest('[data-tb-shop-need]')){const button=event.target.closest('[data-tb-shop-need]');shop.partnerId='all';shop.memberIds=[];shop.anchorPartnerId='';shop.goal=button.dataset.tbShopNeed;shop.intent='fair';shop.openTiers=new Set(['fair']);refreshOffers();return;}
         if(event.target.closest('[data-tb-reset-search]')){resetTradeSearch(shop,{intent:shop.intent});refreshOffers();body.querySelector(`[data-tb-intent="${shop.intent}"]`)?.focus({preventScroll:true});return;}
         if(event.target.closest('[data-tb-retry-schedules]')){void loadSchedules();return;}
-        if(event.target.closest('[data-tb-retry]')){catalog.retry(shop.offerState?.key,shop.intent);shop.offerState=null;refreshOffers();return;}
+        if(event.target.closest('[data-tb-retry]')){catalog.retry(shop.offerState?.key,shop.intent);shop.offerState=null;draw({preserveOffers:true});return;}
         if (event.target.closest("[data-tb-view-offers]")) {
           const setup=body.querySelector(".tb-setup");if(setup)setup.open=false;shop.setupOpen=false;saveDraft?.();
           const offers = body.querySelector(".tb-intent");
@@ -837,7 +842,7 @@ function page(data, tradeAlerts = []) {
           catalog.stop();
           data=next;shop.intentions=intentions.context();shop.intentionsStamp=(shop.intentionsStamp||0)+1;selectedId=saved.selectedId;Object.assign(trade,saved.trade);Object.assign(shop,saved.shop);
           catalog=newCatalog();shop.offerState=null;
-          if(shop.horizon==='next4'&&shop.weekScheduleKey!==`${data.projectionSeason}:${data.liveWeek}`){shop.weekSchedules=[];void loadSchedules();}else draw();
+          if(shop.horizon==='next4'&&shop.weekScheduleKey!==`${data.projectionSeason}:${data.liveWeek}`){shop.weekSchedules=[];void loadSchedules();}else draw({preserveOffers:true});
         }});
       void loadSharedTradeRecommendations().then(rows => { shop.sharedAudit = rows;const health=body.querySelector('[data-td-health]');if(health)health.innerHTML=tradeModelHealthMarkup({...tradeModelHealth(data.pool),accountability:recommendationOutcomes(data.pool,localStorage,rows.filter(row=>!row.season||Number(row.season)===Number(data.projectionSeason)))},esc,true); })
         .catch(error => console.warn("shared trade accountability unavailable", error));

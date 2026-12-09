@@ -273,3 +273,67 @@ is intentionally restricted to this page; shared navigation was not restyled.
 Final 320px compact-ticket refinement verified in `compact320/`: both themes retain a single-row paper dock with no detected overflow; enlarged-text reflow is unchanged.
 
 final result: passed
+
+
+## 1.644.0 · Core decision and player-card refinement
+
+Trade offers keep complete You send/You get packages and expose profile-team
+lineup and depth impact directly in their native disclosure summary. Balance
+is explicitly labeled; neutral zero impact stays neutral and missing estimates
+remain a dash. Selected-window lineup impact is retained, with multi-team views
+using the first team's perspective. No valuation, eligibility, package search,
+position filters, protection rules or routing mathematics changed.
+
+Automatic data refreshes keep the existing offer/portrait nodes while a new
+search runs. A failed worker leaves labeled previous results visible with stale
+trade actions disabled; Retry restores fresh actionable offers. Filter/profile
+changes continue to clear mismatched results. Retained tier listeners are
+idempotent. A production-handler browser test injects worker failure only after
+an automatic source-data refresh and verifies retention, safety and recovery.
+
+Player cards add a recent PPR reference using up to three available completed
+appearances with known positive GP. Byes/DNPs and live/current incomplete weeks
+are excluded; actual zero scores count. Corrections update the displayed
+reference, while historical game selection remains intact. Injury status and
+availability stay visible; the full report uses the existing finite disclosure
+controller. The photo still arrives first; the panel reveal now uses the shared
+240ms sheet timing. Default scroll/week/tool state and return focus remain.
+
+Failed warm refreshes now re-enable player actions instead of leaving them inert.
+Cold failures preserve known player identity and remove loading decorations.
+Shared top-level empty/error surfaces use the readable app font and touch targets.
+Clubhouse kickoff/status and average rows use stable mirrored tracks, including
+larger-text reflow, without removing thermal effects or the touchdown sprite lane.
+Extra Clubhouse chirps require a meaningful verified live lead/bench mistake;
+final receipts retain the settled roast without a second duplicate underneath.
+Pregame history remains accessible through the existing rivalry report.
+
+Visual findings resolved: an older player-card display:contents grid placed the
+new reference beside the wrong row; explicit stat/average tracks fix it. A legacy
+five-rem verdict limit clipped Balance on real riskier offers; the final header
+uses separate verdict/value rows and an unconstrained value caption. See
+`player-final/` versus `player-refined/`, and `final390/390-light-trade-middle.png`
+versus `trade-final-real/390-light-trade-middle.png` under the evidence directory.
+Final actual-player capture: `final390/390-dark-actual-player-card.png`.
+
+Validation: a clean full run passes 340 files / 2,880 tests. An earlier concurrent
+run timed out one expensive availability test; its isolated four-test run and
+subsequent full run both pass. Focused browser coverage: 84 player reading/error/
+injury/recent-form assertions, 49 optional-data/portrait/return-focus assertions,
+37 sequenced motion assertions, 118 current-source offer-reading assertions,
+10 worker recovery assertions and 361 actual Clubhouse controller assertions.
+Reviewed compiled current-data Home, Clubhouse, Trades and actual player-card
+entry in Light/Dark at 390px, core routes at 320px and 200% text. No detected page
+errors, horizontal overflow or edge/control-content violations in the samples.
+More keyboard/focus, native disclosure reversal, reduced motion, restored Back
+position and multi-team player destinations remain functional.
+
+Theme/release/type/name/source-whitespace/build checks pass. Bundle remains 96
+modules, 3 startup / 4 Home. No new data request, polling loop, image or font was
+introduced. Broadcast source/styling/artwork, sportsbook layout and play-by-play
+presentation are unchanged.
+
+Evidence: `/workspace/dfl-core-experience-1644/`. Isolated tests block remote
+writes; compiled current-data reviews block league mutations. Chromium viewport
+emulation only; physical installed Safari/Android, assistive technology, device
+battery and frame-rate profiling are unverified.

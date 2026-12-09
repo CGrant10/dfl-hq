@@ -12,4 +12,11 @@ describe('shared matchup commentary',()=>{
   expect(clubhouseChirp(game,model)).toMatchObject({kind:'live',receipt:'Alpha leads by 25.00 · still playing.'});
   expect(game.left.score).toBe(0);
  });
+ it('keeps pregame browsing quiet and leaves the settled roast to the final receipt',()=>{
+  const game={matchup_id:1,left:{uid:'a',name:'Alpha',score:100},right:{uid:'b',name:'Beta',score:75}};
+  const model={leagueId:'league',season:2026,week:4,completed:false};
+  expect(clubhouseChirp(game,model)).toBeNull();
+  expect(clubhouseChirp(game,{...model,completed:true})).toBeNull();
+  expect(clubhouseChirp(game,{...model,completed:true,leagueId:null})).toMatchObject({kind:'final'});
+ });
 });

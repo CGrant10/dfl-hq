@@ -183,7 +183,10 @@ with sync_playwright() as p:
     check(tag+' no layout browser errors or writes',not errors and not page.evaluate('f.writes'))
     page.evaluate('f.page.leave()');c.close();continue
    check(tag+' one Clubhouse offers Matchups, Highlights and Leaders',page.locator('[data-clubhouse-tab]').count()==6 and page.locator('.gameday-watch').count()==0)
-   check(tag+' every Clubhouse tab is fully visible',page.locator('.clubhouse-tabs').evaluate('''e=>{const r=e.getBoundingClientRect();return e.scrollWidth<=e.clientWidth+1&&[...e.querySelectorAll('button')].every(n=>{const b=n.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1&&n.scrollWidth<=n.clientWidth+1})}'''))
+   for tab in page.locator('[data-clubhouse-tab]').all():
+    tab.evaluate('e=>e.scrollIntoView({block:"nearest",inline:"center",behavior:"instant"})')
+    check(tag+' tab remains readable and reachable: '+tab.inner_text(),tab.evaluate('e=>{const r=e.getBoundingClientRect(),p=e.parentElement.getBoundingClientRect();return r.left>=p.left-1&&r.right<=p.right+1&&r.height>=44&&e.scrollWidth<=e.clientWidth+1}'))
+   page.locator('[data-clubhouse-tab][aria-selected=true]').evaluate('e=>e.scrollIntoView({block:"nearest",inline:"center",behavior:"instant"})')
    check(tag+' player rows lead the live scoring targets',page.locator('[data-clubhouse-matchup="1"] .gd-lineup-comparison').evaluate('e=>{const players=e.querySelector(".gd-lineup-pairs"),targets=e.querySelector(".matchup-targets");return !!players&&(!targets||!!(players.compareDocumentPosition(targets)&Node.DOCUMENT_POSITION_FOLLOWING))}'))
    check(tag+' live matchup keeps both starting lineups side by side',page.locator('[data-clubhouse-matchup="1"] [data-gameday-player]').count()>=3)
    page.wait_for_function('document.querySelector("[data-clubhouse-matchup=\\"1\\"] .clubhouse-matchup-card")?.dataset.matchupState==="live"')
