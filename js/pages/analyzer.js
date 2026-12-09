@@ -59,20 +59,12 @@ function findingAction(action) {
   return `<button type="button" class="ta-finding-go" data-ta-jump="${esc(action.href.slice(1))}">${esc(action.label)} &rarr;</button>`;
 }
 
-function briefing(team, teams, projections, count) {
+function briefing(team, teams, projections) {
   const { verdict, findings } = buildFindings({ team, teams, projections });
   const jumps = [["units", "Units"], ["roster", "Roster"], ["outlook", "Outlook"], ["compare", "Compare"], ["trends", "Trends"], ["league", "League"]];
   return `<section class="ta-layout-section">
-    <h2 class="section-title">Team report<span class="count">${ordinal(team.overallRank)} of ${count}</span></h2>
-    <section class="ta-brief">
-    <div class="ta-team-identity">${teamIdentity(team, { meta: `Projected ${ordinal(team.rank)} · ${team.ownerName || ""}` })}</div>
-    <div class="ta-brief-verdict is-${gradeTone(team.overallGrade)}">
-      <b>${esc(team.overallGrade)}</b>
-      <div>
-        <small>Overall roster &middot; ${ordinal(team.overallRank)} of ${count}</small>
-        <span>${esc(verdict)}</span>
-      </div>
-    </div>
+    <section class="ta-brief" aria-label="Findings for ${esc(teamName(team))}">
+    <p class="ta-report-verdict">${esc(verdict)}</p>
     ${findings.length ? `<div class="ta-findings">${findings.map(finding => `
       <article class="ta-finding is-${esc(finding.tone)}">
         <i aria-hidden="true">${TONE_MARK[finding.tone] || "="}</i>
@@ -200,10 +192,9 @@ function seasonOutlook(team, projections, teams, stakes) {
   const titleRank = ranked.findIndex(([id]) => String(id) === String(team.id)) + 1;
 
   return `<section class="ta-layout-section">
-    <h2 class="section-title">Season outlook<span class="count">${ordinal(Math.round(projection.seed))} of ${teams.length}</span></h2>
-    <section class="so-panel" id="outlook">
+    <section class="so-panel" id="outlook" aria-label="Season forecast for ${esc(teamName(team))}">
     <header class="so-head">
-      <div><h2>${esc(teamName(team))}</h2>${stake ? `<span class="so-stake is-${esc(stake.status)}">${esc(stakeLine(stake))}</span>` : ""}</div>
+      <div><h3>Season forecast</h3>${stake ? `<span class="so-stake is-${esc(stake.status)}">${esc(stakeLine(stake))}</span>` : ""}</div>
       <div class="so-record">
         <strong>${projection.wins}<i>-</i>${projection.losses}</strong>
         <span>average finish · ${stat(projection.seed)} of ${teams.length}</span>
@@ -222,8 +213,8 @@ function seasonOutlook(team, projections, teams, stakes) {
         <div class="so-odd is-chip"><small>Chip Eater</small><b>${pct(projection.lastOdds)}</b><i>finishing last</i></div>
       </div>
       <dl class="so-field">
-        <div><dt>Title favourite</dt><dd>${esc(favourite ? teamName(favourite) : "—")} · ${pct(ranked[0]?.[1]?.titleOdds)}</dd></div>
-        <div><dt>Chip Eater favourite</dt><dd>${esc(chipTeam ? teamName(chipTeam) : "—")} · ${pct(chip?.[1]?.lastOdds)}</dd></div>
+        <div><dt>Title favourite</dt><dd><span data-ui-name title="${esc(favourite ? teamName(favourite) : "—")}">${esc(favourite ? teamName(favourite) : "—")}</span> <b>${pct(ranked[0]?.[1]?.titleOdds)}</b></dd></div>
+        <div><dt>Chip Eater favourite</dt><dd><span data-ui-name title="${esc(chipTeam ? teamName(chipTeam) : "—")}">${esc(chipTeam ? teamName(chipTeam) : "—")}</span> <b>${pct(chip?.[1]?.lastOdds)}</b></dd></div>
       </dl>
 
     </div>
@@ -276,7 +267,7 @@ function page(data) {
         const team = data.teams.find(item => item.id === selectedId) || data.teams[0];
         const opponent = data.teams.find(item => item.id === compareId && item.id !== team.id) || data.teams.find(item => item.id !== team.id) || team;
         compareId = opponent.id;
-        body.innerHTML = `${scoutingSummary(team, data.teams.length)}<div class="analyzer-report-index">${positionReport(team)}${rosterReport(team, data.pool)}${disclosure("analyzer-season-summary","Season outlook & team report","",briefing(team, data.teams, projections, data.teams.length)+seasonOutlook(team, projections, data.teams, stakes))}${disclosure("analyzer-compare-tools","Compare & trends","",comparison(team, opponent, data.teams)+trendReport(team)+rankings(data.teams, team.id, myTeamId))}</div>`;
+        body.innerHTML = `${scoutingSummary(team, data.teams.length)}<div class="analyzer-report-index">${positionReport(team)}${rosterReport(team, data.pool)}${disclosure("analyzer-season-summary","Season outlook & team report","",briefing(team, data.teams, projections)+seasonOutlook(team, projections, data.teams, stakes))}${disclosure("analyzer-compare-tools","Compare & trends","",comparison(team, opponent, data.teams)+trendReport(team)+rankings(data.teams, team.id, myTeamId))}</div>`;
         wirePageDisclosures(body);
         view.querySelector("[data-ta-team-select]").value = team.id;
         view.querySelector("[data-ta-identity]").innerHTML = `${teamPortrait(team)}<span class="ta-picker-copy"><strong>${esc(teamName(team))}</strong><small>${esc(team.overallGrade)} roster · ${ordinal(team.overallRank)} of ${data.teams.length}</small></span>`;

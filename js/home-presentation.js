@@ -79,14 +79,27 @@ export function homeGameDayPhase(model) {
   return matchupPhase(sides[0] || { starters: [] }, sides[1] || { starters: [] }, model.completed);
 }
 
+export function homeMatchupScoreState(model,weekly=null){
+  const game = model?.games?.find(item => item.isMine);
+  if(!game)return {kind:'loading',label:'Loading',values:[],projected:false,pending:true};
+  const phase=homeGameDayPhase(model).key;
+  const finished=!!model.completed||phase==='ongoing'&&game.sides.every(team=>team.known&&team.remaining===0);
+  const started=game.sides.some(team=>team.score!=null&&Number.isFinite(Number(team.score))&&Number(team.score)!==0);
+  const beforeKickoff=phase==='upcoming'||phase==='unknown'&&!model.completed&&model.events?.length>0&&model.events.every(event=>event.state==='upcoming');
+  const forecasts = Number(weekly?.season) === Number(model.season) && Number(weekly?.week) === Number(model.week)
+    ? game.sides.map(team => weekly.teams?.find(item => team.uid != null && item.sleeper_user_id != null && String(item.sleeper_user_id) === String(team.uid))) : [];
+  const projected = beforeKickoff&&!started&&forecasts.length === 2
+    && forecasts.every(team => team?.lineupIsSet && Number.isFinite(team.projection));
+  if(projected)return {kind:'projected',label:'Projected',projected:true,pending:false,values:forecasts.map(team=>team.projection)};
+  if(beforeKickoff&&!started)return {kind:'projection-pending',label:'Projected',projected:false,pending:true,values:game.sides.map(()=>null)};
+  if(phase==='unknown'&&!started&&!model.completed)return {kind:'loading',label:'Scores pending',projected:false,pending:true,values:game.sides.map(()=>null)};
+  return {kind:finished?'final':phase==='live'?'live':phase==='ongoing'?'progress':'points',label:finished?'Final':phase==='live'?'Live':phase==='ongoing'?'In progress':'Points',projected:false,pending:false,values:game.sides.map(team=>team.score)};
+}
+
 export function homeGameDayMatchup(model, weekly = null) {
   const game = model?.games?.find(item => item.isMine);
   if (!game) return '';
-  const forecasts = Number(weekly?.season) === Number(model.season) && Number(weekly?.week) === Number(model.week)
-    ? game.sides.map(team => weekly.teams?.find(item => team.uid != null && item.sleeper_user_id != null && String(item.sleeper_user_id) === String(team.uid))) : [];
-  const projected = homeGameDayPhase(model).key === 'upcoming' && forecasts.length === 2
-    && forecasts.every(team => team?.lineupIsSet && Number.isFinite(team.projection));
-  const scoreLabel = projected ? 'Projected' : model.completed ? 'Final' : 'Actual';
+  const state=homeMatchupScoreState(model,weekly),{projected,pending}=state,scoreLabel=state.label,scoreTitle=state.kind==='points'?'Current scores':`${scoreLabel} scores`;
   const teams = game.sides.map((team, index) => {
     const row = model.standings?.find(item => Number(item.season) === Number(model.season) && String(item.sleeper_user_id) === String(team.uid));
     const known = row?.wins != null && row?.losses != null && [row.wins,row.losses].every(value => Number.isFinite(Number(value)) && Number(value) >= 0);
@@ -96,11 +109,11 @@ export function homeGameDayMatchup(model, weekly = null) {
     return `<span class="gameday-faceoff-team" data-gameday-team="${esc(team.roster)}">
     ${teamPortrait({ team_name: team.name, identity: team.identity }, { className: 'gameday-faceoff-mark' })}
     <span class="home-team-name"><small class="home-team-record">${esc(record)}</small><strong title="${esc(team.identity?.team_name || team.name || team.identity?.display_name)}">${esc(team.identity?.team_name || team.name || team.identity?.display_name)}</strong><small class="home-team-progress">${esc(remaining)}</small></span>
-    <span class="home-team-total"${projected ? '' : ` data-gameday-total-key="${esc(team.roster)}"`}><small${projected ? '' : ' class="sr-only"'}>${scoreLabel}</small>${projected ? `<strong class="home-projected-total">${forecasts[index].projection.toFixed(1)}</strong>` : thermalScore(team.score, 'neutral')}</span>
+    <span class="home-team-total"${projected||pending ? '' : ` data-gameday-total-key="${esc(team.roster)}"`}><small class="sr-only">${scoreLabel}</small>${projected ? `<strong class="home-projected-total">${state.values[index].toFixed(1)}</strong>` : pending?`<strong class="home-score-pending" aria-label="${state.kind==='projection-pending'?'Projection unavailable':'Score loading'}">—</strong>`:thermalScore(team.score, 'neutral')}</span>
   </span>`;
   }).join('<i aria-hidden="true">vs</i>');
   const summary=matchupSummary(game.sides[0],game.sides[1],{completed:model.completed,memberId:model.memberId,compact:true});
-  return `<p class="home-matchup-score-label sr-only">${scoreLabel} scores · points</p><a data-gameday-watch data-matchup-id="${esc(game.id)}" class="gameday-matchup${projected ? ' is-projected' : ''}" aria-label="${esc(`Open matchup. ${scoreLabel} scores. ${game.sides.map((team,index)=>`${team.identity?.team_name||team.name}: ${projected?forecasts[index].projection.toFixed(1):team.score==null?'pending':Number(team.score).toFixed(2)}`).join('. ')}`)}" href="#/clubhouse?season=${esc(model.season)}&week=${esc(model.week)}&tab=matchups${game.id?'&matchup='+encodeURIComponent(game.id):''}">${teams}<span class="home-matchup-entry"><strong>Open Clubhouse <svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></strong></span><span class="sr-only">${projected?'':esc(summary)+'. '}Open matchup. ${scoreLabel} scores in points.</span></a>`;
+  return `<p class="home-matchup-score-label sr-only">${scoreTitle} · points</p><a data-gameday-watch data-home-score-kind="${state.kind}" data-matchup-id="${esc(game.id)}" class="gameday-matchup${projected ? ' is-projected' : ''}" aria-label="${esc(`Open matchup. ${scoreTitle}. ${game.sides.map((team,index)=>`${team.identity?.team_name||team.name}: ${pending?'pending':projected?state.values[index].toFixed(1):team.score==null?'pending':Number(team.score).toFixed(2)}`).join('. ')}`)}" href="#/clubhouse?season=${esc(model.season)}&week=${esc(model.week)}&tab=matchups${game.id?'&matchup='+encodeURIComponent(game.id):''}">${teams}<span class="home-matchup-entry"><strong>Open Clubhouse <svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></strong></span><span class="sr-only">${projected||pending?'':esc(summary)+'. '}Open matchup. ${scoreTitle} in points.</span></a>`;
 }
 
 export function homeThermalBoard(model) {

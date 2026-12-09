@@ -967,7 +967,7 @@ with sync_playwright() as p:
     assert page.locator('.home-thermal-leaders [data-score-temperature="hot"]').count() == 2
     assert page.locator('.home-thermal-leaders [data-score-temperature="cold"]').count() == 2
     assert page.locator('.home-score-key').count() == 0, 'The hot/cold info text should be removed'
-    assert page.locator('.home-team-total > small').evaluate_all("es=>es.length===2&&es.every(e=>e.textContent==='Projected'?!e.classList.contains('sr-only'):e.classList.contains('sr-only')&&e.getBoundingClientRect().width<=1)"), 'Repeated actual/final labels should be visually hidden while projection labels remain visible'
+    assert page.locator('.home-team-total > small').evaluate_all("es=>es.length===2&&es.every(e=>e.classList.contains('sr-only')&&e.getBoundingClientRect().width<=1)"), 'Shared matchup state replaces repeated per-team score labels'
     page.locator('[data-home-live-slot]').scroll_into_view_if_needed()
     page.locator('[data-home-live-slot]').evaluate("e=>e.dataset.motion='on'")
     page.wait_for_timeout(300)

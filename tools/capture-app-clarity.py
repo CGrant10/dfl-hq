@@ -106,6 +106,8 @@ with sync_playwright() as p:
     page.locator('.scout-summary [data-ta-jump=units]').click();page.wait_for_timeout(250);verify('Full report still opens the actual position grades',page.locator('#units').evaluate('e=>e.open') and page.locator('#units .ta-position-table').is_visible())
     parent=page.locator('[data-page-detail=analyzer-season-summary]')
     if not parent.evaluate('e=>e.open'):parent.locator(':scope>summary').click();page.wait_for_timeout(350)
+    verify('Expanded report adds findings without duplicate identity or grade',parent.locator('.ta-team-identity,.ta-brief-verdict').count()==0 and parent.locator('.ta-report-verdict').count()==1 and parent.locator('#outlook .so-head h3').inner_text()=='Season forecast')
+    parent.screenshot(path=str(OUT/f'{width}-{mode}-analyzer-expanded.png'))
     page.locator('.ta-jump [data-ta-jump=compare]').click();page.wait_for_timeout(350)
     verify('Evidence links open both levels of comparison',page.locator('[data-page-detail=analyzer-compare-tools]').evaluate('e=>e.open') and page.locator('#compare').evaluate('e=>e.open') and page.locator('[data-ta-compare]').is_visible())
    

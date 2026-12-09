@@ -8,7 +8,7 @@ import {loadLatestLeagueResults,reconcileLeagueResults} from './league-results.j
 import {loadLore} from './lore.js';
 import {buildRecordArchive} from './record-chases-model.js';
 import {gameDayOpeningWeek} from './game-day-disclosure.js';
-import {homeGameDayMatchup,homeGameDayPhase} from './home-presentation.js';
+import {homeGameDayMatchup,homeGameDayPhase,homeMatchupScoreState} from './home-presentation.js';
 import {syncHomePrimaryAction} from './home-primary-action.js';
 import {syncLeadMarkers} from './game-day-moment-effects.js';
 import {animateScoreChanges} from './game-day-score-motion.js';
@@ -20,14 +20,15 @@ import {mountScoreFreshness} from './score-freshness.js';
 export function mountHomeMatchupPreview(root,{members,member,active,standings=[],weekly=null,onModel=null}){
  let stopped=false,model=null,forecast=null,players={},leagueId='',leaguePromise=null,stopMotion=()=>{};
  const current=()=>!stopped&&root.isConnected&&active(),owner=root.closest('#home-wrap')||root.closest('.home-personal-desk')||root;
- root.innerHTML='<section class="gameday-card" data-gameday-card><header><div><h2>Your matchup<span class="sr-only" data-gameday-week>Checking your matchup</span></h2></div><div class="gameday-controls"><span class="home-game-phase" data-home-game-phase></span></div></header><div data-gameday-content aria-busy="true"><div class="gameday-loading home-matchup-loading" aria-hidden="true"><span></span><span></span></div></div><p class="sr-only" data-gameday-freshness role="status"></p><p class="home-matchup-recovery" data-gameday-recovery role="status" hidden><span data-gameday-recovery-message></span><button type="button" class="linkbtn" data-gameday-retry>Retry</button></p></section>';
+ root.innerHTML='<section class="gameday-card" data-gameday-card><header><div><h2>Your matchup<span class="sr-only" data-gameday-week>Checking your matchup</span></h2><span class="home-game-phase" data-home-game-phase>Loading scores</span></div></header><div data-gameday-content aria-busy="true"><div class="gameday-loading home-matchup-loading" aria-hidden="true"><span></span><span></span></div></div><p class="sr-only" data-gameday-freshness role="status"></p><p class="home-matchup-recovery" data-gameday-recovery role="status" hidden><span data-gameday-recovery-message></span><button type="button" class="linkbtn" data-gameday-retry>Retry</button></p></section>';
  const card=root.querySelector('[data-gameday-card]'),content=root.querySelector('[data-gameday-content]'),status=root.querySelector('[data-gameday-freshness]'),recovery=root.querySelector('[data-gameday-recovery]'),retry=root.querySelector('[data-gameday-retry]');
  const freshness=mountScoreFreshness(status,{onChange:values=>{if(model)Object.assign(model,{scoreStatus:values.state,checkedAt:values.checkedAt??model.checkedAt,nflAvailable:values.nflAvailable??model.nflAvailable,playersAvailable:values.playersAvailable??model.playersAvailable})}});
  const paint=()=>{
   if(!current()||!model)return;stopMotion();
   const phase=homeGameDayPhase(model),mine=model.games.find(game=>game.isMine);
   root.querySelector('[data-gameday-week]').textContent=`Week ${model.week}`;
-  root.querySelector('[data-home-game-phase]').textContent=phase.label;card.dataset.phase=phase.key;
+  const scoreState=homeMatchupScoreState(model,forecast);
+  root.querySelector('[data-home-game-phase]').textContent=scoreState.label;card.dataset.phase=phase.key;card.dataset.scoreKind=scoreState.kind;
   if(mine)owner.dataset.clubhouseHref=`#/clubhouse?season=${model.season}&week=${model.week}&tab=matchups&matchup=${encodeURIComponent(mine.id)}`;
   syncHomePrimaryAction(owner,phase.key);
   patchGameDay(content,homeGameDayMatchup(model,forecast)||'<p>Choose your league profile to see your matchup. <a href="#/profile">Open profile</a></p>');syncLeadMarkers(card,model);
@@ -49,7 +50,8 @@ export function mountHomeMatchupPreview(root,{members,member,active,standings=[]
    const previous=model?.season===next.season&&model?.week===next.week?model.snapshot:null;model=next;paint();
    onModel?.({model,playerDirectory:players,history:value(4)?.matchups||[],leagueState:state,openingWeek,openingNfl:openingWeek===Number(week.week)?nfl:value(6)});
    if(previous)stopMotion=animateScoreChanges(card,{previous,model,feedback:true,motion:readPageChoice('gameday-motion',['on','off'],'on')==='on'});
-   recovery.hidden=true;content.removeAttribute('aria-busy');freshness.update({state:navigator.onLine===false?'offline':'ready',checkedAt:next.checkedAt,nflAvailable:!!nfl,playersAvailable:!!value(1),completed:week.completed});return true;
+   const restoreRetryFocus=recovery.contains(document.activeElement);
+   recovery.hidden=true;if(restoreRetryFocus)root.querySelector('[data-gameday-watch]')?.focus({preventScroll:true});content.removeAttribute('aria-busy');freshness.update({state:navigator.onLine===false?'offline':'ready',checkedAt:next.checkedAt,nflAvailable:!!nfl,playersAvailable:!!value(1),completed:week.completed});return true;
   }catch{if(current()){freshness.update({state:navigator.onLine===false?'offline':'error'});recovery.hidden=false;root.querySelector('[data-gameday-recovery-message]').textContent=model?'Refresh unavailable. Showing the last checked scores.':'Your matchup couldn’t load. Try again.';content.removeAttribute('aria-busy');if(!model)content.innerHTML=''}return false}
   finally{if(current())retry.disabled=false}
  };
