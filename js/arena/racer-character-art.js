@@ -4,14 +4,16 @@ import {racerCharacter,characterPose} from './racer-character.js';
 // 24 genuinely different articulated poses; one bounded atlas per visible kit.
 // Field poses are painted on first use, then composited. Large previews retain
 // vector detail. No remote image, texture decode or per-frame pixel reads.
-const frames=33,runFrames=24,celebrationFrames=8,idleFrame=32,cellW=112,cellH=122,cache=new Map(),limit=32;
+const frames=36,runFrames=24,celebrationFrames=8,idleFrame=32,cellW=112,cellH=122,cache=new Map(),limit=32;
 const shade=(hex,amount)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)+amount))).toString(16).padStart(2,'0')).join('');
 const material=(ctx,color,x,y,h)=>{const g=ctx.createLinearGradient(x,y,x+12,y+h);g.addColorStop(0,shade(color,35));g.addColorStop(.38,color);g.addColorStop(1,shade(color,-32));return g;};
 function shape(ctx,points,fill,stroke='#0a111c',line=2){ctx.beginPath();for(let i=0;i<points.length;i++){const p=points[i];if(i===0)ctx.moveTo(...p);else if(p.length===6)ctx.bezierCurveTo(...p);else if(p.length===4)ctx.quadraticCurveTo(...p);else ctx.lineTo(...p);}ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(line){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke();}}
 function capsule(ctx,ax,ay,bx,by,width,color){ctx.lineCap='round';ctx.lineWidth=width+3;ctx.strokeStyle='#0a111c';ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();ctx.lineWidth=Math.max(1,width*.18);ctx.strokeStyle='#ffffff26';ctx.beginPath();ctx.moveTo(ax-1,ay-1);ctx.lineTo(bx-1,by-1);ctx.stroke();}
-function paint(ctx,kit,character,cycle,moving=true,celebrate=false){
+function paint(ctx,kit,character,cycle,moving=true,celebrate=false,idle=0){
  const p=characterPose(character,cycle,moving),b=character,skin=material(ctx,kit.skin,0,30,50),jersey=material(ctx,kit.jersey,0,32,40),pants=material(ctx,kit.pants,0,65,35),ink=kitInk(kit.jersey,kit.trim);
  if(celebrate){const wave=Math.sin(cycle*Math.PI*2);p.frontArm=-2.4+wave*.22;p.backArm=2.3-wave*.3;p.frontHip=wave*.12;p.backHip=-wave*.12;p.frontKnee=.15;p.backKnee=.25;p.bob=Math.abs(wave)*character.bounce;}
+ // Quiet glove check and cleat tap, using the member's actual build and kit.
+ if(!moving&&idle){p.frontArm=idle===1?-.35:-.16;p.backArm=idle===1?.18:.1;p.frontHip=idle===2?-.12:0;p.frontKnee=idle===2?.38:.25;p.bob=idle===3?1:0;p.towel=idle===2?2:0;}
  ctx.save();ctx.lineJoin='round';ctx.translate(53,5);
  // Articulated far limbs, then torso, then near limbs establish body depth.
  function leg(hip,knee,far=false){ctx.save();ctx.translate(far?-5:5,72-p.bob);ctx.rotate(hip);capsule(ctx,0,0,0,16,b.limb+3,far?shade(kit.pants,-20):pants);ctx.translate(0,16);ctx.rotate(knee);capsule(ctx,0,0,0,15,b.limb-1,skin);capsule(ctx,0,9,0,18,b.limb,'#ede5d5');ctx.translate(0,18);ctx.rotate(-hip-knee*.6);shape(ctx,[[-5,-2],[3,-3],[10,0],[11,4],[-6,4]],far?'#111a26':kit.helmet,undefined,1.5);ctx.strokeStyle=kit.trim;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-3,3);ctx.lineTo(8,3);ctx.stroke();ctx.restore();}
@@ -58,13 +60,14 @@ function atlas(kit,character,frame){
  const key=JSON.stringify([kit,character.index,character.accessory,character.pattern]);let entry=cache.get(key);
  if(entry){cache.delete(key);cache.set(key,entry);}
  else{const canvas=document.createElement('canvas');canvas.width=frames*cellW;canvas.height=cellH;canvas.dataset.racerCharacter='true';entry={canvas,ready:new Set()};cache.set(key,entry);if(cache.size>limit)cache.delete(cache.keys().next().value);}
- if(!entry.ready.has(frame)){const ctx=entry.canvas.getContext('2d');ctx.save();ctx.beginPath();ctx.rect(frame*cellW,0,cellW,cellH);ctx.clip();ctx.translate(frame*cellW,0);paint(ctx,kit,character,frame<runFrames?frame/runFrames:(frame-runFrames)/celebrationFrames,frame!==idleFrame,frame>=runFrames&&frame<idleFrame);ctx.restore();entry.ready.add(frame);}
+ if(!entry.ready.has(frame)){const ctx=entry.canvas.getContext('2d');ctx.save();ctx.beginPath();ctx.rect(frame*cellW,0,cellW,cellH);ctx.clip();ctx.translate(frame*cellW,0);paint(ctx,kit,character,frame<runFrames?frame/runFrames:(frame-runFrames)/celebrationFrames,frame<idleFrame,frame>=runFrames&&frame<idleFrame,Math.max(0,frame-idleFrame));ctx.restore();entry.ready.add(frame);}
  return entry.canvas;
 }
-export function drawCharacterRunner(ctx,value,{x=0,y=0,width=72,height=78,stride=1,cycle=null,identity=null,moving=true,celebrate=false}={}){
+export function drawCharacterRunner(ctx,value,{x=0,y=0,width=72,height=78,stride=1,cycle=null,identity=null,moving=true,celebrate=false,idle=0}={}){
  const kit=normalizeKit(value),character=racerCharacter(identity,kit),phase=moving?(celebrate?(cycle??0):(cycle??stride/6)*character.tempo+character.phase):0;
- if(height>140){ctx.save();ctx.translate(x,y);ctx.scale(width/cellW,height/cellH);paint(ctx,kit,character,phase,moving,celebrate);ctx.restore();}
- else{const total=celebrate?celebrationFrames:runFrames,frame=moving?(celebrate?runFrames:0)+((Math.floor(phase*total+1e-8)%total)+total)%total:idleFrame;ctx.drawImage(atlas(kit,character,frame),frame*cellW,0,cellW,cellH,x,y,width,height);}
+ const idlePose=Number.isFinite(idle)?Math.max(0,Math.min(3,Math.floor(idle))):0;
+ if(height>140){ctx.save();ctx.translate(x,y);ctx.scale(width/cellW,height/cellH);paint(ctx,kit,character,phase,moving,celebrate,idlePose);ctx.restore();}
+ else{const total=celebrate?celebrationFrames:runFrames,frame=moving?(celebrate?runFrames:0)+((Math.floor(phase*total+1e-8)%total)+total)%total:idleFrame+idlePose;ctx.drawImage(atlas(kit,character,frame),frame*cellW,0,cellW,cellH,x,y,width,height);}
  return true;
 }
 export function clearCharacterArt(){cache.clear();}

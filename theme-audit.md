@@ -4462,3 +4462,26 @@ Finite portrait/disclosure/tap motion respects Motion off and reduced-motion
 settings. No scroll effects or continuous animation loops added. Theme, release,
 type, name and build checks pass. Evidence: `/workspace/dfl-core-experience-1644/`;
 physical mobile/assistive technology are unverified.
+
+## 1.645.0 · Idle football arcade details
+
+Medicine Wheel Light/Dark and legacy aliases remain unchanged. New sprites use
+DFL red/gold/cream/black and transparent edges; there are no new surface, text,
+status or control colors. Saved Arena kit/NFL/member identity colors remain
+intact. No theme picker, broadcast or paper-slip changes.
+
+Inspected current compiled Home, Clubhouse, Book and Trades in Light/Dark at
+320/390px and 200% text at 320px. Idle actors use fixed decorative tracks with
+no pointer events or accessibility announcements, avoid text/control rectangles,
+and hide where enlarged text needs the space. Final compiled frame captures
+confirm Home's heading no longer clips the QB. Trades is clear of the legacy
+referee atlas from its first paint. Motion off and reduced motion leave static
+first frames; one actor moves at a time while idle and work stops offscreen or
+when hidden/covered. Arena saved uniform colors are reused by the same renderer.
+
+`pnpm themes`, theme tests, type/name/release/build checks pass. Evidence:
+`/workspace/dfl-arcade-idle-1645/`. Physical devices and assistive technology are
+unverified; no battery or frame-rate measurement is claimed.
+
+The idle lifecycle suite passes 254 assertions, including background resume after
+shared-scope cancellation, offscreen gating and route teardown.

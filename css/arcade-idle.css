@@ -1,0 +1,10 @@
+/* Fixed-size transparent art; no text reflow or scrolling transformations. */
+.arcade-idle-actor { position:absolute; display:block; width:var(--actor-width); height:var(--actor-height); overflow:hidden; contain:strict; pointer-events:none; user-select:none; }
+.arcade-idle-actor[hidden] { display:none!important; }
+.arcade-idle-actor>img { display:block; width:calc(var(--actor-width)*2); height:var(--actor-height); max-width:none; object-fit:fill; image-rendering:pixelated; }
+/* Prevent any stale legacy atlas frame during a route's first paint. */
+#view[data-route="trade"] .cabinet-idle,
+#view:is([data-route="home"],[data-route="clubhouse"],[data-route="sportsbook"]) .cabinet-idle:not(.cabinet-bench) { display:none!important; }
+.sr-lobby-art { position:relative; }
+.sr-lobby-art>.sr-personal-idle { position:absolute; right:16px; bottom:22px; width:80px; height:88px; pointer-events:none; }
+@media (prefers-reduced-motion:reduce) { .arcade-idle-actor>img { transform:none!important; } }

@@ -5,7 +5,7 @@ import {loadMemberDirectory,currentMember} from '../members.js';
 import {canEdit} from '../inline.js';
 import {ensureStylesheet} from '../lazy-css.js';
 import {getReduceRaceMotion,setReduceRaceMotion} from '../store.js';
-import {loadStadiumRace,commandStadiumRace,removeStadiumRace,createStadiumClock} from '../arena/stadium-data.js';
+import {loadStadiumRace,commandStadiumRace,removeStadiumRace,createStadiumClock,loadMyRacerKit} from '../arena/stadium-data.js';
 import {buildStadiumRace,stadiumFrame,stadiumElapsed,stadiumMoment,STADIUM_ENGINE} from '../arena/stadium-model.js';
 import {createStadiumRenderer,stadiumColor} from '../arena/stadium-renderer.js';
 import {normalizeKit,footballSpot,finishMargin,kitInk} from '../arena/racer-kit-model.js';
@@ -13,6 +13,7 @@ import {drawCharacterRunner as drawKitRunner} from '../arena/racer-character-art
 import {defaultRacerKit} from '../arena/racer-character.js';
 import {mountStadiumOrientation} from '../arena/stadium-orientation.js';
 import {mountStadiumRacerRoster} from '../arena/stadium-racer-roster.js';
+import {mountPersonalRacerIdle} from '../arena/racer-idle.js';
 import {officialFinish} from '../arena/finish-model.js';
 import {mountFinishPresentation} from '../arena/finish-presentation.js';
 
@@ -96,7 +97,14 @@ async function lobby(view,members,life){
   const host=view.querySelector('.sr-editor-host');host.hidden=false;
   wireEditor(host,members,{onCancel:()=>{host.hidden=true;newButton.focus({preventScroll:true});},onSave:async values=>{const snapshot=await commandStadiumRace(null,'create',values);if(!life.closed)location.hash=`#/arena?id=${snapshot.event.id}`;}});
  };
- wireMyRacer(view,life,()=>{});
+ const member=currentMember();let kit=member?defaultRacerKit(member.id,{jersey:member.accent_color}):null;
+ let personal=null,personalCanvas=null,kitChanged=false;
+ if(member){
+  const canvas=document.createElement('canvas');personalCanvas=canvas;canvas.hidden=true;canvas.className='sr-personal-idle';canvas.width=112;canvas.height=122;canvas.setAttribute('aria-hidden','true');view.querySelector('.sr-lobby-art').append(canvas);
+  personal=mountPersonalRacerIdle(view,{canvas:()=>canvas,getRacer:()=>({id:member.id,kit}),motion});life.cleanup.push(()=>personal.stop());
+  void loadMyRacerKit(member.id).then(record=>{if(life.closed||kitChanged)return;if(record?.kit)kit=normalizeKit(record.kit);canvas.hidden=false;personal.repaint();}).catch(()=>{});
+ }
+ wireMyRacer(view,life,saved=>{kitChanged=true;kit=normalizeKit(saved.kit);if(personalCanvas)personalCanvas.hidden=false;personal?.repaint();},()=>kit);
 }
 
 async function room(view,members,id,life){
@@ -118,6 +126,8 @@ async function room(view,members,id,life){
  const q=s=>root.querySelector(s),stage=q('.sr-stage'),board=q('.sr-board'),host=q('.sr-editor-host');
  let finish=null,finishView=null;life.cleanup.push(()=>finishView?.stop());
  const roster=mountStadiumRacerRoster(q('.sr-watch-roster'),{onHighlight:id=>{highlightId=id;lastDOM=0;draw(performance.now(),{forceStage:true});}});life.cleanup.push(()=>roster.stop());
+ const memberId=currentMember()?.id;
+ if(memberId){const idle=mountPersonalRacerIdle(root,{canvas:()=>q(`.sr-watch-racer[data-watch-racer="${CSS.escape(String(memberId))}"] canvas`),getRacer:()=>racers.find(r=>r.id===String(memberId)),motion,allowed:()=>['idle','paused'].includes(root.dataset.raceState)&&!replayAt});life.cleanup.push(()=>idle.stop());}
  const stageWatch=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{stageVisible=entries[0].isIntersecting;if(stageVisible)draw(performance.now());},{rootMargin:'100px'}):null;
  stageWatch?.observe(stage);life.cleanup.push(()=>stageWatch?.disconnect());
  const orientation=mountStadiumOrientation(stage,{autoExpand:()=>!snapshot.can_control,onChange:()=>{lastDOM=0;draw(performance.now());schedule();}});life.cleanup.push(()=>orientation.stop());
