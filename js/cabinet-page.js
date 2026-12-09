@@ -11,10 +11,10 @@ const mounts=new WeakMap();
 
 // One small two-frame sideline action at a time. Nothing is driven by scroll:
 // intersection only gates work, while an idle timer starts a finite sequence.
-export function mountCabinetPage(root,{delay=3200,interval=10000}={}) {
+export function mountCabinetPage(root,{delay=0,interval=10000}={}) {
  mounts.get(root)?.();
  if(!root||!(root.dataset.route in roles))return()=>{};
- const stopIdle=mountArcadePage(root,{delay});
+ const stopIdle=mountArcadePage(root);
  const modern=['home','clubhouse','sportsbook','trade'].includes(root.dataset.route);
  const scope=arcadeMotionScope(),bindings=new AbortController(),slots=new Map();
  let stopped=false,timer=0,layoutFrame=0,running=null,next=0,generation=0,lastActivity=performance.now();
@@ -38,7 +38,7 @@ export function mountCabinetPage(root,{delay=3200,interval=10000}={}) {
   const done=()=>{if(running!==slot||generation!==token)return;clearRunning();schedule()};if(animation)animation.finished.then(done,done);else done();
  }
  const navBox=document.querySelector('#tabbar')?.getBoundingClientRect(),bottomReserve=navBox?.height&&navBox.height<120&&navBox.top>innerHeight/2?Math.ceil(innerHeight-navBox.top):0;
- const intersection=new IntersectionObserver(entries=>{for(const e of entries){const slot=[...slots.values()].find(s=>s.node===e.target);if(slot)slot.inView=e.isIntersecting&&e.intersectionRatio>=.7}if(running&&!visible(running.node))clearRunning();if([...slots.values()].some(s=>s.inView))schedule(Math.max(300,delay-(performance.now()-lastActivity)));else clearTimer()},{threshold:[0,.7,1],rootMargin:`-56px 0px -${bottomReserve}px 0px`});
+ const intersection=new IntersectionObserver(entries=>{for(const e of entries){const slot=[...slots.values()].find(s=>s.node===e.target);if(slot)slot.inView=e.isIntersecting&&e.intersectionRatio>=.7}if(running&&!visible(running.node))clearRunning();if([...slots.values()].some(s=>s.inView))schedule(Math.max(0,delay-(performance.now()-lastActivity)));else clearTimer()},{threshold:[0,.7,1],rootMargin:`-56px 0px -${bottomReserve}px 0px`});
  function measureText(host){
   const walk=document.createTreeWalker(host,NodeFilter.SHOW_TEXT),rects=[];
   while(walk.nextNode()){const n=walk.currentNode;if(!n.textContent.trim()||n.parentElement.closest('.cabinet-idle,[aria-hidden=true]'))continue;const range=document.createRange();range.selectNodeContents(n);const r=range.getBoundingClientRect();if(r.width&&r.height)rects.push(r);range.detach()}
@@ -77,7 +77,7 @@ export function mountCabinetPage(root,{delay=3200,interval=10000}={}) {
    const node=document.createElement('span');node.className='cabinet-idle cabinet-bench';node.setAttribute('aria-hidden','true');node.style.setProperty('--idle-size',`${size}px`);
    const image=new Image();image.src='assets/arcade-bench-idle.webp';image.alt='';image.decoding='async';image.loading='lazy';image.draggable=false;node.append(image);host.classList.add('cabinet-empty');host.append(node);
    slots.set(host,{host,node,image,size,role:0,originalPosition,inView:false,bench:true});intersection.observe(node);
-   image.onload=()=>{if(!stopped&&!running)schedule(Math.max(250,delay-(performance.now()-lastActivity)))};
+   image.onload=()=>{if(!stopped&&!running)schedule(Math.max(0,delay-(performance.now()-lastActivity)))};
    image.onerror=()=>{node.hidden=true;host.classList.remove('cabinet-empty')};
   }
   // Trades never mounts an atlas figure, including during its loading state.
@@ -90,7 +90,7 @@ export function mountCabinetPage(root,{delay=3200,interval=10000}={}) {
    const node=document.createElement('span');node.className='cabinet-idle';node.setAttribute('aria-hidden','true');node.style.setProperty('--idle-size',`${size}px`);
    const image=new Image();image.src='assets/arcade-sideline-idle.webp';image.alt='';image.decoding='async';image.loading='lazy';image.draggable=false;image.style.transform=`translate3d(0,${-role*size}px,0)`;node.append(image);host.append(node);
    const slot={host,node,image,size,role,originalPosition,inView:false};position(slot);if(node.hidden){node.remove();host.style.position=originalPosition;continue}slots.set(host,slot);intersection.observe(node);
-   image.onload=()=>{if(!stopped&&!running)schedule(Math.max(250,delay-(performance.now()-lastActivity)))};
+   image.onload=()=>{if(!stopped&&!running)schedule(Math.max(0,delay-(performance.now()-lastActivity)))};
    image.onerror=()=>{node.hidden=true;slot.inView=false};
   }
 
@@ -99,7 +99,7 @@ export function mountCabinetPage(root,{delay=3200,interval=10000}={}) {
  const changes=new MutationObserver(records=>{if(records.every(r=>r.target.closest?.('.cabinet-idle')||r.type==='childList'&&[...r.addedNodes,...r.removedNodes].every(n=>n.nodeType!==1||n.matches?.('.cabinet-idle'))))return;queueScan()});
  changes.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden','data-matchup-state']});
  const sizeObserver=new ResizeObserver(queueScan);sizeObserver.observe(root);
- const activity=()=>{lastActivity=performance.now();clearRunning();schedule(delay)};
+ const activity=()=>{lastActivity=performance.now();clearRunning();schedule(Math.max(120,delay))};
  for(const event of ['pointerdown','wheel','keydown'])root.addEventListener(event,activity,{capture:true,passive:true,signal:bindings.signal});
  const preference=()=>{clearTimer();clearRunning();if(eligible())schedule(delay)};
  document.addEventListener('visibilitychange',preference,{signal:bindings.signal});

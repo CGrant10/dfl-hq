@@ -628,6 +628,7 @@ export function startStage(root, deck, { refresh } = {}) {
   let timer = null;
   let poll = null;
   let userPaused = reduced();   // reduced motion starts still, not broken
+  let artPaused = false;        // only an explicit Pause stops the idle poses
   const soft = new Set();
   let dead = false;
   let inViewport = false;
@@ -641,7 +642,7 @@ export function startStage(root, deck, { refresh } = {}) {
 
   const layer = root.querySelector("[data-bx-layer]");
   const arcade=createArcadeBroadcast(root);
-  const salute=()=>arcade.show(layer?.querySelector('.bx-slide:not(.bx-leaving):not(.bx-preview)'),`${i}:${items[i]?.headline||''}`);
+  const salute=()=>{if(artPaused||soft.has('gesture')||soft.has('picker'))arcade.clear();else arcade.show(layer?.querySelector('.bx-slide:not(.bx-leaving):not(.bx-preview)'));};
   const editorial = root.dataset.presentation === "editorial",wide=root.dataset.bxFormat==='wide';
   const finishedKey='dfl.broadcast.finished-edition';let editionFinished=false;
   if(wide){try{editionFinished=sessionStorage.getItem(finishedKey)===broadcastEditionKey(items)}catch{}if(editionFinished)userPaused=true}
@@ -994,7 +995,7 @@ export function startStage(root, deck, { refresh } = {}) {
   };
 
   const onClick = (e) => {
-    if (e.target.closest("[data-bx-pause]")) {const replay=wide&&userPaused&&i===items.length-1;editionFinished=false;setPaused(!userPaused);if(replay)go(0);return;}
+    if (e.target.closest("[data-bx-pause]")) {const replay=wide&&userPaused&&i===items.length-1;editionFinished=false;artPaused=!userPaused;setPaused(!userPaused);if(replay)go(0);return;}
     const arrow = e.target.closest("[data-bx-step]");
     if (arrow) { step(Number(arrow.dataset.bxStep)); return; }
     const dot = e.target.closest("[data-bx-go]");
@@ -1150,7 +1151,7 @@ export function startStage(root, deck, { refresh } = {}) {
       if (settle) {
         const transform=getComputedStyle(drag.current).transform;
         drag.offset=transform==='none'?0:new DOMMatrixReadOnly(transform).m41;
-        settleSlide(drag.current,drag.offset,0,()=>{},drag.velocity);
+        settleSlide(drag.current,drag.offset,0,salute,drag.velocity);
         if(drag.preview)settleSlide(drag.preview,drag.offset+drag.direction*drag.width,drag.direction*drag.width,()=>drag.preview.remove(),drag.velocity);
       } else { cleanSlide(drag.current); drag.preview?.remove(); }
     }
