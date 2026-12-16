@@ -1,4 +1,5 @@
 import { defenseDifficulty, matchupNote, startSitAdvice } from "./weekly-outlook.js";
+import {fantasySeasonPhase} from './fantasy-season-phase.js';
 
 const POSITIONS = ["QB", "RB", "WR", "TE", "K", "DEF"];
 const num = value => value == null || value === "" ? null : Number.isFinite(Number(value)) ? Number(value) : null;
@@ -28,6 +29,7 @@ function playerView(player, owners, defense) {
 /** One shared Home forecast derived from the exact pool used by Start/Sit. */
 export function buildHomeWeekOutlook({ analysis, weekly, fixtures = [], stakes = null, meSleeperId = null } = {}) {
   if (analysis?.state !== "ready" || !weekly?.pool?.size || !weekly?.week) return null;
+  if(fantasySeasonPhase(weekly.week).round)stakes=null;
   const owners = ownerMap(analysis.teams || []);
   const defense = defenseDifficulty(weekly.pool);
   const leaders = Object.fromEntries(POSITIONS.map(position => [position, [...weekly.pool.values()]

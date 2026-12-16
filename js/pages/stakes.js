@@ -1,3 +1,4 @@
+import {updateStableContent} from '../stable-content.js';
 import {mountDisclosureMotion} from '../disclosure-motion.js';
 import {readPageChoice} from '../page-disclosure.js';
 import {esc,errorBox} from '../ui.js';
@@ -19,15 +20,16 @@ export async function render(view){
  leave();const token=generation,active=()=>token===generation&&view.isConnected,controller=new AbortController();
  const me=currentMember(),memoryKey=visitMemoryName(view,'playoff-race'),entry=pageEntry(view,'playoff-race'),saved=entry==='fresh'?null:readViewMemory(me?.id,memoryKey),params=new URLSearchParams(location.hash.split('?')[1]||'');
  let owner=params.get('owner')||saved?.owner||'',tab=['path','scenarios','bracket','moves','field'].includes(saved?.tab)?saved.tab:'path',picks=saved?.picks||{},scenarioScope=['team','simulator'].includes(saved?.scenarioScope)?saved.scenarioScope:'league',expanded=new Set(Array.isArray(saved?.expanded)?saved.expanded:[]),scenarioWeek=saved?.scenarioWeek||null,race=null,analysis=null,analysisLoadedAt=0,currentWeekly=null,moves=null,stopRefresh=()=>{},moveSequence=0,forecast=null,scenarioController=null,scenarioTimer=null,scenarioSequence=0,scenarioBusy=false,scenarioError='';
- const remember=()=>writeViewMemory(me?.id,memoryKey,{owner,tab,picks,scenarioScope,expanded:[...expanded],scenarioWeek:race?.week||scenarioWeek});
- const disclosure=mountDisclosureMotion(view,{selector:'.race-league-team,.race-sim-picks',getMotion:()=>readPageChoice('gameday-motion',['on','off'],'on')!=='off',active});
+ let postseasonRound=saved?.postseasonRound||null;
+ const remember=()=>writeViewMemory(me?.id,memoryKey,{owner,tab,picks,scenarioScope,postseasonRound,expanded:[...expanded],scenarioWeek:race?.week||scenarioWeek});
+ const disclosure=mountDisclosureMotion(view,{selector:'.race-league-team,.race-sim-picks,.postseason-secondary',getMotion:()=>readPageChoice('gameday-motion',['on','off'],'on')!=='off',active});
  cleanup=()=>{controller.abort();stopRefresh();disclosure.stop();moves?.stop();moveSequence++;clearTimeout(scenarioTimer);scenarioController?.abort();scenarioSequence++};
  view.innerHTML='<div class="stakes-page"><header class="page-head"><h1>Playoff Race</h1></header><p class="race-empty" role="status">Checking the field, remaining schedule and paths…</p></div>';
  const syncScene=()=>{const host=view.querySelector('.stakes-page');if(host)host.dataset.raceLeague=String(tab==='scenarios'&&scenarioScope!=='team');if(host)host.dataset.raceBracketView=String(tab==='bracket');disclosure.motionChanged()};
- const draw=()=>{if(!active())return;const host=view.querySelector('.stakes-page');host.innerHTML=playoffRaceMarkup(race,{owner,tab,picks,scenarioScope,expanded:[...expanded]});syncScene();paintForecast();remember()};
+ const draw=()=>{if(!active())return;const host=view.querySelector('.stakes-page'),paint=()=>{host.innerHTML=playoffRaceMarkup(race,{owner,tab,picks,scenarioScope,expanded:[...expanded],postseasonRound})};if(race.postseason)updateStableContent(host,paint);else paint();syncScene();paintForecast();remember()};
  const row=()=>race?.rows.find(r=>r.sleeperUserId===String(owner))||race?.rows[0];
  const paintForecast=(pending=scenarioBusy,error=scenarioError)=>{
-  if(!active()||!race)return;
+  if(!active()||!race||race.postseason)return;
   const world=forecast?{...forecast,picks}:null;
   for(const host of view.querySelectorAll('[data-race-forecast]'))host.innerHTML=leagueForecastMarkup(race,world,{pending,error});
   const bracket=view.querySelector('[data-race-bracket]');if(bracket)bracket.innerHTML=raceBracketMarkup(race,row(),world,{pending,error});
@@ -37,6 +39,7 @@ export async function render(view){
  };
  const updateForecast=()=>{
   clearTimeout(scenarioTimer);scenarioController?.abort();const request=++scenarioSequence;
+  if(race.postseason){forecast=null;scenarioBusy=false;return;}
   forecast=forecastLeague(race,picks);const changed=Object.keys(picks).length>0;
   scenarioBusy=changed&&race.complete;scenarioError='';paintForecast();
   if(!changed||!race.complete)return;
@@ -73,6 +76,7 @@ export async function render(view){
    currentWeekly=weekly;const next=await loadPlayoffRace(analysis,{weekly,force});if(!active())return;
    const changed=race&&(race.week!==next.week||race.complete!==next.complete||JSON.stringify(race.rules)!==JSON.stringify(next.rules)||JSON.stringify(race.rows.map(r=>[r.id,r.wins,r.losses,r.ties,r.points]))!==JSON.stringify(next.rows.map(r=>[r.id,r.wins,r.losses,r.ties,r.points])));race=next;
    if(!race.rows.some(r=>r.sleeperUserId===String(owner)))owner=String(members.find(m=>String(m.id)===String(me?.id))?.sleeper_user_id||race.rows[0]?.sleeperUserId||'');
+   if(race.postseason){if(changed||scenarioWeek!==race.week)postseasonRound=null;scenarioWeek=race.week;picks={};draw();return;}
    if(changed||scenarioWeek!==race.week)picks={};scenarioWeek=race.week;updateForecast();
    // Preserve an open simulator or offer while idle refreshes update the hero.
    if(view.querySelector('.race-hero')&&!changed){const template=document.createElement('template');template.innerHTML=playoffRaceMarkup(race,{owner,tab,picks,scenarioScope,expanded:[...expanded]});view.querySelector('.race-hero').replaceWith(template.content.querySelector('.race-hero'));for(const key of ['path','field']){const body=view.querySelector('#race-panel-'+key);body.innerHTML=template.content.querySelector('#race-panel-'+key).innerHTML}for(const details of view.querySelectorAll('[data-race-league-row]')){const team=race.rows.find(r=>r.sleeperUserId===details.dataset.raceLeagueRow);if(!team)continue;details.querySelector('[data-race-league-odds]').textContent=racePercent(team.playoffOdds,team.status);const win=details.querySelector('[data-race-league-win]'),loss=details.querySelector('[data-race-league-loss]');if(win)win.textContent=raceConditionalChance(race,team,true);if(loss)loss.textContent=raceConditionalChance(race,team,false)}const stale=view.querySelector('[data-race-stale]');stale?.remove();const button=view.querySelector('[data-race-refresh]');if(button){button.disabled=false;button.textContent='Refresh'}}else draw();paintForecast();remember();
@@ -80,6 +84,7 @@ export async function render(view){
   finally{const button=view.querySelector('[data-race-refresh]');if(button){button.disabled=false;button.textContent='Refresh'}}
  };
  view.addEventListener('click',event=>{
+  const round=event.target.closest('[data-postseason-round]');if(round&&race?.postseason){postseasonRound=Number(round.dataset.postseasonRound);draw();view.querySelector(`[data-postseason-round="${postseasonRound}"]`)?.focus({preventScroll:true});return;}
   const openSimulator=event.target.closest('[data-race-open-simulator]');if(openSimulator){tab='scenarios';scenarioScope='simulator';draw();view.querySelector('.race-tabs')?.scrollIntoView({block:'start',behavior:'instant'});return}
   const scope=event.target.closest('[data-race-scope]');if(scope){scenarioScope=['team','simulator'].includes(scope.dataset.raceScope)?scope.dataset.raceScope:'league';for(const button of view.querySelectorAll('[data-race-scope]'))button.setAttribute('aria-pressed',String(button.dataset.raceScope===scenarioScope));for(const key of ['league','team','simulator'])view.querySelector('[data-race-'+key+'-view]').hidden=scenarioScope!==key;syncScene();view.querySelector('.race-tabs')?.scrollIntoView({block:'start',behavior:'instant'});remember();return}
   if(event.target.closest('[data-race-expand-all]')){const details=[...view.querySelectorAll('.race-league-team')],open=!details.every(d=>d.open);for(const d of details){d.open=open;if(open)expanded.add(d.dataset.raceLeagueRow);else expanded.delete(d.dataset.raceLeagueRow)}event.target.closest('button').textContent=open?'Collapse all':'Expand all';remember();return}
@@ -92,7 +97,7 @@ export async function render(view){
   if(event.target.closest('[data-race-refresh]'))void refresh(true);
   if(event.target.closest('[data-race-find-moves]'))void showMoves();
  },{signal:controller.signal});
- view.addEventListener('toggle',event=>{const detail=event.target;if(!active()||!detail.matches?.('.race-league-team'))return;if(detail.open)expanded.add(detail.dataset.raceLeagueRow);else expanded.delete(detail.dataset.raceLeagueRow);const button=view.querySelector('[data-race-expand-all]'),all=[...view.querySelectorAll('.race-league-team')].every(d=>d.open);if(button)button.textContent=all?'Collapse all':'Expand all';remember()},{capture:true,signal:controller.signal});
+ view.addEventListener('toggle',event=>{const detail=event.target;if(!active())return;if(detail.matches?.('[data-postseason-detail]')){const key='post:'+detail.dataset.postseasonDetail;if(detail.open)expanded.add(key);else expanded.delete(key);remember();return;}if(!detail.matches?.('.race-league-team'))return;if(detail.open)expanded.add(detail.dataset.raceLeagueRow);else expanded.delete(detail.dataset.raceLeagueRow);const button=view.querySelector('[data-race-expand-all]'),all=[...view.querySelectorAll('.race-league-team')].every(d=>d.open);if(button)button.textContent=all?'Collapse all':'Expand all';remember()},{capture:true,signal:controller.signal});
  view.addEventListener('keydown',event=>{const button=event.target.closest('[data-race-tab]');if(!button||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const tabs=[...view.querySelectorAll('[data-race-tab]')],i=tabs.indexOf(button),next=tabs[event.key==='Home'?0:event.key==='End'?tabs.length-1:(i+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];next.click();next.focus({preventScroll:true})},{signal:controller.signal});
  await refresh();if(!active())return;
  let initialWake=true;const live=mountLiveScoreRefresh({active,refresh:force=>{if(initialWake){initialWake=false;return Promise.resolve()}return refresh(force)},interval:60000});stopRefresh=()=>live.stop();live.start();

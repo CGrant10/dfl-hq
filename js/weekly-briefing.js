@@ -1,5 +1,6 @@
 import { scenarioLine, stakeLine } from "./league-stakes.js";
 import {freshRosterAdvice,rosterNextAction} from './roster-next-action.js';
+import {fantasySeasonPhase} from './fantasy-season-phase.js';
 
 const key = value => value == null ? "" : String(value);
 
@@ -19,13 +20,14 @@ export function buildWeeklyBriefing({ outlook, stakes, move, coach, meSleeperId,
   const fresh=freshRosterAdvice(coach,outlook?.week,now.getTime());
   const alert=fresh?coach.rescue?.find(row=>row.actionable):null;
   const next=rosterNextAction({coach,outlook,move,meSleeperId,now:now.getTime()});
+  const phase=fantasySeasonPhase(outlook?.week||stakes?.week);
   return {
     title: tuesday ? "Tuesday Briefing" : "Weekly Briefing",
     week: outlook?.week || stakes?.week || null,
     headline: matchup ? `${matchup.winner.name} is favored by ${Number(matchup.margin).toFixed(1)}` : "Your week is taking shape",
     matchup: matchup ? `${matchup.winner.name} ${Number(matchup.winner.projection).toFixed(1)} · ${matchup.loser.name} ${Number(matchup.loser.projection).toFixed(1)}` : "Sleeper matchup pending",
-    playoff: mine ? stakeLine(mine) : "Playoff model pending",
-    playoffDetail: mine ? scenarioLine(mine, stakes?.berths) : "Sync the league to build your path.",
+    playoff: phase.playoffs||phase.key==='complete'?phase.label:mine ? stakeLine(mine) : "Playoff model pending",
+    playoffDetail: phase.playoffs||phase.key==='complete'?phase.roundLabel+' · open the live bracket':mine ? scenarioLine(mine, stakes?.berths) : "Sync the league to build your path.",
     lineup: alert ? `${alert.player.name}: ${alert.status}${alert.backup?` · ${alert.backup.name} can cover ${alert.slot}`:` · no unlocked ${alert.slot} backup`}` : swap ? `Start ${swap.start.name} over ${swap.sit.name} · +${Number(swap.gain).toFixed(1)}`
       : outlook?.startSit?.lineupIsSet ? "No lineup move worth forcing" : "Set your lineup",
     action:next.text,actionUrl:next.url,actionLabel:next.label,actionKind:next.kind,checkedAt:fresh?coach.checkedAt:null,

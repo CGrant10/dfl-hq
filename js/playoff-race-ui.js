@@ -3,6 +3,7 @@ import {leagueScenarioFacts,leagueScenarioCounts} from './playoff-league-scenari
 import {esc} from './ui.js';
 import {teamPortrait} from './team-presentation.js';
 import {conditionedRace,playoffRootingGuide} from './playoff-race-model.js';
+import {homePostseasonCard,postseasonMarkup} from './postseason-ui.js';
 export const racePercent=(value,status='alive')=>value==null?'—':status==='clinched'?'100%':status==='eliminated'?'0%':value>=.995?'>99%':value<.005?'<1%':Math.round(value*100)+'%';
 export function raceConditionalChance(race,row,win){
  if(['clinched','eliminated'].includes(row.status))return racePercent(row.playoffOdds,row.status);
@@ -22,6 +23,7 @@ export function racePathLine(row){
  return row.currentSeed<=row.berths?'Keep winning. The points-for tiebreak can still move the cutline.':'There’s still a path. Stack wins and watch the teams above you.';
 }
 export function homePlayoffCard(race,owner){
+ if(race?.postseason)return homePostseasonCard(race,owner);
  if(!race||race.completed<6||!race.rows.length)return '';
  const row=race.rows.find(r=>r.sleeperUserId===String(owner));if(!row)return '';
  const chance=racePercent(row.playoffOdds,row.status);
@@ -65,7 +67,8 @@ export function raceWhatIf(race,row,picks={},forecast=null){
  const projected=forecast?.rows?.[row.index],projection=projected?{odds:projected.playoffOdds,clinched:projected.status==='clinched',eliminated:projected.status==='eliminated'}:conditionedRace(race,row.index,picks),changed=Object.keys(picks).length>0;
  return `<section class="race-whatif"><header><div><h3>What if…</h3><small class="race-whatif-team" data-ui-name title="${esc(row.name)}">${esc(row.name)}</small></div><button type="button" data-race-reset${changed?'':' disabled'}>Reset</button></header><div class="race-whatif-result" role="status"><strong>${changed?projection.clinched?'100%':projection.eliminated?'0%':racePercent(projection.odds):racePercent(row.playoffOdds,row.status)}</strong><span>${changed?projection.clinched?'Berth locked in this scenario':projection.eliminated?'Eliminated in this scenario':projection.odds==null?'Record scenario · too few modeled results for odds':'Playoff chance with these results':'Pick results below'}</span></div>${raceResultPicker(race,picks)}</section>`;
 }
-export function playoffRaceMarkup(race,{owner,tab='path',picks={},scenarioScope='league',expanded=[]}={}){
+export function playoffRaceMarkup(race,{owner,tab='path',picks={},scenarioScope='league',expanded=[],postseasonRound=null}={}){
+ if(race?.postseason)return postseasonMarkup(race,{owner,round:postseasonRound,expanded});
  const row=race.rows.find(r=>r.sleeperUserId===String(owner))||race.rows[0];if(!row)return '<p>No current rosters available.</p>';
  const tabs=[['path','Your path'],['scenarios','Scenarios'],['bracket','Bracket'],['moves','Moves'],['field','The field']];
  return `<header class="page-head"><div><small>${race.season} · WEEK ${race.week}</small><h1>Playoff Race</h1></div><button type="button" class="race-refresh" data-race-refresh aria-label="Refresh playoff race">Refresh</button></header>

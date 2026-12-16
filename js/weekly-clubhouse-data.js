@@ -2,6 +2,8 @@ import {db} from './supabase.js';
 import {sleeper,loadPlayers} from './sleeper.js';
 import {loadMemberDirectory} from './members.js';
 import {buildWeeklyClubhouse} from './weekly-clubhouse-model.js';
+import {fantasySeasonPhase} from './fantasy-season-phase.js';
+import {reconcilePostseasonMatchups} from './postseason-matchups.js';
 const cache=new Map();
 export async function loadWeeklyRosters(leagueId,week,{maxAgeMs=600000}={}){
  if(!leagueId)return[];const key=`${leagueId}:${week}`,hit=cache.get(key);if(hit&&(hit.pending||Date.now()-hit.at<maxAgeMs))return hit.value;
@@ -18,7 +20,7 @@ function loadBrief(key,read,{force=false}={}){
 export function clearClubhouseBriefCache(){briefEpoch++;briefCache.clear()}
 globalThis.addEventListener?.('dfl:quick-sync-complete',clearClubhouseBriefCache);
 export function loadClubhouseIndex(options={}){return loadBrief('index',async()=>{const{data,error}=await db().rpc('clubhouse_week_index');if(error)throw error;return data||[]},options)}
-export function loadClubhouseWeek(season,week,options={}){return loadBrief(`week:${season}:${week}`,async()=>{const{data,error}=await db().rpc('clubhouse_week_data',{p_season:season,p_week:week});if(error)throw error;if(!data?.games?.length)throw Error('This week has not been synced yet.');return data},options).then(data=>({...data,voteClosed:Date.now()>=Date.parse(data.voteClosesAt)}))}
+export function loadClubhouseWeek(season,week,options={}){return loadBrief(`week:${season}:${week}`,async()=>{const{data,error}=await db().rpc('clubhouse_week_data',{p_season:season,p_week:week});if(error)throw error;if(!data?.games?.length)throw Error('This week has not been synced yet.');if(fantasySeasonPhase(week).playoffs){const[rows,rosters]=await Promise.all([loadWeeklyRosters(data.leagueId,week,{maxAgeMs:options.force?0:15000}),sleeper.rosters(data.leagueId)]);return reconcilePostseasonMatchups(data,rows,rosters);}return data},options).then(data=>({...data,voteClosed:Date.now()>=Date.parse(data.voteClosesAt)}))}
 export async function enrichClubhouseWeek(data,members){
  const results=await Promise.allSettled([loadWeeklyRosters(data.leagueId,data.week),loadPlayers()]);
  const raw=results[0].status==='fulfilled'?results[0].value:[],players=results[1].status==='fulfilled'?results[1].value:{};

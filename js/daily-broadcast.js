@@ -66,8 +66,11 @@ const sayings=[
  ["A season of football.","A lifetime of this bullshit."],
 ];
 import {dailyInkArt} from './football-ink-model.js';
-export function dailyBroadcast(now=new Date()){
+import {fantasySeasonPhase} from './fantasy-season-phase.js';
+const playoffSayings=[['Win this week.','Or shut the fuck up.'],['The bracket’s set.','Excuses don’t win.'],['One bad lineup.','Season: fucked.'],['Playoff football.','Bench the bullshit.'],['Nice fucking seed.','Now win.'],['Survive Sunday.','Talk shit Monday.'],['Cute record.','Win the fucking game.']];
+const championshipSayings=[['One more win.','Whole fucking league.'],['Championship week.','Cash the receipts.'],['You talked shit.','Now back it up.'],['The trophy’s there.','Don’t fuck it up.'],['One lineup left.','Make it count.']];
+export function dailyBroadcast(now=new Date(),{week}={}){
  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
- const date=`${parts.year}-${parts.month}-${parts.day}`,day=Math.floor(Date.parse(date+'T12:00:00Z')/86400000),line=sayings[((day%sayings.length)+sayings.length)%sayings.length];
- return {date,art:dailyInkArt(date),headline:line[0],subtitle:line[1],kicker:`DFL DAILY · ${new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric'}).format(now)}`};
+ const date=`${parts.year}-${parts.month}-${parts.day}`,day=Math.floor(Date.parse(date+'T12:00:00Z')/86400000),phase=fantasySeasonPhase(week),pool=phase.championship?championshipSayings:phase.playoffs?playoffSayings:sayings,line=pool[((day%pool.length)+pool.length)%pool.length];
+ return {date,art:dailyInkArt(date),headline:line[0],subtitle:line[1],kicker:phase.playoffs?`${phase.championship?'CHAMPIONSHIP WEEK':'DFL PLAYOFFS'} · W${phase.week}`:`DFL DAILY · ${new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric'}).format(now)}`};
 }

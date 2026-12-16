@@ -1,7 +1,9 @@
 // The league clock and the week attached to a playable market are different facts.
+import {fantasySeasonPhase} from './fantasy-season-phase.js';
 export function sportsbookWeekCaption(state={}){
  const season=Number(state.season),week=Number(state.week);
- return season>=2010&&week>=1&&week<=18?`Week ${week} · ${season} · NFL & fantasy`:'NFL & fantasy lines';
+ const phase=fantasySeasonPhase(week);
+ return season>=2010&&week>=1&&week<=18?phase.playoffs?`${phase.roundLabel} · Week ${week} · ${season}`:`Week ${week} · ${season} · NFL & fantasy`:'NFL & fantasy lines';
 }
 export function fantasyWeekGroups(markets=[],state={}){
  const groups=new Map(),season=Number(state.season),week=Number(state.week);
