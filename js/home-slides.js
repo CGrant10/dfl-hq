@@ -1,4 +1,5 @@
 import {matchupStoryHref} from './story-destinations.js';
+import {fantasySeasonPhase} from './fantasy-season-phase.js';
 /*
   home-slides.js - the two Home stories that became stage slides.
 
@@ -127,6 +128,7 @@ export function currentMatchupWeek(week) {
 }
 
 export function playoffPictureSlide(stakes, meSleeperId) {
+  if(Number(stakes?.week)>=15)return null;
   const mine = stakes?.rows?.find(row => String(row.sleeperUserId) === String(meSleeperId));
   if (!mine?.projection) return null;
   const odds = Math.round((Number(mine.projection.playoffOdds) || 0) * 100);

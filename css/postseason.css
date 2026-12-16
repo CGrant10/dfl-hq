@@ -1,0 +1,40 @@
+.postseason-hero { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:16px; margin:16px 0; padding:16px; background:var(--cabinet-surface,var(--card)); border:1px solid var(--line-soft); }
+.postseason-hero>div { min-width:0; }
+.postseason-hero small { color:var(--accent); font:600 .6875rem/1.4 var(--font-ui); }
+.postseason-hero h2 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin:5px 0; font:700 1.0625rem/1.3 var(--font-ui); }
+.postseason-hero p { margin:0; font:500 .8125rem/1.45 var(--font-ui); color:var(--body-text); }
+.postseason-hero>strong { color:var(--accent); font:700 1.75rem/1.2 var(--font-cabinet); }
+.postseason-rounds { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin:16px 0 12px; }
+.postseason-rounds>button { min-width:0; min-height:48px; padding:8px 4px; border:0; border-bottom:2px solid transparent; background:transparent; color:var(--body-text); font:600 .75rem/1.3 var(--font-ui); }
+.postseason-rounds>button[aria-pressed="true"] { border-bottom-color:var(--accent); color:var(--text); background:var(--accent-wash); }
+.postseason-rounds small { display:block; margin-top:3px; font-size:.6875rem; }
+.postseason-games,.postseason-secondary>div { display:grid; gap:8px; }
+.postseason-game { display:block; min-width:0; padding:12px; border:1px solid var(--line-soft); background:var(--cabinet-surface,var(--card)); color:var(--text); text-decoration:none; }
+.postseason-game.is-mine { border-inline-start:3px solid var(--accent); padding-inline-start:10px; }
+.postseason-game>header { display:flex; justify-content:space-between; gap:8px; margin-bottom:10px; font:500 .6875rem/1.4 var(--font-ui); color:var(--body-text); }
+.postseason-game>header>b { font-weight:600; white-space:nowrap; }
+.postseason-side { display:grid; grid-template-columns:28px minmax(0,1fr) 66px; align-items:center; gap:8px; min-height:40px; }
+.postseason-avatar { display:inline-grid; width:28px; height:28px; flex:none; overflow:hidden; border-radius:3px; }
+.postseason-avatar img { width:100%; height:100%; object-fit:cover; }
+.postseason-pending { place-items:center; color:var(--body-text); }
+.postseason-side>span { min-width:0; }
+.postseason-side strong,.postseason-field strong,.postseason-result>strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:600 .8125rem/1.35 var(--font-ui); }
+.postseason-side>span>small { color:var(--accent); font:500 .6875rem/1.3 var(--font-ui); }
+.postseason-side>b { font:700 1rem/1.2 var(--font-ui); text-align:right; font-variant-numeric:tabular-nums; }
+.postseason-side.is-winner>b { color:var(--accent); }
+.postseason-secondary { margin-top:12px; }
+.postseason-secondary>summary { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:48px; padding:8px 0; cursor:pointer; color:var(--text); font:600 .8125rem/1.4 var(--font-ui); }
+.postseason-secondary>summary>span { min-width:0; max-width:55%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--body-text); font-size:.75rem; }
+.postseason-field>button { display:flex; align-items:center; gap:10px; min-height:48px; padding:8px 0; border:0; background:transparent; text-align:left; color:var(--text); }
+.postseason-field>button>span { min-width:0; }
+.postseason-field small { display:block; font:500 .6875rem/1.4 var(--font-ui); color:var(--body-text); }
+.postseason-result { display:flex; justify-content:space-between; align-items:center; gap:12px; color:var(--accent); font:600 .8125rem/1.4 var(--font-ui); }
+.postseason-result>strong { min-width:0; }
+#view .home-postseason .home-playoff-chance>strong { font-size:1rem; }
+#view .home-postseason .home-playoff-copy { min-width:0; flex:1; }
+.postseason-rounds>button:focus-visible,.postseason-game:focus-visible,.postseason-field>button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+@media(min-width:650px) { .postseason-games { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.postseason-head { gap:12px; }
+.postseason-head>div { min-width:0; }
+.postseason-head h1 { overflow-wrap:anywhere; }
+.postseason-head>.race-refresh { flex:none; }

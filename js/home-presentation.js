@@ -25,14 +25,14 @@ export function homeSectionLinks() {
 }
 
 /** Current stories lead a fuller edition with league awards and rotating history. */
-export function homeBroadcastDeck(deck = [], { now = new Date(), coveredTrade = "" } = {}) {
+export function homeBroadcastDeck(deck = [], { now = new Date(), coveredTrade = "",week=null } = {}) {
   // Scores already own the desk above this stage. Retire old injected
   // matchup cards on refresh too, while keeping authored league stories.
   deck = deck.filter(item => item && !["myMatchup", "matchupPreview", "weekSlate"].includes(item.generator));
   const transaction=href=>{try{return new URLSearchParams(String(href||" ").split("?")[1]||"").get("tx")}catch{return null}};
   const covered=transaction(coveredTrade);
   if(covered){const filtered=deck.filter(item=>transaction(item?.href)!==covered);if(filtered.length!==deck.length)deck=filtered.filter(item=>!item.homeFeature);}
-  const daily=dailyBroadcast(now);
+  const daily=dailyBroadcast(now,{week});
   const opener = {
     key: 'home:clubhouse-opener', treatment: 'announcement', homeFeature: true,
     ...daily,dailyDate:daily.date,

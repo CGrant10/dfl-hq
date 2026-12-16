@@ -4503,3 +4503,23 @@ stop motion. No separate Medicine Wheel options were added; legacy aliases
 remain covered by the theme tests. Theme/type/name/release/build checks pass.
 Evidence: `/workspace/dfl-arcade-motion-1646/`; physical devices and assistive
 technology remain unverified.
+
+## 1.647.0 · Playoff and Championship Week
+
+Retained Medicine Wheel Light/Dark defaults, legacy aliases, Bungee headings,
+Chakra Petch reading text, existing artwork and real member/profile preferences.
+The postseason layout uses shared text/body/accent/line/surface tokens; winners
+are emphasized without introducing another palette. No new theme choice.
+
+Inspected current compiled Home/Clubhouse/Book/playoff page in Light/Dark at
+320/390px and production presentation fixtures at 320/390/430px with 200% text.
+Checked Weeks 15, 16, Championship Week 17, final results and Week 14 reset.
+Long team names remain single-line/ellipsized with full titles, numbers use
+fixed aligned tracks, round controls retain 48px height, and Refresh stays
+reachable. Future slots remain pending; no fake score or qualification percent
+fills a gap. Dark/Light source colors and selected/pressed/focus states retain
+shared theme values. Existing disclosure/motion preferences remain in force.
+
+Theme/type/name/release/build checks pass. Evidence:
+`/workspace/dfl-playoff-mode-1647/`; physical devices and assistive technology
+remain unverified.

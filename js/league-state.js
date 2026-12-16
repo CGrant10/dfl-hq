@@ -1,5 +1,6 @@
 import { db } from "./supabase.js";
 import { loadNflState } from "./sleeper.js";
+import {fantasySeasonPhase,applyFantasySeasonPhase} from './fantasy-season-phase.js';
 
 const TTL = 2 * 60 * 1000;
 let cached = null;
@@ -19,6 +20,7 @@ export function deriveLeagueState({ nfl = {}, config = {}, now = new Date() } = 
   return {
     season,
     currentWeek,
+    fantasyPhase:fantasySeasonPhase(currentWeek),
     completedWeek,
     rankingsWeek: completedWeek,
     reportWeek,
@@ -32,7 +34,7 @@ export function deriveLeagueState({ nfl = {}, config = {}, now = new Date() } = 
 }
 
 export async function loadLeagueState({ force = false, now = new Date() } = {}) {
-  if (!force && cached && Date.now() - cached.fetchedAt < TTL) return cached.value;
+  if (!force && cached && Date.now() - cached.fetchedAt < TTL) {applyFantasySeasonPhase(cached.value);return cached.value;}
   if (!force && pending) return pending;
   pending = Promise.all([
     loadNflState(force?{maxAgeMs:0}:{}).catch(() => ({ data: null, fetchedAt: 0, stale: true })),
@@ -41,6 +43,7 @@ export async function loadLeagueState({ force = false, now = new Date() } = {}) 
       .eq("id", 1).maybeSingle()).catch(() => ({ data: null })),
   ]).then(([nfl, config]) => {
     const value = deriveLeagueState({ nfl: nfl?.data || {}, config: config?.data || {}, now });
+    applyFantasySeasonPhase(value);
     cached = { value, fetchedAt: Date.now() };
     return value;
   }).finally(() => { pending = null; });

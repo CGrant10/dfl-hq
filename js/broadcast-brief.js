@@ -1,6 +1,7 @@
 import {esc} from './ui.js';
 import {teamPortrait} from './team-presentation.js';
 import {playerPortrait} from './player-presentation.js';
+import {fantasySeasonPhase} from './fantasy-season-phase.js';
 const arrow='<svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg>';
 const short=value=>String(value||'').trim();
 const art=(src,supporting=false)=>`<span class="bx-brief-art"${supporting?' data-bx-supporting':''} aria-hidden="true"><img src="${esc(src)}" alt="" decoding="async"></span>`;
@@ -10,6 +11,7 @@ export const broadcastRecordHeading=item=>recordLabels[item.storyKind]||'From th
 const factLabels={closest:'Closest winning margin',blowout:'Biggest winning margin',high:'Highest team score',low:'Lowest team score',streak:'Longest winning streak',skid:'Longest losing streak',total:'Total league points',average:'Average team score'};
 const recordUnit=kind=>['blowout','nailbiter'].includes(kind)?'point margin':kind==='streak'?'games':['high','low','heartbreak','volume'].includes(kind)?'fantasy points':'';
 export function broadcastStoryLabel(kind,item){
+ if(item.generator==='postseason')return fantasySeasonPhase(item.fantasyWeek).label;
  if(kind==='award')return item.variant==='chip'?'Chip Eater':'League champion';
  if(kind==='result')return item.kind==='golf'?'Golf score':item.temporal==='final'?'Final score':item.temporal==='upcoming'?'Upcoming matchup':'Matchup score';
  return {trade:'Completed trade',injury:'Injury report',rivalry:'Rivalry history',season:'League history',scout:item.scoutAction==='player'?'Player to watch':'Trade target',metric:item.generator==='playoffPicture'||['odds','playoffs'].includes(item.kind)?'Playoff race':item.kind==='record'?'League record':item.kind==='fact'?'League history':item.kind==='fees'?'League fees':'League update',event:'League event',news:'League news'}[kind]||'DFL update';

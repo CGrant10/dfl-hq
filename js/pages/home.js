@@ -1,4 +1,6 @@
 import {homeStudioTabs,mountHomeStudio} from '../home-studio.js';
+import {fantasySeasonPhase} from '../fantasy-season-phase.js';
+import {postseasonBroadcast} from '../postseason-model.js';
 import {replaceStableContent,updateStableContent} from '../stable-content.js';
 import {placeBreakingTradeCoverage} from '../breaking-trade.js';
 import {mountHomeRhythm} from '../home-rhythm.js';
@@ -177,7 +179,7 @@ export function homeWeeklyDigest(outlook, briefing = null, report = null, change
           <article><small>LINEUP CALL</small><span data-brief-lineup>${esc(briefing?.lineup || "Checking your starters")}</span></article>
           <article data-brief-next-move data-daily-owned${briefing?.actionUrl&&briefing.actionUrl!=='#/analyzer'?'':' hidden'}><small data-brief-action-kind>${esc(briefing?.actionLabel||'NEXT MOVE')}</small><a href="${esc(briefing?.actionUrl||'#/analyzer')}"${briefing?.actionUrl?.startsWith('https://')?' target="_blank" rel="noopener noreferrer"':''} data-brief-action>${esc(briefing?.action || "Keep the roster ready")}</a><small data-brief-checked></small></article>
         </div>
-        <a class="home-text-action" href="#/stakes"><span>Playoff race</span><svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></a>
+        <a class="home-text-action" href="#/stakes"><span>${fantasySeasonPhase(outlook?.week).playoffs?'Playoffs':'Playoff race'}</span><svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></a>
         ${report ? `<aside class="home-tuesday-receipt"><div><small>LAST WEEK · FINAL</small><strong>${esc(report.title)}</strong><span>${esc(report.highlights?.[0]?.title || "League receipts ready")} · ${esc(report.highlights?.[0]?.detail || "")}</span></div><a class="btn small" href="#/clubhouse?season=${report.season}&amp;week=${report.week}">Open &amp; share recap</a></aside>` : ""}
         ${changes.length ? `<aside class="home-signal-changes"><small>LATEST UPDATES</small>${changes.slice(0, 3).map(change => `<span class="is-${change.impact}"><strong>${esc(change.name)}</strong><em>${esc(change.detail)}</em></span>`).join("")}</aside>` : ""}
       </section>
@@ -561,7 +563,7 @@ export async function render(view) {
     if(phase?.layoutAllowed)weekFlow.update(homeEdition,{phase});
   };
   homeHighlightReel=mountHomeHighlights(view.querySelector('[data-home-highlights-slot]'),{previewLayout:'feature',getContext:()=>({...homeEdition.model,playerDirectory:homeEdition.playerDirectory}),active:()=>mine===generation&&view.isConnected&&location.hash.startsWith('#/home'),getPlayers:()=>homeEdition.model?.games.flatMap(game=>game.sides.flatMap(side=>[...side.lineup,...side.bench]))||[]});deferredStops.push(homeHighlightReel.stop);
-  deferredStops.push(mountHomeMatchupPreview(view.querySelector("[data-home-gameday-slot]"),{members:memberRows,member:myMember,standings:standings.data||[],weekly:weeklyPromise,onModel:edition=>{homeEdition=edition;studio.update(edition.model);homeHighlightReel?.updatePlayers();updateWeekFlow();refreshEdition?.();requestAnimationFrame(()=>requestAnimationFrame(startAnalysis))},active:()=>mine===generation&&view.isConnected&&location.hash.startsWith("#/home")}));
+  deferredStops.push(mountHomeMatchupPreview(view.querySelector("[data-home-gameday-slot]"),{members:memberRows,member:myMember,standings:standings.data||[],weekly:weeklyPromise,onModel:edition=>{homeEdition=edition;studio.update({...edition.model,week:Number(edition.leagueState?.season)===Number(edition.model?.season)?edition.leagueState.currentWeek:edition.model?.week});homeHighlightReel?.updatePlayers();updateWeekFlow();refreshEdition?.();requestAnimationFrame(()=>requestAnimationFrame(startAnalysis))},active:()=>mine===generation&&view.isConnected&&location.hash.startsWith("#/home")}));
   // Archive stories load independently of the live weekly model.
   lorePromise.then(got => {
     if (mine !== generation || !view.isConnected || got?.error) return;
@@ -666,7 +668,7 @@ export async function render(view) {
     injuryPanel.update();
   });
   let golfDayNow = golfDay;
-  let homeBroadcastWeek = null;
+  let homeBroadcastWeek = null,postseasonStory=null;
   const off = broadcastOff();
   const build = (day) => editorialStage(
     broadcastContext({ home: homeData, lore, golfDay: day, member: me }),
@@ -693,7 +695,8 @@ export async function render(view) {
 
   const curateEdition=deck=>{
     const moment=momentEdition.update({edition:homeEdition,report:homeCompletedReport,meSleeperId:myMember?.sleeper_user_id});
-    return homeBroadcastDeck([moment,...deck.filter(item=>item.generator!=="weeklyHeadline"&&item.generator!=="leagueMoment")].filter(Boolean),{week:homeBroadcastWeek,edition:homeEdition,coveredTrade:coveredTrade()});
+    const week=homeBroadcastWeek||homeEdition.leagueState?.currentWeek||homeEdition.model?.week,phase=fantasySeasonPhase(week);
+    return homeBroadcastDeck([postseasonStory,moment,...deck.filter(item=>item.generator!=="weeklyHeadline"&&item.generator!=="leagueMoment"&&(!phase.round||item.generator!=='playoffPicture'&&item.kind!=='odds'))].filter(Boolean),{week,edition:homeEdition,coveredTrade:coveredTrade()});
   };
   const startHomeStage = deck => {
     if (mine !== generation || !view.isConnected) return;
@@ -715,6 +718,7 @@ export async function render(view) {
   // and the currently open story instead of restarting the carousel.
   startHomeStage(fallbackDeck);
   refreshEdition=()=>{if(mine===generation&&view.isConnected)startHomeStage(build(golfDayNow))};
+  void loadLeagueState().then(state=>{if(mine!==generation||!view.isConnected)return;homeBroadcastWeek=state.currentWeek;studio.update({week:state.currentWeek});refreshEdition?.()}).catch(()=>{});
   const coverageChanged=()=>refreshEdition?.();
   window.addEventListener("dfl:home-coverage",coverageChanged);
   deferredStops.push(()=>{refreshEdition=null;window.removeEventListener("dfl:home-coverage",coverageChanged)});
@@ -729,7 +733,7 @@ export async function render(view) {
   Promise.all([analysisPromise, lorePromise, weeklyPromise, aftermathWeeklyPromise, tradeAlertsPromise, injuryPromise]).then(async ([analysis, got, weekly, aftermathWeekly, tradeAlerts, injuries]) => {
     if (mine !== generation) return;
     if (!view.isConnected) return;
-    homeBroadcastWeek=weekly?.week || null;
+    homeBroadcastWeek=analysis?.liveWeek||weekly?.week || null;
     injuryAnalysis=analysis;
     if(injuries)injuryReport=buildInjuryReport(injuries.payload,{analysis,now:injuries.checkedAt});
     injuryPanel.update();
@@ -746,7 +750,8 @@ export async function render(view) {
       const [{loadPlayoffRace,playoffStakes},{homePlayoffCard}]=await Promise.all([import('../playoff-race-data.js'),import('../playoff-race-ui.js')]);
       playoffRace=await loadPlayoffRace(analysis,{weekly});
       if(mine!==generation||!view.isConnected)return;
-      if(pulse){const next=playoffStakes(playoffRace,analysis,buildLeagueStakes,aheadData.fixtures);pulse.stakes=next.stakes;pulse.projections=next.projections;pulse.record=next.projections.get(String(pulse.focus.id))||null}
+      postseasonStory=postseasonBroadcast(playoffRace);refreshEdition?.();
+      if(pulse&&!playoffRace.postseason){const next=playoffStakes(playoffRace,analysis,buildLeagueStakes,aheadData.fixtures);pulse.stakes=next.stakes;pulse.projections=next.projections;pulse.record=next.projections.get(String(pulse.focus.id))||null}
       const slot=view.querySelector('[data-home-playoff-slot]');if(slot)updateStableContent(slot,()=>{slot.innerHTML=homePlayoffCard(playoffRace,myMember?.sleeper_user_id);slot.hidden=!slot.innerHTML})
       let firstRaceWake=true;
       const raceRefresh=mountLiveScoreRefresh({active:()=>mine===generation&&view.isConnected,interval:60000,refresh:async()=>{
@@ -758,9 +763,10 @@ export async function render(view) {
         const [projected,actual]=await Promise.all([loadWeeklyProjections(fresh.projectionSeason,w),loadWeeklyStats(fresh.projectionSeason,w)]);
         const freshWeek=buildClubhouseWeekly({analysis:fresh,rows:projected?.data||[],actualRows:actual?.data||[],season:fresh.projectionSeason,week:w});
         const latest=await loadPlayoffRace(fresh,{weekly:freshWeek,force:true});if(mine!==generation||!view.isConnected)return;
+        homeBroadcastWeek=latest.week;postseasonStory=postseasonBroadcast(latest);refreshEdition?.();
         if(slot)updateStableContent(slot,()=>{slot.innerHTML=homePlayoffCard(latest,myMember?.sleeper_user_id);slot.hidden=!slot.innerHTML});
       },onError:()=>{if(slot){const note=slot.querySelector('header>small');if(note)note.textContent='Refresh unavailable · last checked race'}}});raceRefresh.start();deferredStops.push(()=>raceRefresh.stop());
-    }catch(error){const slot=view.querySelector('[data-home-playoff-slot]');if(slot){slot.hidden=false;slot.innerHTML='<a class="home-playoff-unavailable" href="#/stakes">Playoff race · check the latest path</a>'}}
+    }catch(error){const slot=view.querySelector('[data-home-playoff-slot]');if(slot){slot.hidden=false;slot.innerHTML=`<a class="home-playoff-unavailable" href="#/stakes">${fantasySeasonPhase(homeBroadcastWeek).playoffs?'Playoffs · open the bracket':'Playoff race · check the latest path'}</a>`}}
     const outlook = buildHomeWeekOutlook({
       analysis, weekly, fixtures: aheadData.fixtures, stakes: pulse?.stakes,
       meSleeperId: myMember?.sleeper_user_id || null,

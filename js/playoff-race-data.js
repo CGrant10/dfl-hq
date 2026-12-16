@@ -1,5 +1,8 @@
 import {sleeper} from './sleeper.js';
 import {normalizeRace,raceRules} from './playoff-race-model.js';
+import {fantasySeasonPhase} from './fantasy-season-phase.js';
+import {buildPostseason} from './postseason-model.js';
+import {loadWeeklyRosters} from './weekly-clubhouse-data.js';
 let cache=null,pending=null,epoch=0;
 export function runRaceWorker(input,{signal,options,type}={}){
  return new Promise((resolve,reject)=>{
@@ -11,7 +14,8 @@ export function runRaceWorker(input,{signal,options,type}={}){
 }
 export async function loadPlayoffRace(analysis,{weekly=null,force=false,signal}={}){
  const leagueId=analysis?.league?.sleeper_league_id;if(!leagueId)throw Error('The current Sleeper league is unavailable.');
- const key=String(leagueId)+':'+JSON.stringify((weekly?.teams||[]).map(t=>[t.sleeper_user_id,t.projection]));
+ const requestedWeek=Number(analysis.liveWeek)||Number(weekly?.week),phase=fantasySeasonPhase(requestedWeek);
+ const key=String(leagueId)+':'+analysis.projectionSeason+':'+requestedWeek+':'+JSON.stringify((weekly?.teams||[]).map(t=>[t.sleeper_user_id,t.projection]));
  if(!force&&cache?.key===key&&Date.now()-cache.at<60000)return cache.value;
  if(!force&&pending?.key===key)return pending.promise;
  const request=++epoch;
@@ -19,6 +23,15 @@ export async function loadPlayoffRace(analysis,{weekly=null,force=false,signal}=
   const [league,rosters]=await Promise.all([sleeper.league(leagueId),sleeper.rosters(leagueId)]);
   if(!league||!Array.isArray(rosters)||Number(league.season)!==Number(analysis.projectionSeason))throw Error('Could not verify current-season Sleeper standings.');
   const rules=raceRules(league),completed=Math.min(rules.weeks,Number(league.settings?.last_scored_leg)||0),slates=[];
+  if(phase.playoffs||phase.key==='complete'){
+   const reads=await Promise.allSettled([sleeper.winnersBracket(leagueId),sleeper.losersBracket(leagueId),...Array.from({length:phase.round},(_,i)=>15+i).map(w=>loadWeeklyRosters(leagueId,w,{maxAgeMs:w===requestedWeek?(force?0:15000):600000}).then(rows=>({week:w,rows})))]);
+   if(request!==epoch)throw new DOMException('Race replaced','AbortError');
+   const input=normalizeRace({teams:analysis.teams,league,rosters}),order=[...input.teams].sort((a,b)=>(2*b.wins+b.ties)-(2*a.wins+a.ties)||b.points-a.points||a.rosterId.localeCompare(b.rosterId));
+   const teams=input.teams.map(t=>({...t,currentSeed:order.findIndex(r=>r.id===t.id)+1}));
+   const postseason=buildPostseason({week:requestedWeek,teams,winners:reads[0].status==='fulfilled'?reads[0].value:null,losers:reads[1].status==='fulfilled'?reads[1].value:null,slates:reads.slice(2).filter(r=>r.status==='fulfilled').map(r=>r.value)});
+   const race={...input,week:requestedWeek,rows:postseason.rows,berths:rules.berths,postseason,firstGames:[],checkedAt:Date.now(),leagueId:String(leagueId)};
+   cache={key,at:Date.now(),value:race};return race;
+  }
   // Bound request concurrency during early-season use; all reads are public.
   for(let week=completed+1;week<=rules.weeks;week+=4){const batch=await Promise.all(Array.from({length:Math.min(4,rules.weeks-week+1)},(_,i)=>week+i).map(async w=>({week:w,rows:await sleeper.matchups(leagueId,w).catch(()=>[])})));slates.push(...batch)}
   const input=normalizeRace({teams:analysis.teams,league,rosters,slates,weekly:Number(weekly?.week)===completed+1?weekly.teams:[]});

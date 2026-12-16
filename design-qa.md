@@ -417,3 +417,51 @@ name/release/build and source whitespace checks pass. Build remains 96 modules,
 Evidence: `/workspace/dfl-arcade-motion-1646/`. Reviews use isolated fixtures or
 block league mutations. Physical iOS/Android, assistive technology and device
 battery profiling remain unverified.
+
+## 1.647.0 · DFL playoff mode, Weeks 15–17
+
+Introduced one fantasy-calendar phase: Week 15 Round 1, Week 16 Semifinals,
+Week 17 Championship Week. Week 18 retains final results. The active Sleeper
+week sets Home's edition/Your playoffs tab, seasonal daily broadcast, bracket
+story, More label and fantasy Sportsbook slate label. Clubhouse labels follow
+the viewed current-season week; historical-season headers retain their year.
+Regular Week 14 and the next season return to the regular view.
+
+Home's playoff card and the Playoff Race route switch from qualification odds/
+regular-season simulators to the official bracket. The page keeps all teams,
+three rounds, placement games and a separate Chip Eater bowl. Names remain on
+one line with full titles, real profile preferences are preserved, and the
+selected team leads the picker. Refresh preserves the selected round and open
+sections; native disclosure motion, focus and Back memory remain available.
+
+Results come from Sleeper's winners/losers brackets. Only ancestors of the title
+final form the championship path; third-place/placement wins cannot restore an
+eliminated contender. References resolve only through validated official winner/
+loser decisions; a lead, zero score, tie or projection cannot advance a team.
+First-round byes are explicit. The title winner and the bowl's p:1 winner remain
+separate. Missing bracket data stays pending with Retry/Refresh, rather than
+reusing qualification odds. The postseason bypasses the regular-season worker;
+cache identity includes season and week so rollover cannot retain the old mode.
+
+Current data exposed a second problem: saved Week 15 regular-season pairs did
+not match Sleeper's playoff groups. Postseason week reads now reconcile games
+from the live weekly roster groups and owners. Incomplete reads fail instead of
+showing stale opponents. Old discussion threads are retained only when both the
+matchup id and roster pair still agree. The correction is read-only: no saved
+history, thread content, wagers, wallet balances or official results are edited.
+
+Validation: 2,909 tests across 343 files pass, including calendar boundaries,
+rollover/cache, byes, unverified results, standings/identity, independent title/
+bowl winners and stale-pair/thread reconciliation. Production-model/browser
+presentation sweeps pass 386 checks across Light/Dark, 320/390/430px, 100%/200%
+text and Weeks 15–18, plus a Week 14 return. Reviewed current compiled Home,
+Clubhouse, Book and playoff page in Light/Dark at 320/390px, including corrected
+opponents and shorter playoff broadcast wording. No browser errors or sampled
+horizontal overflow. Controller checks cover round selection, refreshed open
+bowl state and direct bracket-to-Clubhouse destinations.
+
+Theme/type/name/release/build/source whitespace checks pass. Build remains 96
+modules, 3 startup / 4 Home; no new image, font or polling loop. Existing minute
+refresh owns bracket updates. Evidence: `/workspace/dfl-playoff-mode-1647/`.
+Remote writes are blocked in app reviews; isolated fixtures never contact league
+services. Physical installed devices and assistive technology are unverified.

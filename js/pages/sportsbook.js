@@ -9,6 +9,7 @@ import { cancelUiMotion, cancelUiExit, exitUi } from '../ui-motion.js';
 import {disclosure,wirePageDisclosures,readPageChoice,savePageChoice} from "../page-disclosure.js";
 import { loadNflState } from "../sleeper.js";
 import { sportsbookWeekCaption, fantasyWeekGroups } from "../sportsbook-fantasy-weeks.js";
+import {fantasySeasonPhase} from '../fantasy-season-phase.js';
 import { selectFeaturedProps, groupPropPlayers } from "../sportsbook-featured-props.js";
 import { propLine } from "../sportsbook-core-props.js";
 import { loadPropIndex, loadPropGame, loadMarketOutcomes } from "../sportsbook-loading.js";
@@ -334,7 +335,7 @@ function wireMarketActivities(view,leagueWeek={}){
   selected=Math.max(0,Math.min(slates.length-1,index));
   slates.forEach((slate,i)=>slate.hidden=i!==selected);
   const slate=slates[selected],week=Number(slate?.dataset.fantasyWeek||leagueWeek.week);
-  nav.querySelector('[data-book-week-title]').textContent=week?`Week ${week}`:'Fantasy matchups';
+  const phase=fantasySeasonPhase(week);nav.querySelector('[data-book-week-title]').textContent=phase.playoffs?phase.roundLabel:week?`Week ${week}`:'Fantasy matchups';
   const market=slate?.querySelector('[data-fantasy-market] .sb-locks');
   const times=week===Number(leagueWeek.week)?(leagueWeek.games||[]).map(g=>Date.parse(g.starts_at)).filter(Number.isFinite):[];
   const dates=times.length?[new Date(Math.min(...times)),new Date(Math.max(...times))]:[];
