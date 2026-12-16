@@ -1,3 +1,4 @@
+import {sidelineSprite,createSpriteCanvas} from './arcade-sprite-frames.js';
 import {arcadeMotionScope} from './arcade-motion-scope.js';
 
 // A single, low-frame-rate owner per page. Scroll only pauses the owner; it
@@ -74,13 +75,12 @@ export function mountArcadePage(root,options={}){
    let s=slots.get(host);
    if(!s){
     const node=document.createElement('span');node.className='arcade-idle-actor';node.dataset.idleActor=spec.kind;node.setAttribute('aria-hidden','true');node.hidden=true;node.style.setProperty('--actor-width',`${spec.w}px`);node.style.setProperty('--actor-height',`${spec.h}px`);
-    const image=new Image();image.alt='';image.decoding='async';image.draggable=false;node.append(image);
-    // Use the surrounding header as the containing block. Heading ellipsis
-    // stays intact and cannot clip a neighboring decorative sprite.
+    const sprite=createSpriteCanvas(sidelineSprite(spec.kind));node.append(sprite.node);
+    // The surrounding header reserves one fixed viewport. Canvas redraws
+    // only the selected atlas cell; no text or image transforms are animated.
     const originalPosition=zone.style.position;if(getComputedStyle(zone).position==='static')zone.style.position='relative';zone.append(node);
-    s={node,host,image,frames:2,period:spec.kind==='coin'?650:460,inView:false,ready:()=>image.complete&&image.naturalWidth>0,paint:frame=>{image.style.transform=`translateX(${-frame*spec.w}px)`;},stop:()=>{image.onload=null;image.onerror=null;node.remove();zone.style.position=originalPosition;}};
-    image.onerror=()=>{node.hidden=true;};
-    image.src=spec.kind==='coin'?'assets/arcade-sin-coin.webp':`assets/arcade-idle-${spec.kind}.webp`;slots.set(host,s);
+    s={node,host,readyImage:sprite.image,frames:sprite.frames,period:sprite.period,inView:false,ready:sprite.ready,paint:sprite.paint,stop:()=>{sprite.stop();node.remove();zone.style.position=originalPosition;}};
+    slots.set(host,s);
    }
    s.node.hidden=true;
    if(route==='home'&&homePlaced)continue;
