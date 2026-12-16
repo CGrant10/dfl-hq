@@ -1,3 +1,21 @@
+# Seasonal surfaces · 1.648.0
+
+The compact Home season desk, Book archive status and trade value-period label
+use existing Medicine Wheel surface, text, border and accent tokens. Bungee and
+Chakra Petch roles remain unchanged. No palette entries, logos, broadcast art or
+score colors changed. Navigation, buttons, focus rings, short metadata and SVG
+arrows were reviewed in Light/Dark mobile. Calendar fixtures cover 320/390/430px
+and 200% text with no horizontal overflow or controls outside the card. Compiled
+current-data and inactive-season captures verify the shared direction; seasonal
+labels remain visible rather than inheriting the old hidden `.page-sub` rule.
+
+Theme audit, name/type/version checks, unit tests and build pass. Screenshots and
+checks are under `/workspace/dfl-season-lifecycle-1648/`. Future seasons use local
+fixtures; actual draft dates, final winners and future scores were not fabricated.
+No new scroll effects or continuous rendering loops were introduced.
+
+---
+
 # Cabinet finish / sideline audit · 1.632.0
 
 Reviewed actual mobile Light and Dark at 320/390px, and enlarged root text at

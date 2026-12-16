@@ -14,3 +14,13 @@ it('handles rollover and separates older slates from current games',()=>{
  const rows=['matchup:2027:1:1','matchup:2026:18:1','matchup:2026:17:1'].map(auto_key=>({auto_key}));
  expect(fantasyWeekGroups(rows,{season:2026,week:18}).map(g=>[g.week,g.period])).toEqual([[18,'current'],[1,'upcoming'],[17,'previous']]);
 });
+
+it('keeps completed fantasy markets in the archive through NFL postseason and offseason',()=>{
+ const rows=[{auto_key:'matchup:2026:17:1'},{auto_key:'matchup:2027:1:1',status:'open'}];
+ expect(fantasyWeekGroups(rows,{season:2026,week:0,seasonContext:{competitionActive:false,resultSeason:2026,decisionSeason:2027}}).map(g=>[g.season,g.period])).toEqual([[2027,'upcoming'],[2026,'previous']]);
+});
+
+it('does not relabel settled slates as early lines during preseason',()=>{
+ const rows=[{auto_key:'matchup:2026:1:1',status:'settled'},{auto_key:'matchup:2026:2:1',status:'open',closes_at:'2026-09-15T00:00:00Z'}];
+ expect(fantasyWeekGroups(rows,{season:2026,week:0,now:Date.parse('2026-08-15T00:00:00Z'),seasonContext:{competitionActive:false,decisionSeason:2026}}).map(g=>[g.week,g.period])).toEqual([[2,'upcoming'],[1,'previous']]);
+});

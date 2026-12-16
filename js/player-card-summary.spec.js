@@ -29,3 +29,9 @@ it('uses completed appearances for recent form, retaining actual zeroes and excl
  expect(playerRecentAverage({...model,state:'final'}).value).toBeCloseTo(55/3);
  expect(playerRecentAverage({week:7,recent:[{week:6,points:15,rawStats:{}}]})).toBeNull();
 });
+
+it('labels inactive player cards without fabricating Week 0 or Week 1',async()=>{
+ const {playerPeriodLabel}=await import('./player-card-summary.js');
+ expect(playerPeriodLabel({season:2027,week:0,seasonContext:{label:'Preseason'}})).toBe('2027 · Preseason');
+ expect(playerPeriodLabel({season:2026,week:17,state:'final'})).toBe('Final · Week 17');
+});

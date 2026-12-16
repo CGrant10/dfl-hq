@@ -1,3 +1,6 @@
+import {keeperSeasonChoices} from '../app-season.js';
+import {pageEntry,visitMemoryName,readViewMemory,writeViewMemory} from '../view-memory.js';
+import {loadLeagueState} from '../league-state.js';
 // =====================================================================
 // Keepers - who is keeping whom, how long they have been held, and what
 // round it costs.
@@ -29,7 +32,8 @@ import {currentTeamLabel} from '../current-team-names.js';
 let year = null;   // remembered while the app stays open
 
 export async function render(view) {
-  const [rows,members] = await Promise.all([selectAll("keepers", { order: "team", asc: true }),loadMembers().catch(()=>[])]);
+  const entry=pageEntry(view,'keepers'),memoryKey=visitMemoryName(view,'keeper-season');
+  const [rows,members,state] = await Promise.all([selectAll("keepers", { order: "team", asc: true }),loadMembers().catch(()=>[]),loadLeagueState().catch(()=>null)]);
   /* The hold length is the league's own rule, not a 3 written into this page.
      An un-migrated league has no keeper_rules table, which is not worth
      failing the board over - the default is the same three seasons. */
@@ -53,14 +57,14 @@ export async function render(view) {
       if (!e.target.closest("[data-keeper-entry]")) return;
       /* No keeper rows yet, so there is no year tab to read - the league's
          current season is what a first keeper would be recorded against. */
-      openKeeperEntry({ season: new Date().getFullYear(), onSaved: () => render(view) });
+      openKeeperEntry({ season: state?.seasonContext?.decisionSeason||state?.season||new Date().getFullYear(), onSaved: () => render(view) });
     });
     mountAdvisor(view);
     return;
   }
 
-  const years = [...new Set(rows.map((r) => r.year))].sort((a, b) => b - a);
-  if (!years.includes(year)) year = years[0];
+  const choice=keeperSeasonChoices(rows,state?.seasonContext,entry==='fresh'?null:entry==='update'?year:readViewMemory(currentMember()?.id,memoryKey)?.year);
+  const years=choice.years;year=choice.selected;
 
   view.innerHTML = `
     <header class="page-head">
@@ -103,6 +107,7 @@ export async function render(view) {
     const btn = e.target.closest("button[data-year]");
     if (!btn) return;
     year = Number(btn.dataset.year);
+    writeViewMemory(currentMember()?.id,memoryKey,{year});
     view.querySelectorAll("#year-tabs button")
         .forEach((b) => b.classList.toggle("on", Number(b.dataset.year) === year));
     paint();
@@ -334,7 +339,8 @@ async function advisorData(member) {
     2026 while 2026 is in pre_draft - and the roster being read is the last one
     played, which is exactly the keeper relationship.
   */
-  const targetSeason = league?.season ?? null;
+  const calendar=await loadLeagueState().catch(()=>null);
+  const targetSeason = calendar?.seasonContext?.decisionSeason ?? league?.season ?? null;
   const ctx = decisionContext(targetSeason);
   /* A missing keeper_rules table is the un-migrated state: no rules, which the
      engine reports as "no-rules" and the card explains. */

@@ -8,9 +8,10 @@ export function fantasySeasonPhase(value){
 }
 export function applyFantasySeasonPhase(state,root=globalThis.document){
  if(!root?.documentElement)return;
- const phase=fantasySeasonPhase(state?.currentWeek);
+ const context=state?.seasonContext,phase=fantasySeasonPhase(state?.currentWeek);
+ if(context){root.documentElement.dataset.seasonStage=context.key;root.documentElement.dataset.seasonLabel=context.label;root.documentElement.dataset.seasonYear=String((context.key==='results'?context.resultSeason:context.decisionSeason)||'');}
  root.documentElement.dataset.fantasyPhase=phase.key;
  root.documentElement.dataset.fantasyWeek=String(phase.week||'');
  const label=root.querySelector('#more a[href="#/stakes"] .qn-label');
- if(label)label.textContent=phase.playoffs?'Playoffs':phase.key==='complete'?'Season results':'Playoff Race';
+ if(label)label.textContent=context&&!context.competitionActive?(context.resultSeason?'Season results':'Playoff Race'):phase.playoffs?'Playoffs':phase.key==='complete'?'Season results':'Playoff Race';
 }

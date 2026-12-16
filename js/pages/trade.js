@@ -1,3 +1,4 @@
+import {seasonFocusMarkup} from '../season-surface.js';
 import {confirmCabinetAction} from '../cabinet-feedback.js';
 import {readPlayoffOffer} from '../trade-playoff-link.js';
 import {applyTradeOptions,tradeOptionsMarkup} from '../trade-search-options.js';
@@ -222,7 +223,7 @@ function tradeLab(team, teams, pool, shop) {
     : `All ${tierOffers.length} offers shown`;
   shop.openTiers ||= new Set();
   return `<section class="tb-board">
-    ${tradeBoardHeader(shop.mode,shop.leagueId,shop.scoutCount)}
+    ${tradeBoardHeader(shop.mode,shop.leagueId,shop.scoutCount)}${shop.seasonLabel?`<p class="season-status trade-season-context">${esc(shop.seasonLabel)}</p>`:''}
     <section class="tb-workbench-card tb-setup" aria-label="Trade targets"><div class="tb-setup-body">
         <div class="tb-team-choices">
           <label class="tb-team-select tb-identity-select"><span>Trading as</span><span class="tb-team-choice" aria-hidden="true">${teamPortrait(team)}<strong data-ui-name title="${esc(teamName(team))}">${esc(teamName(team))}</strong><i>⌄</i></span><select aria-label="Trading as" data-td-team>${teams.map(item => `<option value="${esc(item.id)}" ${String(item.id) === String(team.id) ? "selected" : ""}>${esc(teamName(item))}</option>`).join("")}</select></label>
@@ -305,6 +306,9 @@ function page(data, tradeAlerts = []) {
   if(!returning){const offer=readPlayoffOffer(params,data.teams,selectedId);if(offer){Object.assign(trade,offer,{destinations:{},editing:true});shop.mode='manual';shop.customOpen=true;}}
   const ensureProtected=()=>{const team=data.teams.find(t=>String(t.id)===String(selectedId));if(!team)return;if(shop.protectedTeamId!==String(team.id)){shop.protectedTeamId=String(team.id);setProtectedPlayers(shop,readProtectedPlayers(me?.id,data.projectionSeason,team),team)}else setProtectedPlayers(shop,shop.excludedSendIds,team)};
   ensureProtected();
+  shop.weeklyAvailable=!data.seasonContext||data.seasonContext.competitionActive;
+  shop.seasonLabel=data.seasonContext&&!data.seasonContext.competitionActive?`${data.projectionSeason} roster values · ${data.seasonContext.label}`:'';
+  if(!shop.weeklyAvailable)shop.horizon='season';
   shop.scoutBaseline=readScoutBaseline(me?.id,data.projectionSeason);
   saveDraft = () => {const watch=readTradeWatch(me?.id,data.projectionSeason,selectedId);writeTradeWatch(me?.id,data.projectionSeason,selectedId,{...watch,positions:shop.receivePositions});const snapshot=tradeDraft({selectedId,trade,shop});writeViewMemory(me?.id,draftKey,snapshot);writeViewMemory(me?.id,visitDraft,snapshot)};
 
@@ -512,6 +516,7 @@ function page(data, tradeAlerts = []) {
         shop.visibleCount = OFFER_BATCH_SIZE; shop.justRefreshed = true; shop.refreshStamp = (shop.refreshStamp || 0) + 1; draw();
       };
       const loadSchedules=async()=>{
+        if(!shop.weeklyAvailable){shop.horizon='season';shop.weekSchedules=[];shop.scheduleLoading=false;return;}
         if(shop.scheduleLoading)return;
         const request=shop.scheduleRequest=(shop.scheduleRequest||0)+1;
         shop.scheduleLoading=true;shop.scheduleError=false;
@@ -537,7 +542,7 @@ function page(data, tradeAlerts = []) {
       body.addEventListener("change", event => {
         if(event.target.matches('[data-tb-option]')){updateOptions({...shop,[event.target.dataset.tbOption]:event.target.value});return;}
         if(event.target.matches('[data-tb-receive-position]')){updateReceivePositions([...body.querySelectorAll('[data-tb-receive-position]:checked')].map(input=>input.value));return;}
-        if(event.target.matches('[data-tb-horizon]')){shop.horizon=event.target.value;if(shop.horizon==='next4'&&!shop.weekSchedules?.length)void loadSchedules();else refreshOffers();return;}
+        if(event.target.matches('[data-tb-horizon]')){shop.horizon=shop.weeklyAvailable?event.target.value:'season';if(shop.horizon==='next4'&&!shop.weekSchedules?.length)void loadSchedules();else refreshOffers();return;}
         if(event.target.matches('[data-tb-goal]')){shop.goal=event.target.value;refreshOffers();return;}
         if (event.target.matches("[data-tb-member]")) {
           shop.memberIds[Number(event.target.dataset.tbMember)] = event.target.value;
@@ -613,7 +618,7 @@ function page(data, tradeAlerts = []) {
       body.addEventListener('toggle',event=>{if(event.target.matches('.trade-watch'))watchOpen=event.target.open;},true);
       const updateOptions=options=>{
         const team=data.teams.find(t=>String(t.id)===String(selectedId));if(!team)return;
-        applyTradeOptions(shop,options,{team,pool:data.pool});if(shop.horizon!=='next4'&&(shop.scheduleLoading||shop.scheduleError)){shop.scheduleRequest=(shop.scheduleRequest||0)+1;shop.scheduleLoading=false;shop.scheduleError=false;}writeProtectedPlayers(me?.id,data.projectionSeason,team,shop.excludedSendIds);shop.visibleCount=OFFER_BATCH_SIZE;
+        applyTradeOptions(shop,options,{team,pool:data.pool});if(!shop.weeklyAvailable)shop.horizon='season';if(shop.horizon!=='next4'&&(shop.scheduleLoading||shop.scheduleError)){shop.scheduleRequest=(shop.scheduleRequest||0)+1;shop.scheduleLoading=false;shop.scheduleError=false;}writeProtectedPlayers(me?.id,data.projectionSeason,team,shop.excludedSendIds);shop.visibleCount=OFFER_BATCH_SIZE;
         if(shop.horizon==='next4'&&!shop.scheduleLoading&&shop.weekScheduleKey!==`${data.projectionSeason}:${data.liveWeek}`)void loadSchedules();else paintOffers({updateControls:true,preservePrevious:false});saveDraft?.();
       };
       body.addEventListener("click", async event => {
@@ -840,7 +845,7 @@ function page(data, tradeAlerts = []) {
           const saved=restoreTradeDraft(tradeDraft({selectedId,trade,shop}),next.teams,selectedId);
           if(!saved || next.projectionSeason!==data.projectionSeason)return;
           catalog.stop();
-          data=next;shop.intentions=intentions.context();shop.intentionsStamp=(shop.intentionsStamp||0)+1;selectedId=saved.selectedId;Object.assign(trade,saved.trade);Object.assign(shop,saved.shop);
+          data=next;shop.weeklyAvailable=!data.seasonContext||data.seasonContext.competitionActive;shop.seasonLabel=data.seasonContext&&!data.seasonContext.competitionActive?`${data.projectionSeason} roster values · ${data.seasonContext.label}`:'';if(!shop.weeklyAvailable)shop.horizon='season';shop.intentions=intentions.context();shop.intentionsStamp=(shop.intentionsStamp||0)+1;selectedId=saved.selectedId;Object.assign(trade,saved.trade);Object.assign(shop,saved.shop);if(!shop.weeklyAvailable)shop.horizon='season';
           catalog=newCatalog();shop.offerState=null;
           if(shop.horizon==='next4'&&shop.weekScheduleKey!==`${data.projectionSeason}:${data.liveWeek}`){shop.weekSchedules=[];void loadSchedules();}else draw({preserveOffers:true});
         }});
@@ -871,7 +876,7 @@ export async function render(view) {
     if (data.state !== "ready") {
       view.innerHTML = `<header class="page-head"><h1>Trade Analyzer</h1></header>
         <div class="card"><div class="card-body"><strong>No populated Sleeper rosters yet.</strong>
-        <p class="muted">Run a Sleeper sync after the draft, then come back here.</p></div></div>`;
+        ${data.seasonContext&&!data.seasonContext.competitionActive?seasonFocusMarkup(data.seasonContext):'<p class="muted">Run a Sleeper sync after the draft, then come back here.</p>'}</div></div>`;
       return;
     }
     const built = page(data, tradeAlerts);

@@ -9,14 +9,14 @@ import { teamPortrait } from './team-presentation.js';
 import { isDefensePlayer, playerScoreTemperature, thermalScore } from './score-temperature.js';
 
 /** The front page is dated at render time, rather than frozen to the mock. */
-export function homeNewspaperMasthead({ now = new Date(), founded = 2017 } = {}) {
+export function homeNewspaperMasthead({ now = new Date(), founded = 2017,seasonYear=null } = {}) {
   const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).filter(part=>part.type!=='literal').map(part=>[part.type,part.value]));
   const year=Number(parts.year),date=`${parts.year}-${parts.month}-${parts.day}`;
-  const season = year - founded + 1;
+  const season = (Number.isInteger(Number(seasonYear))&&Number(seasonYear)>=founded?Number(seasonYear):year) - founded + 1;
   const anniversary = season > 0 && season % 10 === 0;
   return `<header class="home-newspaper-masthead">
     <div class="home-newspaper-date"><time datetime="${esc(date)}">${esc(now.toLocaleDateString('en-US', { timeZone:'America/Chicago',weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' }))}</time><span data-home-edition-week hidden></span></div>
-    <div class="home-newspaper-name"><h1>The DFL Daily</h1><p class="home-newspaper-edition${anniversary ? ' is-anniversary dfl-anniversary' : ''}">${anniversary ? `<span class="dfl-anniversary__number">${season}</span> <span class="dfl-anniversary__label">SEASONS</span>` : `Season ${season} · Est. ${esc(founded)}`}</p></div>
+    <div class="home-newspaper-name"><h1>The DFL Daily</h1><p data-home-season-founded="${founded}" class="home-newspaper-edition${anniversary ? ' is-anniversary dfl-anniversary' : ''}">${anniversary ? `<span class="dfl-anniversary__number">${season}</span> <span class="dfl-anniversary__label">SEASONS</span>` : `Season ${season} · Est. ${esc(founded)}`}</p></div>
   </header>`;
 }
 
@@ -25,14 +25,14 @@ export function homeSectionLinks() {
 }
 
 /** Current stories lead a fuller edition with league awards and rotating history. */
-export function homeBroadcastDeck(deck = [], { now = new Date(), coveredTrade = "",week=null } = {}) {
+export function homeBroadcastDeck(deck = [], { now = new Date(), coveredTrade = "",week=null,seasonContext=null } = {}) {
   // Scores already own the desk above this stage. Retire old injected
   // matchup cards on refresh too, while keeping authored league stories.
   deck = deck.filter(item => item && !["myMatchup", "matchupPreview", "weekSlate"].includes(item.generator));
   const transaction=href=>{try{return new URLSearchParams(String(href||" ").split("?")[1]||"").get("tx")}catch{return null}};
   const covered=transaction(coveredTrade);
   if(covered){const filtered=deck.filter(item=>transaction(item?.href)!==covered);if(filtered.length!==deck.length)deck=filtered.filter(item=>!item.homeFeature);}
-  const daily=dailyBroadcast(now,{week});
+  const daily=dailyBroadcast(now,{week,seasonContext});
   const opener = {
     key: 'home:clubhouse-opener', treatment: 'announcement', homeFeature: true,
     ...daily,dailyDate:daily.date,

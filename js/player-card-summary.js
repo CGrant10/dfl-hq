@@ -35,3 +35,9 @@ export function playerAvailabilityMarkup(injury={}){
  const tone=/out|ir|pup|doubt|^(o|d)$/i.test(tag)?'out':/question|^q$/i.test(tag)?'questionable':'neutral';
  return `<div class="player-card-availability" data-availability="${tone}"><b>${esc(tag||'Update')}</b><span>${esc(detail)}</span>${body&&body!==availability?`<details class="player-injury-report"><summary>Injury report</summary><p>${esc(body)}</p></details>`:''}</div>`;
 }
+
+export function playerPeriodLabel(model){
+ const week=Number(model?.week),state={live:'Live',final:'Final',upcoming:'Yet to play',unknown:'Status pending'}[model?.state]||'Recorded stats';
+ if(Number.isInteger(week)&&week>=1&&week<=18)return `${state} · Week ${week}`;
+ return [model?.season?String(model.season):'',model?.seasonContext?.label||'Season stats'].filter(Boolean).join(' · ');
+}

@@ -1,3 +1,4 @@
+import {seasonFocusMarkup} from '../season-surface.js';
 import {mountAnalyzerLiveRefresh} from "../analyzer-live-refresh.js";
 import {analyzerPlayerSignal} from "../analyzer-player-form.js";
 import {disclosure,wirePageDisclosures,revealDetails} from "../page-disclosure.js";
@@ -260,7 +261,7 @@ function page(data) {
   });
   let projections=project(),stakes=buildStakes();
   return {
-    markup: `<header class="page-head ta-page-head"><div><h1>Team Analyzer</h1><p class="page-sub">${data.projectionSeason} outlook · ${data.rosterSeason} rosters · DFL scoring</p></div><a class="btn ghost small" href="#/keepers">Keepers</a></header><section class="ta-toolbar-section" aria-label="Choose a roster"><div class="ta-toolbar"><label class="ta-team-picker"><span class="sr-only">Reading team</span><span class="ta-team-identity" data-ta-identity></span><i aria-hidden="true">⌄</i><select aria-label="Reading team" data-ta-team-select>${data.teams.map(team => `<option value="${esc(team.id)}" ${team.id === selectedId ? "selected" : ""}>${esc(teamName(team))}</option>`).join("")}</select></label></div></section><section class="ta-report" data-ta-body></section>`,
+    markup: `<header class="page-head ta-page-head"><div><h1>Team Analyzer</h1><p class="page-sub">${data.projectionSeason} outlook · ${data.seasonContext&&!data.seasonContext.competitionActive?esc(data.seasonContext.label):data.rosterSeason+' rosters'} · DFL scoring</p></div><a class="btn ghost small" href="#/keepers">Keepers</a></header><section class="ta-toolbar-section" aria-label="Choose a roster"><div class="ta-toolbar"><label class="ta-team-picker"><span class="sr-only">Reading team</span><span class="ta-team-identity" data-ta-identity></span><i aria-hidden="true">⌄</i><select aria-label="Reading team" data-ta-team-select>${data.teams.map(team => `<option value="${esc(team.id)}" ${team.id === selectedId ? "selected" : ""}>${esc(teamName(team))}</option>`).join("")}</select></label></div></section><section class="ta-report" data-ta-body></section>`,
     wire(view) {
       const body = view.querySelector("[data-ta-body]");
       const draw = () => {
@@ -321,7 +322,7 @@ export async function render(view) {
     const data = await loadAnalyzerData();
     if(epoch!==renderEpoch||!view.isConnected)return;
     if (data.state !== "ready") {
-      view.innerHTML = `<header class="page-head"><h1>Team Analyzer</h1></header><div class="card"><div class="card-body"><strong>No populated Sleeper rosters yet.</strong><p class="muted">Run a Sleeper sync after the draft, then come back here.</p></div></div>`;
+      view.innerHTML = `<header class="page-head"><h1>Team Analyzer</h1></header>${data.seasonContext&&!data.seasonContext.competitionActive?seasonFocusMarkup(data.seasonContext):'<div class="state">No populated Sleeper rosters yet.</div>'}`;
       return;
     }
     const built = page(data);

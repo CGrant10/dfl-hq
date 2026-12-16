@@ -14,7 +14,9 @@ export function runRaceWorker(input,{signal,options,type}={}){
 }
 export async function loadPlayoffRace(analysis,{weekly=null,force=false,signal}={}){
  const leagueId=analysis?.league?.sleeper_league_id;if(!leagueId)throw Error('The current Sleeper league is unavailable.');
- const requestedWeek=Number(analysis.liveWeek)||Number(weekly?.week),phase=fantasySeasonPhase(requestedWeek);
+ const context=analysis.seasonContext;
+ if(context&&!context.competitionActive&&Number(context.resultSeason)!==Number(analysis.projectionSeason))throw Error('The playoff race opens with the regular season.');
+ const requestedWeek=context&&!context.competitionActive?18:Number(analysis.liveWeek)||Number(weekly?.week),phase=fantasySeasonPhase(requestedWeek);
  const key=String(leagueId)+':'+analysis.projectionSeason+':'+requestedWeek+':'+JSON.stringify((weekly?.teams||[]).map(t=>[t.sleeper_user_id,t.projection]));
  if(!force&&cache?.key===key&&Date.now()-cache.at<60000)return cache.value;
  if(!force&&pending?.key===key)return pending.promise;

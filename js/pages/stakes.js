@@ -1,3 +1,4 @@
+import {seasonFocusMarkup} from '../season-surface.js';
 import {updateStableContent} from '../stable-content.js';
 import {mountDisclosureMotion} from '../disclosure-motion.js';
 import {readPageChoice} from '../page-disclosure.js';
@@ -69,9 +70,11 @@ export async function render(view){
   const busy=view.querySelector('[data-race-refresh]');if(busy){busy.disabled=true;busy.textContent='Checking…'}
   try{
    if(force||!analysis||Date.now()-analysisLoadedAt>55000){analysis=await loadAnalyzerData({liveRefresh:true});analysisLoadedAt=Date.now()}
+   const state=await loadLeagueState({force}),season=analysis.projectionSeason,context=state?.seasonContext;
+   if(context&&!context.competitionActive&&Number(context.resultSeason)!==Number(season)){if(active())view.querySelector('.stakes-page').innerHTML='<header class="page-head"><h1>Playoff Race</h1></header>'+seasonFocusMarkup(context);return;}
    if(analysis?.state!=='ready')throw Error('Current-season rosters are not available.');
-   const state=await loadLeagueState({force}),season=analysis.projectionSeason,week=Number(state?.season)===Number(season)?Number(state.currentWeek):analysis.liveWeek;
-   const [projected,actual,members]=await Promise.all([loadWeeklyProjections(season,week),loadWeeklyStats(season,week),loadMemberDirectory()]);
+   const week=Number(state?.season)===Number(season)?Number(state.currentWeek):analysis.liveWeek;
+   const [projected,actual,members]=await Promise.all([context&&!context.competitionActive?null:loadWeeklyProjections(season,week),context&&!context.competitionActive?null:loadWeeklyStats(season,week),loadMemberDirectory()]);
    const weekly=buildClubhouseWeekly({analysis,rows:projected?.data||[],actualRows:actual?.data||[],season,week});
    currentWeekly=weekly;const next=await loadPlayoffRace(analysis,{weekly,force});if(!active())return;
    const changed=race&&(race.week!==next.week||race.complete!==next.complete||JSON.stringify(race.rules)!==JSON.stringify(next.rules)||JSON.stringify(race.rows.map(r=>[r.id,r.wins,r.losses,r.ties,r.points]))!==JSON.stringify(next.rows.map(r=>[r.id,r.wins,r.losses,r.ties,r.points])));race=next;
