@@ -1,3 +1,51 @@
+# Actual football sprite actions · 1.649.0
+
+The prior broadcast idle owner translated, rotated and scaled most illustrations.
+Those whole-image poses are replaced by four redrawn poses per illustration,
+played in four-to-six-step cycles. Quarterbacks throw, runners pump their free
+arm, defenders throw guarded punches, champions lift the trophy, Chip Eater
+flames change silhouette, rivals fist bump, record pages turn, microphones pulse
+and the championship ring catches moving glints. The original static art remains
+available while the matching pose atlas loads or if it cannot load.
+
+Small page sprites use six-frame quarterback throws, full-body running legs,
+cloth flag ripples and a drawn coin spin. The old two-cell sideline/bench controller
+was replaced with the existing shared idle scheduler for ordinary page headers.
+Trades stays free of the removed referee/mascot figure; no Clubhouse VS decoration
+returns. Canvases are decorative, non-interactive and keep their viewport fixed.
+Only source atlas cells change; no scale, rotate, translate or text layout is
+animated by these idle owners. Saved uniforms and race results are untouched.
+
+The scheduler starts once artwork is ready without a deliberate idle delay. It
+pauses for interactions, offscreen/hidden surfaces, More, dialogs, reduced motion
+and Motion Off, and releases late-load listeners and canvases on teardown. One
+small page actor and the active broadcast illustration have independent owners;
+frames run at 120–220ms intervals. Four versioned transparent WebP atlases total
+2,040,730 bytes, are shared/cached and add no API requests. Production bundle
+remains 97 modules, startup 3 / Home 4.
+
+Validation: full suite 348 files / 2,959 tests, focused final sprite/stage tests,
+build, name/type/theme/version checks. Production-controller captures exercise
+Light/Dark at 320/390/430px and 200% text; pixel hashes verify distinct drawings,
+text/viewport rectangles stay fixed, swipe cancellation/revisit, pause, More,
+reduced motion and cleanup work. Initial movement is measured from artwork
+readiness, separating asset download/decode from an idle timer. All nine broadcast
+illustration mappings and the personalized Arena idle renderer are covered.
+Read-only compiled current-data Home, Clubhouse, Trades, Book, Keepers and Profile
+checks pass in both themes without overflow or browser errors. Evidence and logs:
+`/workspace/dfl-sprite-motion-1649/`. Asset generation used the existing DFL art as
+references; the generated originals are retained in `/workspace/generated_images/`.
+
+Hosted CI initially exposed a pre-existing review-fixture error before screen
+rendering: the extracted Home renderer was not passed `fantasySeasonPhase`.
+The fixture dependency is now supplied and `node tools/render-home-review.mjs`
+generates successfully. Hosted database jobs separately failed while pulling
+Postgres containers; database schemas and migrations are outside this change.
+Local full-suite, fixture and compiled-app evidence above passed. Hosted review
+checks are not being represented as fully green.
+
+---
+
 # Season calendar · 1.648.0
 
 DFL uses one shared, cached season context across the dashboard, broadcast,

@@ -13259,6 +13259,11 @@ body dialog.dfl-player-card [data-player-card-retry] { width:max-content; min-he
 .sr-lobby-art { position:relative; }
 .sr-lobby-art>.sr-personal-idle { position:absolute; right:16px; bottom:22px; width:80px; height:88px; pointer-events:none; }
 @media (prefers-reduced-motion:reduce) { .arcade-idle-actor>img { transform:none!important; } }
+/* Actual atlas poses: a fixed canvas redraws pixels without a moving viewport. */
+.arcade-sprite-canvas[hidden]{display:none!important}
+.arcade-idle-actor>.arcade-sprite-canvas,.cabinet-idle>.arcade-sprite-canvas{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.bx-brief-art>.arcade-broadcast-frames{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;image-rendering:pixelated}
+.arcade-broadcast-frames.bx-home-art{pointer-events:none;image-rendering:pixelated}
 
 
 /* Source: css/postseason.css */

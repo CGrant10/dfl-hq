@@ -1,3 +1,21 @@
+# Drawn sprite-frame audit · 1.649.0
+
+Reviewed real frame changes in Light/Dark mobile broadcasts and page headers.
+The existing Medicine Wheel palettes, Bungee/Chakra Petch roles, copy placement,
+card composition, native controls, portraits and semantic score colors remain.
+Transparent pose atlases sit inside fixed decorative canvas viewports; no new
+panel/glow background or palette hex values are introduced. Trophy and arm poses
+stay inside the illustration cell. Screenshot review includes champion/Chip Eater,
+quarterback, flags and coin actions on ivory and dark surfaces.
+
+Production-controller checks cover 320/390/430px and enlarged text, idle readiness,
+fixed text/control bounds, reduced motion and view cleanup. Compiled current-data
+Light/Dark checks show no screen overflow or browser errors. Theme/name/type/
+release checks, focused tests, full suite and build pass. Review evidence is under
+`/workspace/dfl-sprite-motion-1649/`; no league data or notification sends were used.
+
+---
+
 # Seasonal surfaces · 1.648.0
 
 The compact Home season desk, Book archive status and trade value-period label
