@@ -36,6 +36,14 @@ checks pass in both themes without overflow or browser errors. Evidence and logs
 `/workspace/dfl-sprite-motion-1649/`. Asset generation used the existing DFL art as
 references; the generated originals are retained in `/workspace/generated_images/`.
 
+Hosted CI initially exposed a pre-existing review-fixture error before screen
+rendering: the extracted Home renderer was not passed `fantasySeasonPhase`.
+The fixture dependency is now supplied and `node tools/render-home-review.mjs`
+generates successfully. Hosted database jobs separately failed while pulling
+Postgres containers; database schemas and migrations are outside this change.
+Local full-suite, fixture and compiled-app evidence above passed. Hosted review
+checks are not being represented as fully green.
+
 ---
 
 # Season calendar · 1.648.0
