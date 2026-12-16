@@ -6,6 +6,7 @@ import {shareFact} from './fact-share.js';
 export async function mountTrivia(host,state,members){
  if(!host||!state)return;
  const{season,currentWeek:week}=state;
+ if(!Number.isInteger(Number(week))||Number(week)<1||Number(week)>17||state.seasonContext&&!state.seasonContext.competitionActive){host.innerHTML='<h2>DFL trivia</h2><p>No active weekly quiz.</p>';return;}
  const load=async()=>{
   const[pack,attempt,board,end]=await Promise.all([
    db().from('dfl_trivia_questions').select('ordinal,prompt,options').eq('season',season).eq('week',week).order('ordinal'),

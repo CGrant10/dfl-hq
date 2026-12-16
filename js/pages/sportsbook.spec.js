@@ -1,7 +1,8 @@
 import { it, expect, vi } from 'vitest';
-const { markets, outcomes, bets, perms, trends, recap, ticketWrite } = vi.hoisted(() => ({
+const { markets, outcomes, bets, perms, trends, recap, ticketWrite, seasonClock } = vi.hoisted(() => ({
   /* Flipped by the commissioner test below. */
   ticketWrite: {pending:null},
+  seasonClock:{current:{season:2026,currentWeek:4,seasonContext:{key:'regular',label:'Regular season',competitionActive:true,decisionSeason:2026}}},
   perms: { sportsbook: false },
   markets: [
     {id:1,category:'Fantasy',status:'open',title:'Team <A> vs B',auto_key:'matchup:2026:3:1'},
@@ -29,6 +30,7 @@ vi.mock('../members.js',()=>({
   loadMemberDirectory:async()=>[{id:1,display_name:'Owner A',team_name:'Team <A>',profile_image:'https://example.com/team-a.jpg',accent_color:'#22C7A9'}]
 }));
 vi.mock('../sleeper.js',()=>({loadNflState:async()=>({data:{season:'2026',week:4}}),loadPlayers:async()=>({})}));
+vi.mock('../league-state.js',()=>({loadLeagueState:async()=>seasonClock.current}));
 vi.mock('../sportsbook-ticket.js',()=>({shareTicket:vi.fn()}));
 import { render,leave } from './sportsbook.js';
 
@@ -231,4 +233,9 @@ it('keeps settled current results on the board while next-week lines are open',a
 it('deduplicates selected outcomes when their markets are already loaded',async()=>{
  bets.push({id:101,status:'open',stake:25,odds_american:-150,potential_payout:41,legs:[{outcome_id:2,market_id:1,label:'Team <A>',status:'open',odds_american:-150}]});
  try{const view=fakeView();await render(view);expect((view.innerHTML.match(/data-bet-outcome="2"/g)||[])).toHaveLength(1);expect((view.innerHTML.match(/data-bet-outcome="3"/g)||[])).toHaveLength(1);}finally{bets.length=0;}
+});
+
+it('does not call NFL postseason Week 1 a new fantasy slate or hide existing tickets',async()=>{
+ const original=seasonClock.current;seasonClock.current={season:2026,currentWeek:0,seasonContext:{key:'results',label:'Season results',competitionActive:false,decisionSeason:2027,resultSeason:2026}};
+ try{const view=fakeView();await render(view);expect(view.innerHTML).toContain('data-book-clock-week=""');expect(view.innerHTML).not.toContain('data-fantasy-period="current"');expect(view.innerHTML).toContain('data-fantasy-period="previous"');expect(view.innerHTML).toContain('Season results');expect(view.innerHTML).toContain('id="sb-tickets"');}finally{seasonClock.current=original;leave();}
 });

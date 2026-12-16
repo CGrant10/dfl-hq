@@ -44,7 +44,7 @@ async function fetchAnalyzerData({freshTrade=false,liveRefresh=false} = {}) {
   const seasons = [...new Set(allRosters.map(row => Number(row.season)).filter(Number.isFinite))].sort((a, b) => b - a);
   const rosterSeason = seasons.find(season => allRosters.filter(row => Number(row.season) === season && row.players?.length).length >= 2);
   let rosters = allRosters.filter(row => Number(row.season) === rosterSeason && row.players?.length);
-  if (!storedLeague || !rosters.length) return { state: "empty", league:storedLeague, rosterSeason };
+  if (!storedLeague || !rosters.length) return { state: "empty", league:storedLeague, rosterSeason,seasonContext:leagueState?.seasonContext||null };
 
   const [liveLeagueRes,liveUsersRes]=await Promise.allSettled([
     sleeper.league(storedLeague.sleeper_league_id),sleeper.users(storedLeague.sleeper_league_id),
@@ -66,7 +66,7 @@ async function fetchAnalyzerData({freshTrade=false,liveRefresh=false} = {}) {
   }
   if(!matchesDflStartingSlots(league.roster_positions))throw new Error('Sleeper’s starting lineup differs from the supported DFL format. Review the league settings before analyzing trades.');
   if(Number(league.total_rosters)>0&&rosters.length!==Number(league.total_rosters))throw new Error('The synced roster count does not match the current league. Refresh the Sleeper sync before analyzing trades.');
-  if(Number(rosterSeason)!==Number(league.season))throw new Error('Current-season rosters are not available. Refresh the Sleeper sync before analyzing trades.');
+  if(Number(rosterSeason)!==Number(league.season)){if(leagueState?.seasonContext&&!leagueState.seasonContext.competitionActive)return {state:'empty',league,rosterSeason,seasonContext:leagueState.seasonContext};throw new Error('Current-season rosters are not available. Refresh the Sleeper sync before analyzing trades.');}
   const currentNamesComplete=rosters.every(r=>liveUsers.some(u=>String(u.user_id)===String(r.sleeper_user_id)));
 
   const members = memberRes.data || [];
@@ -77,7 +77,8 @@ async function fetchAnalyzerData({freshTrade=false,liveRefresh=false} = {}) {
   });
   const projectionSeason = Number(league.season) || rosterSeason;
   const format = scoringFormat(league.scoring_settings);
-  const liveWeek = Number(leagueState?.season) === projectionSeason
+  const seasonContext=leagueState?.seasonContext||null;
+  const liveWeek = (!seasonContext||seasonContext.competitionActive)&&Number(leagueState?.season) === projectionSeason
     ? Math.max(0, Math.min(18, Number(leagueState?.currentWeek) || 0)) : 0;
   // Exclude the ongoing week: partial totals are not a full game sample.
   const completedWeeks = Array.from({length:Math.max(0,liveWeek-1)},(_,i)=>i+1);
@@ -164,6 +165,7 @@ async function fetchAnalyzerData({freshTrade=false,liveRefresh=false} = {}) {
     expertConsensus: {...expertRankings,players:undefined,matched:[...pool.values()].filter(p=>p.expertWeight>0).length,total:pool.size},
     backfieldStatus:backfieldRoles?.status||'Unavailable',
     liveWeek,
+    seasonContext,
     liveScoresUpdatedAt: currentWeekStats.fetchedAt || 0,
     liveScoresStale: !!currentWeekStats.stale,
   };

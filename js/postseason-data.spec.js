@@ -33,3 +33,11 @@ it('shows final results after Week 17 without treating Week 18 as another champi
  const a=analysis();a.liveWeek=18;const next=await loadPlayoffRace(a);
  expect(next.postseason.phase.key).toBe('complete');expect(scores.mock.calls.map(c=>c[1])).toEqual([15,16,17]);
 });
+
+it('keeps January NFL playoff week numbers out of the fantasy bracket',async()=>{
+ const a={...analysis(),liveWeek:0,seasonContext:{key:'results',competitionActive:false,resultSeason:2026}};
+ const race=await loadPlayoffRace(a,{weekly:{week:1,teams:[]}});expect(race.week).toBe(18);expect(race.postseason.phase.key).toBe('complete');expect(scores.mock.calls.map(c=>c[1])).toEqual([15,16,17]);
+});
+it('does not simulate an upcoming season as a fresh regular-season playoff race',async()=>{
+ await expect(loadPlayoffRace({...analysis(),liveWeek:0,seasonContext:{key:'preseason',competitionActive:false,resultSeason:null}})).rejects.toThrow('opens with the regular season');expect(api.league).not.toHaveBeenCalled();
+});

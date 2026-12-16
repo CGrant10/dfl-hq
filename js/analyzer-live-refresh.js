@@ -7,7 +7,7 @@ export function analyzerRevision(data) {
   // alone must not redraw an otherwise unchanged report.
   const expert=data.expertConsensus;
   const replacements=new Map([...data.pool.values()].flatMap(p=>(p.waiverOptions||[]).map(option=>[option.id,option])));
-  return JSON.stringify([data.projectionSeason,data.liveWeek,data.staleSources,data.liveScoresStale,
+  return JSON.stringify([data.projectionSeason,data.liveWeek,data.seasonContext?.key,data.staleSources,data.liveScoresStale,
     data.leagueFormat,expert&&[expert.status,expert.updatedAt,expert.experts,expert.matched,expert.total],
     data.teams,[...data.pool],[...replacements],data.nflSchedule?[...data.nflSchedule]:null],
     (key,value)=>key==='waiverOptions'?undefined:value);

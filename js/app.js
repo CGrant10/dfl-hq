@@ -255,6 +255,7 @@ paintName();
     void import('./member-preview.js').then(module=>module.mountMemberPreview()).catch(error=>console.warn('Profile controls unavailable',error));
     void import('./notifications.js').then(module=>module.mountNotificationBell()).catch(error=>console.warn('Notification controls unavailable',error));
     mountQuickSleeperSync();
+    void import('./season-calendar.js').then(module=>module.mountSeasonCalendar()).catch(error=>console.warn('Season calendar unavailable',error));
     void import('./breaking-trade.js').then(module=>module.mountBreakingTradeCoverage()).catch(error=>console.warn('League coverage unavailable',error));
     const readyAt=performance.now();
     void import("./performance.js").then(module=>module.startPerformanceTracking({readyAt,route:currentRoute()})).catch(()=>{});

@@ -14,6 +14,7 @@ let plans=new WeakMap();
 export function clearRosterCoachCache(){cache.clear();plans=new WeakMap();clearWaiverHistoryCache();}
 globalThis.addEventListener?.('dfl:quick-sync-complete',clearRosterCoachCache);
 export function loadRosterCoachSnapshot(leagueId,season,week){
+  if(!Number.isInteger(Number(week))||Number(week)<1||Number(week)>17)return Promise.reject(Error('Weekly roster advice is available during the fantasy season.'));
   const key=`${leagueId}:${season}:${week}`,hit=cache.get(key);if(hit&&Date.now()-hit.at<60000)return hit.value;
   const value=(async()=>{
     const results=await Promise.allSettled([sleeper.league(leagueId),sleeper.rosters(leagueId),sleeper.matchups(leagueId,week),loadPlayers({maxAgeMs:300000}),loadNflGameDay(season,week),sleeper.users(leagueId),loadWaiverHistory({leagueId,season,week}),

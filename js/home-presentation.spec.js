@@ -193,3 +193,7 @@ it('gives a banner-covered trade one placement and restores the story after dism
  const first=homeBroadcastDeck(raw);expect(homeBroadcastDeck(first,{coveredTrade:'#/trade?tx=one'}).some(item=>item.href?.includes('tx=one'))).toBe(false);
  expect(homeBroadcastDeck(raw).some(item=>item.href?.includes('tx=one'))).toBe(true);
 });
+
+it('keeps January anniversary artwork tied to the football season',()=>{
+ const html=homeNewspaperMasthead({now:new Date('2027-01-15T12:00:00Z'),seasonYear:2026});expect(html).toContain('dfl-anniversary__number">10</span>');expect(html).toContain('Friday, Jan 15, 2027');
+});

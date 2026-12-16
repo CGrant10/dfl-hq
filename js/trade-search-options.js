@@ -43,7 +43,7 @@ export function tradeOptionsMarkup(shop,pool){
    <div class="tb-settings-protected">${protectedPlayersButton(shop.excludedSendIds)}</div>
   </div>
   <details id="trade-size-options" class="tb-size-options"${(shop.sizeOpen??sizeCustom)?' open':''}><summary><strong>Size & timeframe</strong><span data-tb-size-summary>${esc(sizeSummary)}</span></summary><div class="tb-settings-fields">
-   ${select('horizon','Plan for',[['season','Season'],['next4','Next 4 weeks']])}
+   ${select('horizon','Plan for',[['season','Season'],['next4',shop.weeklyAvailable===false?'Next 4 weeks · in season':'Next 4 weeks',shop.weeklyAvailable===false]])}
    ${select('sendCount','You send',counts('send','receive'))}
    ${select('receiveCount','You get',counts('receive','send'))}
    ${select('maxPlayers','Max players',Array.from({length:9-minimum},(_,i)=>[String(i+minimum),String(i+minimum)]))}

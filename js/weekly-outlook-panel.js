@@ -102,7 +102,8 @@ async function draw(host) {
 
   const state = await loadLeagueState().catch(() => null);
   const season = Number(state?.season) || data.projectionSeason;
-  const week = Number(state?.currentWeek) || 1;
+  const week = Number(state?.currentWeek) || 0;
+  if(!week||state?.seasonContext&&!state.seasonContext.competitionActive){host.innerHTML='<section class="state"><h2>'+esc(state?.seasonContext?.label||'Season prep')+'</h2><a class="btn" href="#/trade">Trade board</a><a class="btn ghost" href="#/keepers">Keepers</a></section>';return;}
 
   const [projections, trending] = await Promise.all([
     weekly(season, week),

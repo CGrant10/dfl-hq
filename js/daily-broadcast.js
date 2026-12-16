@@ -69,8 +69,16 @@ import {dailyInkArt} from './football-ink-model.js';
 import {fantasySeasonPhase} from './fantasy-season-phase.js';
 const playoffSayings=[['Win this week.','Or shut the fuck up.'],['The bracket’s set.','Excuses don’t win.'],['One bad lineup.','Season: fucked.'],['Playoff football.','Bench the bullshit.'],['Nice fucking seed.','Now win.'],['Survive Sunday.','Talk shit Monday.'],['Cute record.','Win the fucking game.']];
 const championshipSayings=[['One more win.','Whole fucking league.'],['Championship week.','Cash the receipts.'],['You talked shit.','Now back it up.'],['The trophy’s there.','Don’t fuck it up.'],['One lineup left.','Make it count.']];
-export function dailyBroadcast(now=new Date(),{week}={}){
+const seasonalSayings={
+ offseason:[['No games. No peace.','Someone send a fucking offer.'],['The season’s over.','The group chat’s still a shitshow.'],['Offseason plans.','Same twelve bastards.']],
+ 'draft-prep':[['Your draft board.','Their next fucking mistake.'],['Keep the good ones.','Trade the bullshit.'],['Everyone has a plan.','Then the draft goes to shit.']],
+ 'draft-live':[['You’re on the clock.','Don’t fuck this up.'],['Draft night.','The receipts start here.'],['Nice fucking pick.','We’ll remember that.']],
+ preseason:[['The roster looks good.','So did last year’s bullshit.'],['Preseason confidence.','Regular-season consequences.'],['Your sleeper pick.','Already talking shit.']],
+ results:[['Season’s in the books.','The receipts live forever.'],['Someone won.','Everyone else can shut the fuck up.'],['One champion.','Eleven fucking explanations.']],
+ 'playoff-push':[['Every point counts.','Bench the fucking excuses.'],['The cut line’s close.','Get your shit together.'],['No trade deadline.','Fix the fucking roster.']],
+};
+export function dailyBroadcast(now=new Date(),{week,seasonContext}={}){
  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
- const date=`${parts.year}-${parts.month}-${parts.day}`,day=Math.floor(Date.parse(date+'T12:00:00Z')/86400000),phase=fantasySeasonPhase(week),pool=phase.championship?championshipSayings:phase.playoffs?playoffSayings:sayings,line=pool[((day%pool.length)+pool.length)%pool.length];
- return {date,art:dailyInkArt(date),headline:line[0],subtitle:line[1],kicker:phase.playoffs?`${phase.championship?'CHAMPIONSHIP WEEK':'DFL PLAYOFFS'} · W${phase.week}`:`DFL DAILY · ${new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric'}).format(now)}`};
+ const date=`${parts.year}-${parts.month}-${parts.day}`,day=Math.floor(Date.parse(date+'T12:00:00Z')/86400000),phase=fantasySeasonPhase(week),pool=seasonContext&&seasonalSayings[seasonContext.key]|| (phase.championship?championshipSayings:phase.playoffs?playoffSayings:sayings),line=pool[((day%pool.length)+pool.length)%pool.length];
+ return {date,art:dailyInkArt(date),headline:line[0],subtitle:line[1],kicker:seasonContext&&!seasonContext.competitionActive?`DFL · ${seasonContext.label.toUpperCase()}`:phase.playoffs?`${phase.championship?'CHAMPIONSHIP WEEK':'DFL PLAYOFFS'} · W${phase.week}`:`DFL DAILY · ${new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric'}).format(now)}`};
 }

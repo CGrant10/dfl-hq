@@ -7,7 +7,7 @@ import { fitDialogToViewport } from '../dialog-viewport.js';
 import {currentSportsbookNames} from '../current-team-names.js';
 import { cancelUiMotion, cancelUiExit, exitUi } from '../ui-motion.js';
 import {disclosure,wirePageDisclosures,readPageChoice,savePageChoice} from "../page-disclosure.js";
-import { loadNflState } from "../sleeper.js";
+import { loadLeagueState } from "../league-state.js";
 import { sportsbookWeekCaption, fantasyWeekGroups } from "../sportsbook-fantasy-weeks.js";
 import {fantasySeasonPhase} from '../fantasy-season-phase.js';
 import { selectFeaturedProps, groupPropPlayers } from "../sportsbook-featured-props.js";
@@ -137,10 +137,10 @@ export async function render(view){
       loadPickemBoard().catch(()=>({available:false})),
       db().rpc("sportsbook_weekly_recap",{}),
       canBook?edge().functions.invoke("sync-sportsbook-feed",{body:{action:"status"},headers:privilegedFunctionHeaders()}):Promise.resolve({data:null,error:null}),
-      loadNflState().catch(()=>null)
+      loadLeagueState().catch(()=>null)
     ]);
     const err=lr.error||br.error||or.error||btr.error;if(err)throw err;
-    wallet.balance=account.balance;ledger=lr.data||[];leaders=br.data||[];outcomes=[...new Map((or.data||[]).map(row=>[String(row.id),row])).values()];bets=btr.data||[];trends=tr.error?[]:tr.data||[];members=memberRows||[];pickem=pickemBoard;recap=recapResult.error?null:recapResult.data;feedStatus=feedResult?.data||{};leagueWeek={season:Number(nfl?.data?.season||pickemBoard?.season),week:Number(nfl?.data?.week||pickemBoard?.week)};
+    wallet.balance=account.balance;ledger=lr.data||[];leaders=br.data||[];outcomes=[...new Map((or.data||[]).map(row=>[String(row.id),row])).values()];bets=btr.data||[];trends=tr.error?[]:tr.data||[];members=memberRows||[];pickem=pickemBoard;recap=recapResult.error?null:recapResult.data;feedStatus=feedResult?.data||{};leagueWeek={seasonContext:nfl?.seasonContext,season:Number(nfl?.season||pickemBoard?.season),week:nfl?.seasonContext&&!nfl.seasonContext.competitionActive?0:Number(nfl?.currentWeek||pickemBoard?.week)};
   }catch(err){if(generation!==renderGeneration)return;if(refreshing)toast('The book could not refresh. Try again.',true);else{view.innerHTML=`<h1>DFL Sportsbook</h1><section class="state is-error" role="alert"><h2>The book could not load</h2><button class="btn" type="button" data-book-load-retry data-route-retry>Retry</button></section>`;}return}
   if(generation!==renderGeneration)return;
 
@@ -190,6 +190,7 @@ export async function render(view){
     <div class="sb-tabs" role="tablist" aria-label="Sportsbook views"><button type="button" role="tab" aria-selected="true" aria-controls="sb-markets" id="sb-tab-markets" data-sb-view="markets" data-sb-tab="markets" data-sb-product="book">Fantasy</button><button type="button" role="tab" aria-selected="false" aria-controls="sb-pickem-panel" id="sb-tab-pickem" data-sb-view="pickem" data-sb-product="pickem" tabindex="-1">Pick’em</button></div>
     <div id="sb-book-panel">
     <div id="sb-markets" role="tabpanel" aria-labelledby="sb-tab-markets">
+    ${leagueWeek.seasonContext&&!leagueWeek.seasonContext.competitionActive?`<p class="season-status sb-season-context">${esc(leagueWeek.seasonContext.label)} · Fantasy archive</p>`:''}
     ${categoryBoard(boardMarkets,byMarket,bets,canBook,outcomeMap,marketMap,members,me.id,leagueWeek)}
 
     </div>
@@ -257,7 +258,7 @@ export async function render(view){
     if(fantasyTask)return fantasyTask;
     fantasyTask=(async()=>{
       let results=new Map(),projectionFailed=false;
-      try{const {loadFantasyBookProjections}=await import('../sportsbook-fantasy-projections.js');const projected=await loadFantasyBookProjections(db(),[...marketMap.values()],{force});if(active()&&!view.querySelector('.sb-slip[open]')){for(const button of view.querySelectorAll('[data-bet-outcome]')){const outcome=outcomeMap.get(button.dataset.betOutcome),value=projected.get(String(outcome?.market_id))?.get(String(outcome?.sleeper_roster_id));if(Number.isFinite(value)&&!fantasyOutcomeResult(marketMap.get(String(outcome?.market_id)),outcome))updateBookQuote(button.querySelector('[data-book-projection]'),value.toFixed(1));}const status=view.querySelector('[data-book-updated]');if(status)status.textContent=projected.size?'Updated now':'Projections unavailable';}}catch{projectionFailed=true;const status=view.querySelector('[data-book-updated]');if(status)status.textContent='Refresh unavailable';}
+      if(!leagueWeek.seasonContext||leagueWeek.seasonContext.competitionActive){try{const {loadFantasyBookProjections}=await import('../sportsbook-fantasy-projections.js');const projected=await loadFantasyBookProjections(db(),[...marketMap.values()],{force});if(active()&&!view.querySelector('.sb-slip[open]')){for(const button of view.querySelectorAll('[data-bet-outcome]')){const outcome=outcomeMap.get(button.dataset.betOutcome),value=projected.get(String(outcome?.market_id))?.get(String(outcome?.sleeper_roster_id));if(Number.isFinite(value)&&!fantasyOutcomeResult(marketMap.get(String(outcome?.market_id)),outcome))updateBookQuote(button.querySelector('[data-book-projection]'),value.toFixed(1));}const status=view.querySelector('[data-book-updated]');if(status)status.textContent=projected.size?'Updated now':'Projections unavailable';}}catch{projectionFailed=true;const status=view.querySelector('[data-book-updated]');if(status)status.textContent='Refresh unavailable';}}else{const status=view.querySelector('[data-book-updated]');if(status)status.textContent='Archived slate';}
       try{const {loadFantasyBookResults}=await import('../sportsbook-fantasy-data.js');results=await loadFantasyBookResults(db(),[...marketMap.values()],{force});}catch{/* An unavailable feed cannot keep a claimed result. */}
       if(!active())return;
       for(const market of marketMap.values()){delete market._fantasyResult;const result=results.get(String(market.id));if(result)market._fantasyResult=result;}
@@ -326,22 +327,24 @@ export async function render(view){
 function wireMarketActivities(view,leagueWeek={}){
  const host=view.querySelector('#sb-markets');if(!host)return;
  const slates=[...host.querySelectorAll('.sb-fantasy-slate:not(.sb-early-lines)')];
- slates.sort((a,b)=>Number(a.dataset.fantasyWeek)-Number(b.dataset.fantasyWeek));
+ const inactive=!!leagueWeek.seasonContext&&!leagueWeek.seasonContext.competitionActive;
+ slates.sort((a,b)=>Number(a.dataset.fantasySeason)-Number(b.dataset.fantasySeason)||Number(a.dataset.fantasyWeek)-Number(b.dataset.fantasyWeek));
  const nav=document.createElement('div');nav.className='sb-week-nav';
- nav.innerHTML=`<button type="button" class="linkbtn" data-book-week-step="-1" aria-label="Previous week">${replayIcon('chevron-left')}</button><div><strong data-book-week-title></strong><small data-book-week-dates></small><span data-book-updated role="status">Checking projections…</span></div><button type="button" class="linkbtn" data-book-week-step="1" aria-label="Next week">${replayIcon('chevron-right')}</button>`;
+ nav.innerHTML=`<button type="button" class="linkbtn" data-book-week-step="-1" aria-label="Previous week">${replayIcon('chevron-left')}</button><div><strong data-book-week-title></strong><small data-book-week-dates></small><span data-book-updated role="status">${inactive?'Archived slate':'Checking projections…'}</span></div><button type="button" class="linkbtn" data-book-week-step="1" aria-label="Next week">${replayIcon('chevron-right')}</button>`;
  host.prepend(nav);
- let selected=Math.max(0,slates.findIndex(s=>s.dataset.fantasyPeriod==='current'));
+ const currentIndex=slates.findIndex(s=>s.dataset.fantasyPeriod==='current');
+ let selected=currentIndex>=0?currentIndex:inactive?Math.max(0,slates.length-1):0;
  const activate=index=>{
   selected=Math.max(0,Math.min(slates.length-1,index));
   slates.forEach((slate,i)=>slate.hidden=i!==selected);
   const slate=slates[selected],week=Number(slate?.dataset.fantasyWeek||leagueWeek.week);
   const phase=fantasySeasonPhase(week);nav.querySelector('[data-book-week-title]').textContent=phase.playoffs?phase.roundLabel:week?`Week ${week}`:'Fantasy matchups';
   const market=slate?.querySelector('[data-fantasy-market] .sb-locks');
-  const times=week===Number(leagueWeek.week)?(leagueWeek.games||[]).map(g=>Date.parse(g.starts_at)).filter(Number.isFinite):[];
+  const times=week>0&&week===Number(leagueWeek.week)?(leagueWeek.games||[]).map(g=>Date.parse(g.starts_at)).filter(Number.isFinite):[];
   const dates=times.length?[new Date(Math.min(...times)),new Date(Math.max(...times))]:[];
   nav.querySelector('[data-book-week-dates]').textContent=dates.length?`${dates[0].toLocaleDateString([],{month:'short',day:'numeric'})}–${dates[1].getMonth()===dates[0].getMonth()?dates[1].getDate():dates[1].toLocaleDateString([],{month:'short',day:'numeric'})} · ${leagueWeek.season}`:market?.textContent.replace(/^(?:Locks|Locked) /,'')||String(leagueWeek.season||'');
   for(const button of nav.querySelectorAll('button'))button.disabled=!slates.length||(Number(button.dataset.bookWeekStep)<0?selected<=0:selected>=slates.length-1);
-  if(view._refreshFantasy){nav.querySelector('[data-book-updated]').textContent='Checking…';void view._refreshFantasy();}
+  if(view._refreshFantasy){nav.querySelector('[data-book-updated]').textContent=inactive?'Archived slate':'Checking…';void view._refreshFantasy();}
  };
  for(const button of nav.querySelectorAll('button'))button.addEventListener('click',()=>activate(selected+Number(button.dataset.bookWeekStep)));
  activate(selected);
@@ -524,8 +527,8 @@ function fantasySlateHtml(slate,clock,byMarket,canBook,picked,held,members,membe
  const finalCount=slate.markets.filter(m=>m.status==='settled'||m.status==='void').length,lockedCount=slate.markets.length-openCount-finalCount;
  const count=[`${openCount} open`,lockedCount?`${lockedCount} locked`:null,finalCount?`${finalCount} final`:null].filter(Boolean).join(' · ');
  const body=`<div class="sb-market-grid">${cards.join('')}</div>`;
- if(upcoming)return `<details class="block sb-section sb-fantasy-slate sb-early-lines" data-fantasy-week="${slate.week}" data-fantasy-period="upcoming"><summary><h2>${heading}</h2><span>${openCount} open</span>${replayIcon('chevron-right')}</summary>${body}</details>`;
- return `<section class="block sb-section sb-fantasy-slate" data-fantasy-week="${slate.week}" data-fantasy-period="${slate.period}"><div class="sb-line-columns"><span>Fantasy matchups</span><span>Proj.</span><span>Moneyline</span></div>${body}</section>`;
+ if(upcoming)return `<details class="block sb-section sb-fantasy-slate sb-early-lines" data-fantasy-season="${slate.season}" data-fantasy-week="${slate.week}" data-fantasy-period="upcoming"><summary><h2>${heading}</h2><span>${openCount} open</span>${replayIcon('chevron-right')}</summary>${body}</details>`;
+ return `<section class="block sb-section sb-fantasy-slate" data-fantasy-season="${slate.season}" data-fantasy-week="${slate.week}" data-fantasy-period="${slate.period}"><div class="sb-line-columns"><span>Fantasy matchups</span><span>Proj.</span><span>Moneyline</span></div>${body}</section>`;
 }
 
 // Provider identifiers stay intact for routing/filtering; labels use NFL codes.

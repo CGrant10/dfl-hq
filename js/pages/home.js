@@ -8,6 +8,7 @@ import {createHomeMomentEdition} from '../home-moment-stories.js';
 import {homeDailyDeskMarkup,updateHomeDailyDesk} from '../home-daily-desk.js';
 import {mountHomeHighlights} from '../home-highlights.js';
 import {powerRankingsMarkup,powerRankingsLoading,mountPowerRankings} from '../league-power-ui.js';
+import {seasonFocusMarkup} from '../season-surface.js';
 import {homeWeekPlan,homeWeekReceipt,mountHomeWeekFlow} from '../home-week-flow.js';
 import {startSitContent,startSitSummary} from '../start-sit-ui.js';
 import {syncHomePrimaryAction} from '../home-primary-action.js';
@@ -460,7 +461,7 @@ export async function render(view) {
   */
   view.innerHTML = `<div id="home-wrap" data-home-layout="wire" data-home-edition="sports-desk" data-home-studio>
     <div class="home-alert-slot" data-home-alert-slot></div>
-    ${homeNewspaperMasthead({ founded: LEAGUE_FOUNDED })}
+    ${homeNewspaperMasthead({ founded: LEAGUE_FOUNDED,seasonYear:leagues.data?.[0]?.season })}
     <div data-home-gameday-slot data-home-personal-part="matchup"></div>
     ${homeStudioTabs()}
     <section class="home-broadcast is-loading" data-content-state="loading" aria-busy="true" aria-label="League broadcast">
@@ -526,7 +527,8 @@ export async function render(view) {
     const { loadTrendingPlayers, loadWeeklyProjections, loadWeeklyStats } = await import("../sleeper.js");
     const state = await loadLeagueState();
     const season = Number(state?.season) || analysis.projectionSeason;
-    const week = Number(state?.currentWeek) || 1;
+    const week = Number(state?.currentWeek) || 0;
+    if(!state?.seasonContext?.competitionActive||Number(state.season)!==Number(analysis.projectionSeason))return null;
     const [projections, actual, trending] = await Promise.all([
       loadWeeklyProjections(season, week), loadWeeklyStats(season, week), loadTrendingPlayers(),
     ]);
@@ -550,7 +552,7 @@ export async function render(view) {
       return {sleeper_user_id:uid,team_name:member?.team_name||member?.display_name,actual:Number(row.points),complete:row.points!=null&&Number.isFinite(Number(row.points))&&!!row.players_points,starterScores:scores.filter(([id])=>starters.has(id)).map(performance),benchScores:scores.filter(([id])=>!starters.has(id)).map(performance)};
     })};
   }).catch(err => { console.warn("Completed week report unavailable", err); return null; });
-  let homeEdition = {}, refreshEdition = null, homeCompletedReport = null, homeHighlightReel = null;
+  let seasonContext=null,homeEdition = {}, refreshEdition = null, homeCompletedReport = null, homeHighlightReel = null;
   const rhythm=mountHomeRhythm(view.querySelector("#home-wrap"));
   const momentEdition=createHomeMomentEdition({scope:String(leagues.data?.[0]?.sleeper_league_id||"dfl"),visitKey:view.dataset.routeVisitId?`${view.dataset.routeVisitId}:${myMember?.id||'league'}`:null});
   const weekFlow=mountHomeWeekFlow(view.querySelector(".home-week-desk"));
@@ -563,7 +565,7 @@ export async function render(view) {
     if(phase?.layoutAllowed)weekFlow.update(homeEdition,{phase});
   };
   homeHighlightReel=mountHomeHighlights(view.querySelector('[data-home-highlights-slot]'),{previewLayout:'feature',getContext:()=>({...homeEdition.model,playerDirectory:homeEdition.playerDirectory}),active:()=>mine===generation&&view.isConnected&&location.hash.startsWith('#/home'),getPlayers:()=>homeEdition.model?.games.flatMap(game=>game.sides.flatMap(side=>[...side.lineup,...side.bench]))||[]});deferredStops.push(homeHighlightReel.stop);
-  deferredStops.push(mountHomeMatchupPreview(view.querySelector("[data-home-gameday-slot]"),{members:memberRows,member:myMember,standings:standings.data||[],weekly:weeklyPromise,onModel:edition=>{homeEdition=edition;studio.update({...edition.model,week:Number(edition.leagueState?.season)===Number(edition.model?.season)?edition.leagueState.currentWeek:edition.model?.week});homeHighlightReel?.updatePlayers();updateWeekFlow();refreshEdition?.();requestAnimationFrame(()=>requestAnimationFrame(startAnalysis))},active:()=>mine===generation&&view.isConnected&&location.hash.startsWith("#/home")}));
+  deferredStops.push(mountHomeMatchupPreview(view.querySelector("[data-home-gameday-slot]"),{members:memberRows,member:myMember,standings:standings.data||[],weekly:weeklyPromise,onModel:edition=>{homeEdition=edition;seasonContext=edition.leagueState?.seasonContext||seasonContext;studio.update({...edition.model,seasonContext,week:Number(edition.leagueState?.season)===Number(edition.model?.season)?edition.leagueState.currentWeek:edition.model?.week});homeHighlightReel?.updatePlayers();updateWeekFlow();refreshEdition?.();requestAnimationFrame(()=>requestAnimationFrame(startAnalysis))},active:()=>mine===generation&&view.isConnected&&location.hash.startsWith("#/home")}));
   // Archive stories load independently of the live weekly model.
   lorePromise.then(got => {
     if (mine !== generation || !view.isConnected || got?.error) return;
@@ -696,7 +698,7 @@ export async function render(view) {
   const curateEdition=deck=>{
     const moment=momentEdition.update({edition:homeEdition,report:homeCompletedReport,meSleeperId:myMember?.sleeper_user_id});
     const week=homeBroadcastWeek||homeEdition.leagueState?.currentWeek||homeEdition.model?.week,phase=fantasySeasonPhase(week);
-    return homeBroadcastDeck([postseasonStory,moment,...deck.filter(item=>item.generator!=="weeklyHeadline"&&item.generator!=="leagueMoment"&&(!phase.round||item.generator!=='playoffPicture'&&item.kind!=='odds'))].filter(Boolean),{week,edition:homeEdition,coveredTrade:coveredTrade()});
+    return homeBroadcastDeck([postseasonStory,seasonContext&&!seasonContext.competitionActive?null:moment,...deck.filter(item=>item.generator!=="weeklyHeadline"&&item.generator!=="leagueMoment"&&(!seasonContext||seasonContext.competitionActive||!["nextMove","autoScout","playoffPicture"].includes(item.generator)&&item.kind!=="odds")&&(!phase.round||item.generator!=='playoffPicture'&&item.kind!=='odds'))].filter(Boolean),{week,seasonContext,edition:homeEdition,coveredTrade:coveredTrade()});
   };
   const startHomeStage = deck => {
     if (mine !== generation || !view.isConnected) return;
@@ -718,7 +720,9 @@ export async function render(view) {
   // and the currently open story instead of restarting the carousel.
   startHomeStage(fallbackDeck);
   refreshEdition=()=>{if(mine===generation&&view.isConnected)startHomeStage(build(golfDayNow))};
-  void loadLeagueState().then(state=>{if(mine!==generation||!view.isConnected)return;homeBroadcastWeek=state.currentWeek;studio.update({week:state.currentWeek});refreshEdition?.()}).catch(()=>{});
+  void loadLeagueState().then(state=>{if(mine!==generation||!view.isConnected)return;homeBroadcastWeek=state.currentWeek;seasonContext=state.seasonContext;studio.update({week:state.currentWeek,seasonContext});refreshEdition?.()}).catch(()=>{});
+  const seasonChanged=event=>{const state=event.detail;if(mine!==generation||!view.isConnected||!state?.seasonContext)return;seasonContext=state.seasonContext;homeBroadcastWeek=state.currentWeek;studio.update({week:state.currentWeek,seasonContext});refreshEdition?.()};
+  window.addEventListener('dfl:season-changed',seasonChanged);deferredStops.push(()=>window.removeEventListener('dfl:season-changed',seasonChanged));
   const coverageChanged=()=>refreshEdition?.();
   window.addEventListener("dfl:home-coverage",coverageChanged);
   deferredStops.push(()=>{refreshEdition=null;window.removeEventListener("dfl:home-coverage",coverageChanged)});
@@ -733,7 +737,7 @@ export async function render(view) {
   Promise.all([analysisPromise, lorePromise, weeklyPromise, aftermathWeeklyPromise, tradeAlertsPromise, injuryPromise]).then(async ([analysis, got, weekly, aftermathWeekly, tradeAlerts, injuries]) => {
     if (mine !== generation) return;
     if (!view.isConnected) return;
-    homeBroadcastWeek=analysis?.liveWeek||weekly?.week || null;
+    seasonContext=analysis?.seasonContext||seasonContext;homeBroadcastWeek=seasonContext?.currentWeek||analysis?.liveWeek||weekly?.week || null;
     injuryAnalysis=analysis;
     if(injuries)injuryReport=buildInjuryReport(injuries.payload,{analysis,now:injuries.checkedAt});
     injuryPanel.update();
@@ -748,26 +752,27 @@ export async function render(view) {
     let playoffRace=null;
     try{
       const [{loadPlayoffRace,playoffStakes},{homePlayoffCard}]=await Promise.all([import('../playoff-race-data.js'),import('../playoff-race-ui.js')]);
+      if(seasonContext&&!seasonContext.competitionActive&&seasonContext.key!=='results')throw new Error('No active playoff race');
       playoffRace=await loadPlayoffRace(analysis,{weekly});
       if(mine!==generation||!view.isConnected)return;
       postseasonStory=postseasonBroadcast(playoffRace);refreshEdition?.();
       if(pulse&&!playoffRace.postseason){const next=playoffStakes(playoffRace,analysis,buildLeagueStakes,aheadData.fixtures);pulse.stakes=next.stakes;pulse.projections=next.projections;pulse.record=next.projections.get(String(pulse.focus.id))||null}
       const slot=view.querySelector('[data-home-playoff-slot]');if(slot)updateStableContent(slot,()=>{slot.innerHTML=homePlayoffCard(playoffRace,myMember?.sleeper_user_id);slot.hidden=!slot.innerHTML})
       let firstRaceWake=true;
-      const raceRefresh=mountLiveScoreRefresh({active:()=>mine===generation&&view.isConnected,interval:60000,refresh:async()=>{
+      const raceRefresh=mountLiveScoreRefresh({active:()=>mine===generation&&view.isConnected,interval:seasonContext?.competitionActive?60000:300000,refresh:async()=>{
         if(firstRaceWake){firstRaceWake=false;return}
         const {loadAnalyzerData}=await import('../team-analyzer-data.js');
         const fresh=await loadAnalyzerData({liveRefresh:true});
         const {loadWeeklyProjections,loadWeeklyStats}=await import('../sleeper.js');
         const w=fresh.liveWeek||weekly?.week;
-        const [projected,actual]=await Promise.all([loadWeeklyProjections(fresh.projectionSeason,w),loadWeeklyStats(fresh.projectionSeason,w)]);
+        const [projected,actual]=w?await Promise.all([loadWeeklyProjections(fresh.projectionSeason,w),loadWeeklyStats(fresh.projectionSeason,w)]):[null,null];
         const freshWeek=buildClubhouseWeekly({analysis:fresh,rows:projected?.data||[],actualRows:actual?.data||[],season:fresh.projectionSeason,week:w});
         const latest=await loadPlayoffRace(fresh,{weekly:freshWeek,force:true});if(mine!==generation||!view.isConnected)return;
         homeBroadcastWeek=latest.week;postseasonStory=postseasonBroadcast(latest);refreshEdition?.();
         if(slot)updateStableContent(slot,()=>{slot.innerHTML=homePlayoffCard(latest,myMember?.sleeper_user_id);slot.hidden=!slot.innerHTML});
       },onError:()=>{if(slot){const note=slot.querySelector('header>small');if(note)note.textContent='Refresh unavailable · last checked race'}}});raceRefresh.start();deferredStops.push(()=>raceRefresh.stop());
-    }catch(error){const slot=view.querySelector('[data-home-playoff-slot]');if(slot){slot.hidden=false;slot.innerHTML=`<a class="home-playoff-unavailable" href="#/stakes">${fantasySeasonPhase(homeBroadcastWeek).playoffs?'Playoffs · open the bracket':'Playoff race · check the latest path'}</a>`}}
-    const outlook = buildHomeWeekOutlook({
+    }catch(error){const slot=view.querySelector('[data-home-playoff-slot]');if(slot&&(!seasonContext||seasonContext.competitionActive||seasonContext.key==='results')){slot.hidden=false;slot.innerHTML=`<a class="home-playoff-unavailable" href="#/stakes">${fantasySeasonPhase(homeBroadcastWeek).playoffs?'Playoffs · open the bracket':'Playoff race · check the latest path'}</a>`}}
+    const outlook = seasonContext&&!seasonContext.competitionActive?null:buildHomeWeekOutlook({
       analysis, weekly, fixtures: aheadData.fixtures, stakes: pulse?.stakes,
       meSleeperId: myMember?.sleeper_user_id || null,
     });
@@ -788,7 +793,7 @@ export async function render(view) {
        dashboard's "Power Ranks" and "Report" tabs were removed: they drew
        the same two views from the same two objects, one scroll apart. */
     const focusSlot=view.querySelector("[data-home-focus-slot]");
-    if(focusSlot){updateStableContent(focusSlot,()=>updateHomeDailyDesk(focusSlot,{outlook,briefing,edition:homeEdition}));const owner=focusSlot.closest('#home-wrap');syncHomePrimaryAction(owner,owner?.dataset.matchupPhase||'unknown');}
+    if(focusSlot){updateStableContent(focusSlot,()=>{if(seasonContext&&!seasonContext.competitionActive)focusSlot.innerHTML=seasonFocusMarkup(seasonContext,{compact:true});else updateHomeDailyDesk(focusSlot,{outlook,briefing,edition:homeEdition})});const owner=focusSlot.closest('#home-wrap');syncHomePrimaryAction(owner,owner?.dataset.matchupPhase||'unknown');}
     const homeRankingsSlot = view.querySelector("[data-home-rankings-slot]");
     const homeReportSlot = view.querySelector("[data-home-report-slot]");
     const homeTradeSlot = view.querySelector("[data-home-trade-slot]");
@@ -835,7 +840,7 @@ export async function render(view) {
     if (mine === generation && view.isConnected) {
       const focus = view.querySelector("[data-home-focus-slot]");
       const report = view.querySelector("[data-home-report-slot]");
-      if (focus){replaceStableContent(focus,homeWeeklyFocus(null));const owner=focus.closest('#home-wrap');syncHomePrimaryAction(owner,owner?.dataset.matchupPhase||'unknown');}
+      if (focus){replaceStableContent(focus,seasonContext&&!seasonContext.competitionActive?seasonFocusMarkup(seasonContext,{compact:true}):homeWeeklyFocus(null));const owner=focus.closest('#home-wrap');syncHomePrimaryAction(owner,owner?.dataset.matchupPhase||'unknown');}
       if (report) replaceStableContent(report,homeWeeklyDigest(null));
       const rankingSlot=view.querySelector('[data-home-rankings-slot]');
       if(rankingSlot?.querySelector('.power-edition-loading'))replaceStableContent(rankingSlot,homeRankingsCard(null));

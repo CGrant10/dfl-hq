@@ -1,3 +1,43 @@
+# Season calendar · 1.648.0
+
+DFL uses one shared, cached season context across the dashboard, broadcast,
+Clubhouse, Book, roster/weekly advice, trade filters, player cards, archive and
+keeper decisions. NFL `season_type` separates fantasy weeks from preseason and
+NFL postseason week-number resets. Week 11–14 emphasizes the playoff push;
+15/16/17 remains first round/semifinals/championship; Week 18 and January use
+verified final results. Unknown source data never creates fantasy Week 1.
+
+Home swaps inactive matchup/weekly advice for a compact season desk, changes its
+edition/tab/tool emphasis and daily league banter. Draft status comes from the
+current Sleeper draft; no date or winner is invented. Clubhouse opens an archived
+completed week outside competition. Trade settings retain their options while
+weekly horizons wait for active football. Weekly lineup/quiz requests do not run
+against Week 0/1 in the offseason. Player cards label inactive periods explicitly.
+Keeper advice and new boards use the upcoming decision year, retain older boards,
+and restore explicit Back choices. The anniversary count follows the football
+season through January. Saved trade packages, accepted lines, settlement rules,
+official-result verification, NFL live and year-round tools are preserved.
+
+Calendar requests share in-flight/cache work, retain verified facts on transient
+failure, recheck on route entry/visible return and use a five-minute visible-tab
+check. Hidden/offline tabs do no calendar polling. There are no migrations,
+league data writes, notification sends or external-service costs.
+
+Validation: 347 test files / 2,942 tests passed, with subsequent focused keeper,
+calendar and Book boundary tests passing. Typecheck, names, themes, version
+consistency and production build pass. Bundle: 97 modules; startup 3 / Home 4.
+`tools/capture-season-calendar.py` exercised 832 assertions using production Home
+controllers, model, broadcast and CSS at 320/390/430px, Light/Dark and 100/200%
+text, including every phase and return to active competition. Screenshots were
+visually reviewed. Read-only compiled current-data checks covered Home,
+Clubhouse, Trade, Book, Playoffs and Keepers in both themes without overflow or
+browser errors. Separate compiled preseason and January NFL-state fixtures cover
+inactive advice, archive defaults, disabled weekly trade horizons, Book archives,
+keeper-year defaults and archive trivia. These fixtures do not simulate live
+future league results. Evidence: `/workspace/dfl-season-lifecycle-1648/`.
+
+---
+
 # Trade workspace reading and spacing · 1.638.0
 
 The user requested a cleaner, consistent trade analyzer with better spacing and

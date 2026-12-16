@@ -18,7 +18,7 @@ import {mountScoreFreshness} from './score-freshness.js';
 
 // Home is a compact score reference. Clubhouse owns the interactive live room.
 export function mountHomeMatchupPreview(root,{members,member,active,standings=[],weekly=null,onModel=null}){
- let stopped=false,model=null,forecast=null,players={},leagueId='',leaguePromise=null,stopMotion=()=>{};
+ let inactive=false,stopped=false,model=null,forecast=null,players={},leagueId='',leaguePromise=null,stopMotion=()=>{};
  const current=()=>!stopped&&root.isConnected&&active(),owner=root.closest('#home-wrap')||root.closest('.home-personal-desk')||root;
  root.innerHTML='<section class="gameday-card" data-gameday-card><header><div><h2>Your matchup<span class="sr-only" data-gameday-week>Checking your matchup</span></h2><span class="home-game-phase" data-home-game-phase>Loading scores</span></div></header><div data-gameday-content aria-busy="true"><div class="gameday-loading home-matchup-loading" aria-hidden="true"><span></span><span></span></div></div><p class="sr-only" data-gameday-freshness role="status"></p><p class="home-matchup-recovery" data-gameday-recovery role="status" hidden><span data-gameday-recovery-message></span><button type="button" class="linkbtn" data-gameday-retry>Retry</button></p></section>';
  const card=root.querySelector('[data-gameday-card]'),content=root.querySelector('[data-gameday-content]'),status=root.querySelector('[data-gameday-freshness]'),recovery=root.querySelector('[data-gameday-recovery]'),retry=root.querySelector('[data-gameday-retry]');
@@ -37,8 +37,13 @@ export function mountHomeMatchupPreview(root,{members,member,active,standings=[]
  const refresh=async(force=false)=>{
   if(!current())return;retry.disabled=true;if(force||!model)freshness.update({state:'checking'});
   try{
+   const state=await loadLeagueState({force}).catch(()=>null);
+   if(!current())return;
+   inactive=!!state?.seasonContext&&!state.seasonContext.competitionActive;
+   root.hidden=inactive;
+   if(inactive){model=null;onModel?.({model:null,leagueState:state});return true;}
    const index=await loadClubhouseIndex({force});if(!index[0])throw Error('No synced week');
-   const stored=await loadClubhouseWeek(index[0].season,index[0].week,{force}),state=await loadLeagueState({force}).catch(()=>null);
+   const stored=await loadClubhouseWeek(index[0].season,index[0].week,{force});
    const advanced=Number(state?.season)===Number(stored.season)&&stored.week<state.currentWeek,week={...stored,completed:stored.completed||advanced},openingWeek=gameDayOpeningWeek(week,state);
    if(leagueId!==week.leagueId){leagueId=week.leagueId;leaguePromise=sleeper.league(leagueId)}
    const results=await Promise.allSettled([loadWeeklyRosters(week.leagueId,week.week,{maxAgeMs:force?0:model?.live?15000:60000}),loadPlayers({maxAgeMs:300000}),loadNflGameDay(week.season,week.week,{force}),leaguePromise,loadLore({force}),advanced?loadLatestLeagueResults(week.leagueId,week.season,state.currentWeek,{force}):null,openingWeek!==Number(week.week)?loadNflGameDay(week.season,openingWeek,{force}):null,week.completed?[]:(week.liveRosters||sleeper.rosters(week.leagueId))]);
@@ -55,7 +60,7 @@ export function mountHomeMatchupPreview(root,{members,member,active,standings=[]
   }catch{if(current()){freshness.update({state:navigator.onLine===false?'offline':'error'});recovery.hidden=false;root.querySelector('[data-gameday-recovery-message]').textContent=model?'Refresh unavailable. Showing the last checked scores.':'Your matchup couldn’t load. Try again.';content.removeAttribute('aria-busy');if(!model)content.innerHTML=''}return false}
   finally{if(current())retry.disabled=false}
  };
- const loop=mountLiveScoreRefresh({refresh,active:current,interval:()=>model?.live?20000:60000,onOffline:()=>{freshness.update({state:'offline'});recovery.hidden=false;root.querySelector('[data-gameday-recovery-message]').textContent=model?'Offline. Showing the last checked scores.':'Offline. Reconnect to load your matchup.'}});
+ const loop=mountLiveScoreRefresh({refresh,active:current,interval:()=>inactive?300000:model?.live?20000:60000,onOffline:()=>{freshness.update({state:'offline'});recovery.hidden=false;root.querySelector('[data-gameday-recovery-message]').textContent=model?'Offline. Showing the last checked scores.':'Offline. Reconnect to load your matchup.'}});
  const retryClick=()=>void loop.request(true);retry.addEventListener('click',retryClick);loop.start();
  return()=>{stopped=true;loop.stop();freshness.stop();stopMotion();retry.removeEventListener('click',retryClick)};
 }

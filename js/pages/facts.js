@@ -43,7 +43,7 @@ export async function render(view) {
   if(factId&&!selected){view.innerHTML='<header class="page-head"><h1>The archive</h1></header><section class="state" role="status">This archive story is no longer available. <a class="linkbtn" href="#/facts">Open DFL Lore →</a></section>';return;}
   const today = selected || factOfTheDay(lore);
   const params = new URLSearchParams(location.hash.split('?')[1] || '');
-  const requestedWeek = Number(params.get('week')), currentWeek = Number(leagueState?.currentWeek) || 1;
+  const requestedWeek = Number(params.get('week')), currentWeek = Number(leagueState?.currentWeek) || Number(leagueState?.reportWeek) || Math.max(1,...(lore.matchups||[]).map(m=>Number(m.week)).filter(w=>Number.isInteger(w)&&w>=1&&w<=18));
   const selectedWeek = Number.isInteger(requestedWeek) && requestedWeek >= 1 && requestedWeek <= 18 ? requestedWeek : currentWeek;
   const historyWeek = historyForWeek({ lore, week: selectedWeek, members, historicalName: namer(lore) });
 
@@ -56,7 +56,7 @@ export async function render(view) {
 
   view.innerHTML = `
     <header class="page-head"><div><h1>${selected?"The archive":"DFL Lore"}</h1>${selected?"":"<p>Know the records. Remember the rivalries. Test your league knowledge.</p>"}</div></header>
-    <details class="card trivia-hub"><summary>DFL trivia · Week ${leagueState?.currentWeek || 1} <span>Take the five-question challenge</span></summary><div data-trivia-host role="region" aria-label="Weekly DFL trivia"><p role="status">Open the challenge to load this week’s quiz.</p></div></details>
+    <details class="card trivia-hub"><summary>DFL trivia · ${leagueState?.seasonContext&&!leagueState.seasonContext.competitionActive?esc(leagueState.seasonContext.label):leagueState?.currentWeek?'Week '+esc(leagueState.currentWeek):'League challenge'} <span>Take the five-question challenge</span></summary><div data-trivia-host role="region" aria-label="Weekly DFL trivia"><p role="status">Open the challenge to load this week’s quiz.</p></div></details>
 
     <section ${selected?'data-route-focus tabindex="-1"':''} class="factcard${selected?' has-archive-art':' dfl-mark'}" data-fact>${selected?`<img class="fact-archive-art" data-archive-key="${esc(selected.id)}" src="assets/broadcast-${selected.kind==='title'?'champion':selected.kind==='low'?'chip':['streak','nailbiter'].includes(selected.kind)?'rivalry':'record'}-ink.webp" alt="">`:''}
       <span class="fact-kicker">
@@ -78,7 +78,7 @@ export async function render(view) {
     ${selected?"":'<p class="muted tiny fact-note">A new piece of league history every day — the same one for everybody.</p>'}
 
     <section class="card" id="league-week-archive" aria-labelledby="league-week-title">
-      <h2 class="section-title" id="league-week-title" tabindex="-1">This week in DFL history</h2>
+      <h2 class="section-title" id="league-week-title" tabindex="-1">${leagueState?.seasonContext&&!leagueState.seasonContext.competitionActive?'From the league archive':'This week in DFL history'}</h2>
       <div class="lore-tools"><label for="history-week">Historical week<select id="history-week">${Array.from({length:18},(_,i)=>i+1).map(week=>`<option value="${week}" ${week===selectedWeek?'selected':''}>Week ${week}</option>`).join('')}</select></label><a class="btn ghost small" href="#/clubhouse?archive=1&amp;tab=recap">Season-specific recaps →</a></div>
       <p class="muted">${historyWeek ? `${historyWeek.games} recorded games across ${historyWeek.seasons} seasons · Week ${historyWeek.week}` : `No finished scores saved for Week ${selectedWeek} yet.`}</p>
       ${historyWeek ? `<section class="history-week-grid">
