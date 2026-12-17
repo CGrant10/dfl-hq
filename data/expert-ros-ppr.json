@@ -7,7 +7,7 @@
   "season": 2026,
   "experts": 3,
   "updatedAt": 1797452570000,
-  "fetchedAt": 1797467901668,
+  "fetchedAt": 1797532933577,
   "players": [
     {
       "sourceId": 22968,
@@ -3742,7 +3742,7 @@
       "sourceId": 24173,
       "name": "Pierre Strong Jr.",
       "position": "RB",
-      "team": "FA",
+      "team": "PIT",
       "rank": 395,
       "positionRank": 102,
       "minRank": 367,
