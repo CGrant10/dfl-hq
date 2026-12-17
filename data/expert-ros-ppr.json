@@ -6,8 +6,8 @@
   "scoring": "ppr",
   "season": 2026,
   "experts": 3,
-  "updatedAt": 1797452570000,
-  "fetchedAt": 1797532933577,
+  "updatedAt": 1797536992000,
+  "fetchedAt": 1797546808321,
   "players": [
     {
       "sourceId": 22968,
@@ -153,11 +153,22 @@
       "stdDev": 1.7
     },
     {
+      "sourceId": 26009,
+      "name": "Carnell Tate",
+      "position": "WR",
+      "team": "TEN",
+      "rank": 14,
+      "positionRank": 8,
+      "minRank": 13,
+      "maxRank": 20,
+      "stdDev": 2.87
+    },
+    {
       "sourceId": 19217,
       "name": "Jonathan Taylor",
       "position": "RB",
       "team": "IND",
-      "rank": 14,
+      "rank": 15,
       "positionRank": 7,
       "minRank": 15,
       "maxRank": 19,
@@ -168,22 +179,11 @@
       "name": "Drake London",
       "position": "WR",
       "team": "ATL",
-      "rank": 15,
-      "positionRank": 8,
+      "rank": 16,
+      "positionRank": 9,
       "minRank": 13,
       "maxRank": 22,
       "stdDev": 3.86
-    },
-    {
-      "sourceId": 22916,
-      "name": "Zay Flowers",
-      "position": "WR",
-      "team": "BAL",
-      "rank": 16,
-      "positionRank": 9,
-      "minRank": 17,
-      "maxRank": 20,
-      "stdDev": 1.41
     },
     {
       "sourceId": 18705,
@@ -197,11 +197,22 @@
       "stdDev": 6.38
     },
     {
+      "sourceId": 22916,
+      "name": "Zay Flowers",
+      "position": "WR",
+      "team": "BAL",
+      "rank": 18,
+      "positionRank": 10,
+      "minRank": 17,
+      "maxRank": 26,
+      "stdDev": 4.24
+    },
+    {
       "sourceId": 23152,
       "name": "Zach Charbonnet",
       "position": "RB",
       "team": "SEA",
-      "rank": 18,
+      "rank": 19,
       "positionRank": 9,
       "minRank": 18,
       "maxRank": 23,
@@ -212,22 +223,11 @@
       "name": "Chris Olave",
       "position": "WR",
       "team": "NO",
-      "rank": 19,
-      "positionRank": 10,
-      "minRank": 12,
-      "maxRank": 31,
-      "stdDev": 8.04
-    },
-    {
-      "sourceId": 26009,
-      "name": "Carnell Tate",
-      "position": "WR",
-      "team": "TEN",
       "rank": 20,
       "positionRank": 11,
-      "minRank": 16,
+      "minRank": 12,
       "maxRank": 31,
-      "stdDev": 6.34
+      "stdDev": 8.96
     },
     {
       "sourceId": 19211,
@@ -236,9 +236,9 @@
       "team": "CIN",
       "rank": 21,
       "positionRank": 12,
-      "minRank": 13,
+      "minRank": 16,
       "maxRank": 29,
-      "stdDev": 7.54
+      "stdDev": 6.13
     },
     {
       "sourceId": 17298,
@@ -252,26 +252,26 @@
       "stdDev": 0.0
     },
     {
-      "sourceId": 25409,
-      "name": "Malik Nabers",
-      "position": "WR",
-      "team": "NYG",
-      "rank": 23,
-      "positionRank": 13,
-      "minRank": 16,
-      "maxRank": 36,
-      "stdDev": 8.16
-    },
-    {
       "sourceId": 22739,
       "name": "Javonte Williams",
       "position": "RB",
       "team": "DAL",
-      "rank": 24,
+      "rank": 23,
       "positionRank": 10,
       "minRank": 18,
       "maxRank": 41,
       "stdDev": 10.61
+    },
+    {
+      "sourceId": 25409,
+      "name": "Malik Nabers",
+      "position": "WR",
+      "team": "NYG",
+      "rank": 24,
+      "positionRank": 13,
+      "minRank": 20,
+      "maxRank": 36,
+      "stdDev": 6.6
     },
     {
       "sourceId": 19196,
@@ -468,8 +468,8 @@
       "rank": 42,
       "positionRank": 22,
       "minRank": 34,
-      "maxRank": 58,
-      "stdDev": 9.84
+      "maxRank": 60,
+      "stdDev": 10.71
     },
     {
       "sourceId": 12119,
@@ -578,8 +578,8 @@
       "rank": 52,
       "positionRank": 27,
       "minRank": 48,
-      "maxRank": 60,
-      "stdDev": 4.92
+      "maxRank": 61,
+      "stdDev": 5.35
     },
     {
       "sourceId": 25395,
@@ -633,26 +633,15 @@
       "rank": 57,
       "positionRank": 29,
       "minRank": 53,
-      "maxRank": 68,
-      "stdDev": 6.13
-    },
-    {
-      "sourceId": 23113,
-      "name": "Rashee Rice",
-      "position": "WR",
-      "team": "KC",
-      "rank": 58,
-      "positionRank": 30,
-      "minRank": 61,
-      "maxRank": 64,
-      "stdDev": 1.41
+      "maxRank": 71,
+      "stdDev": 7.41
     },
     {
       "sourceId": 16413,
       "name": "Patrick Mahomes II",
       "position": "QB",
       "team": "KC",
-      "rank": 59,
+      "rank": 58,
       "positionRank": 6,
       "minRank": 54,
       "maxRank": 70,
@@ -663,11 +652,22 @@
       "name": "Rhamondre Stevenson",
       "position": "RB",
       "team": "NE",
-      "rank": 60,
+      "rank": 59,
       "positionRank": 21,
       "minRank": 51,
       "maxRank": 69,
       "stdDev": 7.48
+    },
+    {
+      "sourceId": 23113,
+      "name": "Rashee Rice",
+      "position": "WR",
+      "team": "KC",
+      "rank": 60,
+      "positionRank": 30,
+      "minRank": 61,
+      "maxRank": 64,
+      "stdDev": 1.41
     },
     {
       "sourceId": 15514,
@@ -692,12 +692,23 @@
       "stdDev": 8.18
     },
     {
+      "sourceId": 26403,
+      "name": "Jalen Coker",
+      "position": "WR",
+      "team": "CAR",
+      "rank": 63,
+      "positionRank": 31,
+      "minRank": 58,
+      "maxRank": 67,
+      "stdDev": 4.24
+    },
+    {
       "sourceId": 18244,
       "name": "Deebo Samuel Sr.",
       "position": "WR",
       "team": "SF",
-      "rank": 63,
-      "positionRank": 31,
+      "rank": 64,
+      "positionRank": 32,
       "minRank": 61,
       "maxRank": 67,
       "stdDev": 2.49
@@ -707,44 +718,33 @@
       "name": "Trevor Lawrence",
       "position": "QB",
       "team": "JAC",
-      "rank": 64,
+      "rank": 65,
       "positionRank": 8,
       "minRank": 59,
       "maxRank": 74,
       "stdDev": 6.34
     },
     {
-      "sourceId": 23062,
-      "name": "Emeka Egbuka",
-      "position": "WR",
-      "team": "TB",
-      "rank": 65,
-      "positionRank": 32,
-      "minRank": 64,
-      "maxRank": 72,
-      "stdDev": 3.56
-    },
-    {
-      "sourceId": 26403,
-      "name": "Jalen Coker",
-      "position": "WR",
-      "team": "CAR",
-      "rank": 66,
-      "positionRank": 33,
-      "minRank": 65,
-      "maxRank": 67,
-      "stdDev": 0.94
-    },
-    {
       "sourceId": 27211,
       "name": "Pat Bryant",
       "position": "WR",
       "team": "DEN",
-      "rank": 67,
-      "positionRank": 34,
+      "rank": 66,
+      "positionRank": 33,
       "minRank": 49,
       "maxRank": 82,
       "stdDev": 13.47
+    },
+    {
+      "sourceId": 23062,
+      "name": "Emeka Egbuka",
+      "position": "WR",
+      "team": "TB",
+      "rank": 67,
+      "positionRank": 34,
+      "minRank": 65,
+      "maxRank": 72,
+      "stdDev": 3.3
     },
     {
       "sourceId": 23748,
@@ -799,7 +799,7 @@
       "positionRank": 36,
       "minRank": 68,
       "maxRank": 82,
-      "stdDev": 6.02
+      "stdDev": 5.89
     },
     {
       "sourceId": 18219,
@@ -830,9 +830,9 @@
       "team": "DEN",
       "rank": 75,
       "positionRank": 39,
-      "minRank": 72,
+      "minRank": 68,
       "maxRank": 81,
-      "stdDev": 3.68
+      "stdDev": 5.44
     },
     {
       "sourceId": 23071,
@@ -868,15 +868,15 @@
       "stdDev": 3.56
     },
     {
-      "sourceId": 28135,
-      "name": "Caleb Douglas",
+      "sourceId": 26035,
+      "name": "Jordyn Tyson",
       "position": "WR",
-      "team": "MIA",
+      "team": "NO",
       "rank": 79,
       "positionRank": 42,
-      "minRank": 71,
-      "maxRank": 102,
-      "stdDev": 13.59
+      "minRank": 76,
+      "maxRank": 93,
+      "stdDev": 8.01
     },
     {
       "sourceId": 25984,
@@ -890,26 +890,26 @@
       "stdDev": 20.5
     },
     {
-      "sourceId": 26035,
-      "name": "Jordyn Tyson",
-      "position": "WR",
-      "team": "NO",
-      "rank": 81,
-      "positionRank": 43,
-      "minRank": 76,
-      "maxRank": 93,
-      "stdDev": 8.01
-    },
-    {
       "sourceId": 27050,
       "name": "Harold Fannin Jr.",
       "position": "TE",
       "team": "CLE",
-      "rank": 82,
+      "rank": 81,
       "positionRank": 5,
       "minRank": 73,
       "maxRank": 88,
       "stdDev": 7.07
+    },
+    {
+      "sourceId": 28135,
+      "name": "Caleb Douglas",
+      "position": "WR",
+      "team": "MIA",
+      "rank": 82,
+      "positionRank": 43,
+      "minRank": 71,
+      "maxRank": 103,
+      "stdDev": 14.06
     },
     {
       "sourceId": 28130,
@@ -919,8 +919,8 @@
       "rank": 83,
       "positionRank": 44,
       "minRank": 71,
-      "maxRank": 103,
-      "stdDev": 13.06
+      "maxRank": 102,
+      "stdDev": 12.66
     },
     {
       "sourceId": 27994,
@@ -929,8 +929,19 @@
       "team": "NYG",
       "rank": 84,
       "positionRank": 45,
-      "minRank": 83,
+      "minRank": 81,
       "maxRank": 91,
+      "stdDev": 4.32
+    },
+    {
+      "sourceId": 18290,
+      "name": "T.J. Hockenson",
+      "position": "TE",
+      "team": "MIN",
+      "rank": 85,
+      "positionRank": 6,
+      "minRank": 86,
+      "maxRank": 94,
       "stdDev": 3.77
     },
     {
@@ -938,44 +949,33 @@
       "name": "Jordan Addison",
       "position": "WR",
       "team": "MIN",
-      "rank": 85,
-      "positionRank": 46,
-      "minRank": 81,
-      "maxRank": 93,
-      "stdDev": 5.25
-    },
-    {
-      "sourceId": 18290,
-      "name": "T.J. Hockenson",
-      "position": "TE",
-      "team": "MIN",
       "rank": 86,
-      "positionRank": 6,
-      "minRank": 86,
-      "maxRank": 94,
-      "stdDev": 3.77
-    },
-    {
-      "sourceId": 24357,
-      "name": "Adonai Mitchell",
-      "position": "WR",
-      "team": "NYJ",
-      "rank": 87,
-      "positionRank": 47,
-      "minRank": 81,
-      "maxRank": 103,
-      "stdDev": 9.03
+      "positionRank": 46,
+      "minRank": 83,
+      "maxRank": 93,
+      "stdDev": 4.32
     },
     {
       "sourceId": 25332,
       "name": "Xavier Hutchinson",
       "position": "WR",
       "team": "HOU",
+      "rank": 87,
+      "positionRank": 47,
+      "minRank": 84,
+      "maxRank": 97,
+      "stdDev": 5.56
+    },
+    {
+      "sourceId": 24357,
+      "name": "Adonai Mitchell",
+      "position": "WR",
+      "team": "NYJ",
       "rank": 88,
       "positionRank": 48,
-      "minRank": 84,
-      "maxRank": 99,
-      "stdDev": 6.48
+      "minRank": 81,
+      "maxRank": 103,
+      "stdDev": 9.03
     },
     {
       "sourceId": 28127,
@@ -1297,48 +1297,48 @@
       "stdDev": 8.73
     },
     {
-      "sourceId": 25337,
-      "name": "Tre Tucker",
-      "position": "WR",
-      "team": "LV",
-      "rank": 118,
-      "positionRank": 54,
-      "minRank": 99,
-      "maxRank": 142,
-      "stdDev": 18.01
-    },
-    {
       "sourceId": 23064,
       "name": "Marvin Harrison Jr.",
       "position": "WR",
       "team": "HOU",
-      "rank": 119,
-      "positionRank": 55,
-      "minRank": 97,
+      "rank": 118,
+      "positionRank": 54,
+      "minRank": 93,
       "maxRank": 140,
-      "stdDev": 17.91
+      "stdDev": 19.7
     },
     {
-      "sourceId": 20164,
-      "name": "Kyle Pitts Sr.",
-      "position": "TE",
-      "team": "ATL",
-      "rank": 120,
-      "positionRank": 13,
-      "minRank": 118,
-      "maxRank": 123,
-      "stdDev": 2.05
+      "sourceId": 25337,
+      "name": "Tre Tucker",
+      "position": "WR",
+      "team": "LV",
+      "rank": 119,
+      "positionRank": 55,
+      "minRank": 99,
+      "maxRank": 142,
+      "stdDev": 18.01
     },
     {
       "sourceId": 26398,
       "name": "Ryan Flournoy",
       "position": "WR",
       "team": "DAL",
-      "rank": 121,
+      "rank": 120,
       "positionRank": 56,
       "minRank": 102,
       "maxRank": 141,
       "stdDev": 16.06
+    },
+    {
+      "sourceId": 20164,
+      "name": "Kyle Pitts Sr.",
+      "position": "TE",
+      "team": "ATL",
+      "rank": 121,
+      "positionRank": 13,
+      "minRank": 118,
+      "maxRank": 123,
+      "stdDev": 2.05
     },
     {
       "sourceId": 27316,
@@ -1590,8 +1590,8 @@
       "rank": 144,
       "positionRank": 61,
       "minRank": 78,
-      "maxRank": 93,
-      "stdDev": 7.5
+      "maxRank": 99,
+      "stdDev": 10.5
     },
     {
       "sourceId": 18635,
@@ -1682,33 +1682,33 @@
       "stdDev": 10.27
     },
     {
-      "sourceId": 16489,
-      "name": "Mack Hollins",
-      "position": "WR",
-      "team": "NE",
-      "rank": 153,
-      "positionRank": 64,
-      "minRank": 133,
-      "maxRank": 182,
-      "stdDev": 21.64
-    },
-    {
       "sourceId": 23081,
       "name": "Spencer Rattler",
       "position": "QB",
       "team": "NO",
-      "rank": 154,
+      "rank": 153,
       "positionRank": 26,
       "minRank": 139,
       "maxRank": 179,
       "stdDev": 16.57
     },
     {
+      "sourceId": 16489,
+      "name": "Mack Hollins",
+      "position": "WR",
+      "team": "NE",
+      "rank": 154,
+      "positionRank": 64,
+      "minRank": 133,
+      "maxRank": 182,
+      "stdDev": 21.64
+    },
+    {
       "sourceId": 17253,
       "name": "Courtland Sutton",
       "position": "WR",
       "team": "DEN",
-      "rank": 155,
+      "rank": 156,
       "positionRank": 65,
       "minRank": 132,
       "maxRank": 208,
@@ -2276,59 +2276,59 @@
       "stdDev": 17.68
     },
     {
-      "sourceId": 24687,
-      "name": "Rashid Shaheed",
-      "position": "WR",
-      "team": "SEA",
-      "rank": 230,
-      "positionRank": 87,
-      "minRank": 225,
-      "maxRank": 241,
-      "stdDev": 6.6
-    },
-    {
-      "sourceId": 23000,
-      "name": "Brian Thomas Jr.",
-      "position": "WR",
-      "team": "JAC",
-      "rank": 231,
-      "positionRank": 88,
-      "minRank": 202,
-      "maxRank": 251,
-      "stdDev": 22.02
-    },
-    {
       "sourceId": 27446,
       "name": "Isaac TeSlaa",
       "position": "WR",
       "team": "DET",
-      "rank": 232,
-      "positionRank": 89,
+      "rank": 230,
+      "positionRank": 87,
       "minRank": 210,
-      "maxRank": 257,
-      "stdDev": 19.3
+      "maxRank": 256,
+      "stdDev": 18.87
     },
     {
       "sourceId": 25987,
       "name": "Jaylen Wright",
       "position": "RB",
       "team": "MIA",
-      "rank": 233,
+      "rank": 231,
       "positionRank": 56,
       "minRank": 230,
       "maxRank": 245,
       "stdDev": 6.13
     },
     {
+      "sourceId": 23000,
+      "name": "Brian Thomas Jr.",
+      "position": "WR",
+      "team": "JAC",
+      "rank": 232,
+      "positionRank": 88,
+      "minRank": 202,
+      "maxRank": 254,
+      "stdDev": 22.86
+    },
+    {
+      "sourceId": 24687,
+      "name": "Rashid Shaheed",
+      "position": "WR",
+      "team": "SEA",
+      "rank": 233,
+      "positionRank": 89,
+      "minRank": 225,
+      "maxRank": 247,
+      "stdDev": 9.29
+    },
+    {
       "sourceId": 27866,
       "name": "Darius Cooper",
       "position": "WR",
       "team": "PHI",
-      "rank": 234,
+      "rank": 235,
       "positionRank": 90,
       "minRank": 196,
-      "maxRank": 263,
-      "stdDev": 28.08
+      "maxRank": 262,
+      "stdDev": 27.74
     },
     {
       "sourceId": 24362,
@@ -2349,8 +2349,8 @@
       "rank": 240,
       "positionRank": 91,
       "minRank": 195,
-      "maxRank": 247,
-      "stdDev": 26.0
+      "maxRank": 246,
+      "stdDev": 25.5
     },
     {
       "sourceId": 16421,
@@ -2452,15 +2452,15 @@
       "stdDev": 6.13
     },
     {
-      "sourceId": 26034,
-      "name": "Travis Hunter",
+      "sourceId": 27445,
+      "name": "Efton Chism III",
       "position": "WR",
-      "team": "JAC",
+      "team": "NE",
       "rank": 253,
       "positionRank": 93,
-      "minRank": 221,
-      "maxRank": 241,
-      "stdDev": 10.0
+      "minRank": 219,
+      "maxRank": 243,
+      "stdDev": 12.0
     },
     {
       "sourceId": 26191,
@@ -2485,26 +2485,26 @@
       "stdDev": 20.5
     },
     {
+      "sourceId": 26034,
+      "name": "Travis Hunter",
+      "position": "WR",
+      "team": "JAC",
+      "rank": 256,
+      "positionRank": 94,
+      "minRank": 221,
+      "maxRank": 241,
+      "stdDev": 10.0
+    },
+    {
       "sourceId": 25335,
       "name": "Andrei Iosivas",
       "position": "WR",
       "team": "CIN",
-      "rank": 256,
-      "positionRank": 94,
-      "minRank": 229,
-      "maxRank": 343,
-      "stdDev": 53.27
-    },
-    {
-      "sourceId": 27445,
-      "name": "Efton Chism III",
-      "position": "WR",
-      "team": "NE",
       "rank": 257,
       "positionRank": 95,
-      "minRank": 219,
-      "maxRank": 246,
-      "stdDev": 13.5
+      "minRank": 229,
+      "maxRank": 347,
+      "stdDev": 55.16
     },
     {
       "sourceId": 24354,
@@ -2514,8 +2514,8 @@
       "rank": 258,
       "positionRank": 96,
       "minRank": 178,
-      "maxRank": 284,
-      "stdDev": 53.0
+      "maxRank": 290,
+      "stdDev": 56.0
     },
     {
       "sourceId": 23065,
@@ -2555,11 +2555,11 @@
       "name": "Kyle Williams",
       "position": "WR",
       "team": "NE",
-      "rank": 263,
+      "rank": 264,
       "positionRank": 98,
       "minRank": 226,
-      "maxRank": 256,
-      "stdDev": 15.0
+      "maxRank": 251,
+      "stdDev": 12.5
     },
     {
       "sourceId": 27144,
@@ -2569,8 +2569,8 @@
       "rank": 265,
       "positionRank": 99,
       "minRank": 221,
-      "maxRank": 262,
-      "stdDev": 20.5
+      "maxRank": 263,
+      "stdDev": 21.0
     },
     {
       "sourceId": 17234,
@@ -2595,26 +2595,26 @@
       "stdDev": 37.66
     },
     {
-      "sourceId": 27165,
-      "name": "Kaleb Johnson",
-      "position": "RB",
-      "team": "GB",
-      "rank": 270,
-      "positionRank": 69,
-      "minRank": 230,
-      "maxRank": 288,
-      "stdDev": 24.34
-    },
-    {
       "sourceId": 28178,
       "name": "Dohnte Meyers",
       "position": "WR",
       "team": "CIN",
-      "rank": 271,
+      "rank": 269,
       "positionRank": 100,
       "minRank": 246,
       "maxRank": 261,
-      "stdDev": 6.13
+      "stdDev": 6.34
+    },
+    {
+      "sourceId": 27165,
+      "name": "Kaleb Johnson",
+      "position": "RB",
+      "team": "GB",
+      "rank": 271,
+      "positionRank": 69,
+      "minRank": 230,
+      "maxRank": 288,
+      "stdDev": 24.34
     },
     {
       "sourceId": 23196,
@@ -2650,11 +2650,22 @@
       "stdDev": 7.72
     },
     {
+      "sourceId": 23101,
+      "name": "Jahan Dotson",
+      "position": "WR",
+      "team": "ATL",
+      "rank": 278,
+      "positionRank": 103,
+      "minRank": 241,
+      "maxRank": 263,
+      "stdDev": 11.0
+    },
+    {
       "sourceId": 23046,
       "name": "Drake Maye",
       "position": "QB",
       "team": "NE",
-      "rank": 278,
+      "rank": 279,
       "positionRank": 31,
       "minRank": 242,
       "maxRank": 294,
@@ -2665,22 +2676,11 @@
       "name": "Brian Robinson Jr.",
       "position": "RB",
       "team": "ATL",
-      "rank": 280,
+      "rank": 281,
       "positionRank": 71,
       "minRank": 236,
       "maxRank": 270,
       "stdDev": 17.0
-    },
-    {
-      "sourceId": 23101,
-      "name": "Jahan Dotson",
-      "position": "WR",
-      "team": "ATL",
-      "rank": 281,
-      "positionRank": 103,
-      "minRank": 243,
-      "maxRank": 263,
-      "stdDev": 10.0
     },
     {
       "sourceId": 9907,
@@ -2701,8 +2701,8 @@
       "rank": 284,
       "positionRank": 104,
       "minRank": 254,
-      "maxRank": 314,
-      "stdDev": 27.6
+      "maxRank": 311,
+      "stdDev": 26.19
     },
     {
       "sourceId": 17527,
@@ -2771,22 +2771,11 @@
       "stdDev": 0.0
     },
     {
-      "sourceId": 23092,
-      "name": "Troy Franklin",
-      "position": "WR",
-      "team": "DEN",
-      "rank": 297,
-      "positionRank": 106,
-      "minRank": 247,
-      "maxRank": 312,
-      "stdDev": 32.5
-    },
-    {
       "sourceId": 25360,
       "name": "Keaton Mitchell",
       "position": "RB",
       "team": "LAC",
-      "rank": 298,
+      "rank": 297,
       "positionRank": 73,
       "minRank": 260,
       "maxRank": 310,
@@ -2797,11 +2786,22 @@
       "name": "Matt Hibner",
       "position": "TE",
       "team": "BAL",
-      "rank": 299,
+      "rank": 298,
       "positionRank": 43,
       "minRank": 233,
       "maxRank": 297,
       "stdDev": 32.0
+    },
+    {
+      "sourceId": 23092,
+      "name": "Troy Franklin",
+      "position": "WR",
+      "team": "DEN",
+      "rank": 299,
+      "positionRank": 106,
+      "minRank": 247,
+      "maxRank": 316,
+      "stdDev": 34.5
     },
     {
       "sourceId": 27501,
@@ -2866,8 +2866,8 @@
       "rank": 306,
       "positionRank": 108,
       "minRank": 254,
-      "maxRank": 311,
-      "stdDev": 28.5
+      "maxRank": 312,
+      "stdDev": 29.0
     },
     {
       "sourceId": 23166,
@@ -2888,8 +2888,8 @@
       "rank": 308,
       "positionRank": 109,
       "minRank": 257,
-      "maxRank": 283,
-      "stdDev": 13.0
+      "maxRank": 284,
+      "stdDev": 13.5
     },
     {
       "sourceId": 23310,
@@ -3079,11 +3079,22 @@
       "stdDev": 26.0
     },
     {
+      "sourceId": 27911,
+      "name": "Max Hurleman",
+      "position": "WR",
+      "team": "PIT",
+      "rank": 331,
+      "positionRank": 112,
+      "minRank": 283,
+      "maxRank": 283,
+      "stdDev": 0.0
+    },
+    {
       "sourceId": 28427,
       "name": "Nate Boerkircher",
       "position": "TE",
       "team": "JAC",
-      "rank": 331,
+      "rank": 332,
       "positionRank": 51,
       "minRank": 286,
       "maxRank": 286,
@@ -3094,7 +3105,7 @@
       "name": "Jameis Winston",
       "position": "QB",
       "team": "NYG",
-      "rank": 332,
+      "rank": 333,
       "positionRank": 37,
       "minRank": 288,
       "maxRank": 339,
@@ -3105,7 +3116,7 @@
       "name": "Isaiah Davis",
       "position": "RB",
       "team": "NYJ",
-      "rank": 333,
+      "rank": 334,
       "positionRank": 83,
       "minRank": 286,
       "maxRank": 364,
@@ -3116,7 +3127,7 @@
       "name": "Mac Jones",
       "position": "QB",
       "team": "SF",
-      "rank": 334,
+      "rank": 335,
       "positionRank": 38,
       "minRank": 299,
       "maxRank": 348,
@@ -3127,7 +3138,7 @@
       "name": "Ben Sinnott",
       "position": "TE",
       "team": "WAS",
-      "rank": 336,
+      "rank": 337,
       "positionRank": 52,
       "minRank": 283,
       "maxRank": 328,
@@ -3138,7 +3149,7 @@
       "name": "Nicholas Singleton",
       "position": "RB",
       "team": "TEN",
-      "rank": 337,
+      "rank": 338,
       "positionRank": 84,
       "minRank": 294,
       "maxRank": 295,
@@ -3149,22 +3160,11 @@
       "name": "James Conner",
       "position": "RB",
       "team": "ARI",
-      "rank": 338,
+      "rank": 339,
       "positionRank": 85,
       "minRank": 289,
       "maxRank": 355,
       "stdDev": 33.0
-    },
-    {
-      "sourceId": 27911,
-      "name": "Max Hurleman",
-      "position": "WR",
-      "team": "PIT",
-      "rank": 339,
-      "positionRank": 112,
-      "minRank": 290,
-      "maxRank": 290,
-      "stdDev": 0.0
     },
     {
       "sourceId": 27310,
@@ -3200,10 +3200,10 @@
       "stdDev": 27.5
     },
     {
-      "sourceId": 26022,
-      "name": "Tory Horton",
+      "sourceId": 28125,
+      "name": "CJ Daniels",
       "position": "WR",
-      "team": "SEA",
+      "team": "LAR",
       "rank": 344,
       "positionRank": 113,
       "minRank": 292,
@@ -3233,10 +3233,10 @@
       "stdDev": 34.5
     },
     {
-      "sourceId": 28125,
-      "name": "CJ Daniels",
+      "sourceId": 26022,
+      "name": "Tory Horton",
       "position": "WR",
-      "team": "LAR",
+      "team": "SEA",
       "rank": 347,
       "positionRank": 114,
       "minRank": 295,
@@ -3382,8 +3382,8 @@
       "team": "LV",
       "rank": 361,
       "positionRank": 118,
-      "minRank": 316,
-      "maxRank": 316,
+      "minRank": 314,
+      "maxRank": 314,
       "stdDev": 0.0
     },
     {
@@ -3574,11 +3574,22 @@
       "stdDev": 0.0
     },
     {
+      "sourceId": 28126,
+      "name": "Skyler Bell",
+      "position": "WR",
+      "team": "BUF",
+      "rank": 380,
+      "positionRank": 123,
+      "minRank": 343,
+      "maxRank": 343,
+      "stdDev": 0.0
+    },
+    {
       "sourceId": 24238,
       "name": "Daniel Bellinger",
       "position": "TE",
       "team": "TEN",
-      "rank": 380,
+      "rank": 381,
       "positionRank": 63,
       "minRank": 344,
       "maxRank": 344,
@@ -3588,33 +3599,11 @@
       "sourceId": 25876,
       "name": "Jaleel McLaughlin",
       "position": "RB",
-      "team": "LAC",
-      "rank": 381,
+      "team": "FA",
+      "rank": 382,
       "positionRank": 95,
       "minRank": 345,
       "maxRank": 345,
-      "stdDev": 0.0
-    },
-    {
-      "sourceId": 28126,
-      "name": "Skyler Bell",
-      "position": "WR",
-      "team": "BUF",
-      "rank": 382,
-      "positionRank": 123,
-      "minRank": 347,
-      "maxRank": 347,
-      "stdDev": 0.0
-    },
-    {
-      "sourceId": 18864,
-      "name": "Olamide Zaccheaus",
-      "position": "WR",
-      "team": "ATL",
-      "rank": 383,
-      "positionRank": 124,
-      "minRank": 349,
-      "maxRank": 349,
       "stdDev": 0.0
     },
     {
@@ -3622,6 +3611,17 @@
       "name": "Jalen Tolbert",
       "position": "WR",
       "team": "MIA",
+      "rank": 383,
+      "positionRank": 124,
+      "minRank": 349,
+      "maxRank": 349,
+      "stdDev": 0.0
+    },
+    {
+      "sourceId": 18864,
+      "name": "Olamide Zaccheaus",
+      "position": "WR",
+      "team": "ATL",
       "rank": 384,
       "positionRank": 125,
       "minRank": 350,
