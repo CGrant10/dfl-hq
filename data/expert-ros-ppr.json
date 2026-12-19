@@ -7,7 +7,7 @@
   "season": 2026,
   "experts": 3,
   "updatedAt": 1797536992000,
-  "fetchedAt": 1797546808321,
+  "fetchedAt": 1797723370433,
   "players": [
     {
       "sourceId": 22968,
@@ -3599,7 +3599,7 @@
       "sourceId": 25876,
       "name": "Jaleel McLaughlin",
       "position": "RB",
-      "team": "FA",
+      "team": "LAC",
       "rank": 382,
       "positionRank": 95,
       "minRank": 345,
