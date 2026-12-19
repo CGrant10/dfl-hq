@@ -26,8 +26,17 @@ export function mountClubhousePolish(root,{getHero=card=>card?.querySelector('.c
  };
  const indicator=tabs?document.createElement('span'):null;
  if(indicator){indicator.className='clubhouse-tab-indicator';indicator.setAttribute('aria-hidden','true');tabs.append(indicator);tabs.dataset.clubhousePolished='1'}
+ const textMeasure=document.createElement('canvas').getContext('2d');
+ const fitTabs=()=>{
+  if(!tabs?.clientWidth||!textMeasure)return;
+  const buttons=[...tabs.querySelectorAll('[data-clubhouse-tab]')];let minimum=44;
+  for(const item of buttons){const style=getComputedStyle(item);textMeasure.font=style.font;minimum=Math.max(minimum,Math.ceil(textMeasure.measureText(item.textContent.trim()).width+parseFloat(style.paddingLeft)+parseFloat(style.paddingRight))+4)}
+  const columns=[6,3,2,1].find(count=>count<=buttons.length&&tabs.clientWidth/count>=minimum)||1;
+  const tracks=`repeat(${columns}, minmax(0px, 1fr))`;if(tabs.style.gridTemplateColumns!==tracks)tabs.style.gridTemplateColumns=tracks;
+ };
  const syncTabs=(animate=false)=>{
   if(!current()||!indicator)return;
+  fitTabs();
   const button=tabs.querySelector('[aria-selected="true"]');if(!button)return;
   const before=indicator.getBoundingClientRect(),bar=tabs.getBoundingClientRect(),after=button.getBoundingClientRect();
   if(!after.width){indicator.hidden=true;return}
@@ -87,9 +96,9 @@ export function mountClubhousePolish(root,{getHero=card=>card?.querySelector('.c
  };
  const onVisibility=()=>{if(document.visibilityState!=='visible')stopTransient()};
  reduced.addEventListener('change',motionChanged);document.addEventListener('visibilitychange',onVisibility);
- syncTabs(false);scheduleTabs();
+ syncTabs(false);scheduleTabs();document.fonts?.ready.then(()=>{if(current())scheduleTabs()});
  return {
   enter,land,stopTransient,motionChanged,
-  stop(){if(stopped)return;stopped=true;disclosures.stop();stopTransient();impact.stop();cancelAnimationFrame(frame);tabObserver.disconnect();resize.disconnect();reduced.removeEventListener('change',motionChanged);document.removeEventListener('visibilitychange',onVisibility);indicator?.remove();if(tabs)delete tabs.dataset.clubhousePolished},
+  stop(){if(stopped)return;stopped=true;disclosures.stop();stopTransient();impact.stop();cancelAnimationFrame(frame);tabObserver.disconnect();resize.disconnect();reduced.removeEventListener('change',motionChanged);document.removeEventListener('visibilitychange',onVisibility);indicator?.remove();if(tabs){delete tabs.dataset.clubhousePolished;tabs.style.removeProperty('grid-template-columns')}},
  };
 }

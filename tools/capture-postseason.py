@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[1];OUT=Path(os.environ.get('DFL_POSTSEASON
 head=(ROOT/'index.html').read_text().split('</head>')[0]+'<link rel="stylesheet" href="css/stakes.css"></head>'
 html=head+'''<body><header class="topbar" style="height:56px">DFL</header><main id="view" class="view" data-route="stakes" data-page-system data-daily-desk="stakes" data-cabinet-system="1"></main><nav id="tabbar" class="tabbar"><a href="#/home">Home</a><a href="#/stakes">Playoffs</a></nav><div id="more" class="hidden"><a href="#/stakes"><span class="qn-label">Playoff Race</span></a></div><script type="module">
 import {buildPostseason,postseasonBroadcast} from './js/postseason-model.js';
-import {postseasonMarkup,homePostseasonCard} from './js/postseason-ui.js';
+import {postseasonMarkup,homePostseasonCard,homePostseasonPicture} from './js/postseason-ui.js';
 import {homeNewspaperMasthead,homeBroadcastDeck} from './js/home-presentation.js';
 import {homeStudioTabs,mountHomeStudio} from './js/home-studio.js';
 import {renderStage,startStage} from './js/broadcast-stage.js';
@@ -29,7 +29,7 @@ window.qaDraw=(week,kind='bracket',font=16,final=false)=>{
  studio?.stop();stage?.stop();document.documentElement.style.fontSize=font+'px';root.dataset.route=kind==='home'?'home':'stakes';
  const race=qaRace(week,final);window.qaCurrentRace=race;
  if(kind==='home'){
-  root.innerHTML='<div id="home-wrap" data-home-layout="wire" data-home-edition="sports-desk" data-home-studio>'+homeNewspaperMasthead({now:new Date('2026-12-16T12:00:00Z')})+homeStudioTabs()+'<section id="home-studio-panel-week" data-home-studio-panel="week">'+homePostseasonCard(race,'u1')+'</section><section id="home-studio-panel-league" data-home-studio-panel="league" hidden></section><div class="home-broadcast"></div></div>';
+  root.innerHTML='<div id="home-wrap" data-home-layout="wire" data-home-edition="sports-desk" data-home-studio>'+homeNewspaperMasthead({now:new Date('2026-12-16T12:00:00Z')})+'<div data-home-playoff-lead>'+ (week>=15?homePostseasonPicture(race,'u1'):'')+'</div>'+homeStudioTabs()+'<section id="home-studio-panel-week" data-home-studio-panel="week">'+'</section><section id="home-studio-panel-league" data-home-studio-panel="league" hidden></section><div class="home-broadcast"></div></div>';
   studio=mountHomeStudio(root,{memberId:1});studio.update({week});
   const deck=homeBroadcastDeck([postseasonBroadcast(race)],{week,now:new Date('2026-12-16T12:00:00Z')});root.querySelector('.home-broadcast').innerHTML=renderStage(deck,{editorial:true,wide:true});stage=startStage(root.querySelector('[data-bx-stage]'),deck);stage.suspend('review',true);
  }else root.innerHTML='<div class="stakes-page">'+postseasonMarkup(race,{owner:'u1'})+'</div>';
@@ -69,7 +69,11 @@ with sync_playwright() as p:
      page.evaluate('([week,font])=>qaDraw(week,"home",font,week===18)',[week,font]);page.wait_for_timeout(100)
      check(tag+' Home stays within the screen',page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
      check(tag+' Home uses the matching playoff phase',page.locator('[data-home-edition-week]').inner_text()==('Championship · W17' if week==17 else 'Season complete' if week==18 else f'Playoffs · W{week}'))
-     check(tag+' Home card opens the actual bracket',page.locator('.home-postseason a').get_attribute('href')=='#/stakes?owner=u1')
+     check(tag+' Home card opens the actual bracket',page.locator('.home-playoff-picture>footer>a').get_attribute('href')=='#/stakes?owner=u1')
+     check(tag+' Home playoff lead is above the broadcast',page.locator('.home-playoff-picture').evaluate('e=>e.getBoundingClientRect().top<document.querySelector(".home-broadcast").getBoundingClientRect().top'))
+     check(tag+' Home keeps every team accessible',page.locator('.home-playoff-field a').count()==12)
+     page.locator('.home-playoff-field>summary').click();check(tag+' field opens cleanly without overflow',page.locator('.home-playoff-field').evaluate('e=>e.open') and page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+     page.locator('.home-playoff-field>summary').click()
      if width in [320,390] and font==16:page.screenshot(path=str(OUT/f'{mode}-{width}-w{week}-home.png'))
  page.evaluate('qaDraw(15,"home");');page.evaluate('qaDraw(14,"home");');check('returning to Week 14 restores the regular view',page.locator('[data-home-studio-tab="week"]').inner_text()=='Your week' and page.locator('[data-home-edition-week]').inner_text()=='Week 14')
  check('no browser errors',not errors);browser.close()

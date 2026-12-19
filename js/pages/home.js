@@ -1,3 +1,4 @@
+import {mountHomePlayoffPicture} from '../home-playoff-picture.js';
 import {homeStudioTabs,mountHomeStudio} from '../home-studio.js';
 import {fantasySeasonPhase} from '../fantasy-season-phase.js';
 import {postseasonBroadcast} from '../postseason-model.js';
@@ -462,6 +463,7 @@ export async function render(view) {
   view.innerHTML = `<div id="home-wrap" data-home-layout="wire" data-home-edition="sports-desk" data-home-studio>
     <div class="home-alert-slot" data-home-alert-slot></div>
     ${homeNewspaperMasthead({ founded: LEAGUE_FOUNDED,seasonYear:leagues.data?.[0]?.season })}
+    <div data-home-playoff-lead hidden></div>
     <div data-home-gameday-slot data-home-personal-part="matchup"></div>
     ${homeStudioTabs()}
     <section class="home-broadcast is-loading" data-content-state="loading" aria-busy="true" aria-label="League broadcast">
@@ -671,6 +673,7 @@ export async function render(view) {
   });
   let golfDayNow = golfDay;
   let homeBroadcastWeek = null,postseasonStory=null;
+  const playoffLead=mountHomePlayoffPicture(view.querySelector('[data-home-playoff-lead]'),{league:leagues.data?.[0],members:memberRows,owner:myMember?.sleeper_user_id,active:()=>mine===generation&&view.isConnected,onChange:()=>refreshEdition?.()});deferredStops.push(()=>playoffLead.stop());
   const off = broadcastOff();
   const build = (day) => editorialStage(
     broadcastContext({ home: homeData, lore, golfDay: day, member: me }),
@@ -698,7 +701,7 @@ export async function render(view) {
   const curateEdition=deck=>{
     const moment=momentEdition.update({edition:homeEdition,report:homeCompletedReport,meSleeperId:myMember?.sleeper_user_id});
     const week=homeBroadcastWeek||homeEdition.leagueState?.currentWeek||homeEdition.model?.week,phase=fantasySeasonPhase(week);
-    return homeBroadcastDeck([postseasonStory,seasonContext&&!seasonContext.competitionActive?null:moment,...deck.filter(item=>item.generator!=="weeklyHeadline"&&item.generator!=="leagueMoment"&&(!seasonContext||seasonContext.competitionActive||!["nextMove","autoScout","playoffPicture"].includes(item.generator)&&item.kind!=="odds")&&(!phase.round||item.generator!=='playoffPicture'&&item.kind!=='odds'))].filter(Boolean),{week,seasonContext,edition:homeEdition,coveredTrade:coveredTrade()});
+    return homeBroadcastDeck([view.querySelector('#home-wrap')?.dataset.playoffLead==='ready'?null:postseasonStory,seasonContext&&!seasonContext.competitionActive?null:moment,...deck.filter(item=>item.generator!=="weeklyHeadline"&&item.generator!=="leagueMoment"&&(!seasonContext||seasonContext.competitionActive||!["nextMove","autoScout","playoffPicture"].includes(item.generator)&&item.kind!=="odds")&&(!phase.round||item.generator!=='playoffPicture'&&item.kind!=='odds'))].filter(Boolean),{week,seasonContext,edition:homeEdition,coveredTrade:coveredTrade()});
   };
   const startHomeStage = deck => {
     if (mine !== generation || !view.isConnected) return;
@@ -750,7 +753,7 @@ export async function render(view) {
       standings: analysis?.standings?.length ? analysis.standings : standings.data || [], currentWeek: weekly?.week || analysis?.liveWeek || null,
     });
     let playoffRace=null;
-    try{
+    if(!fantasySeasonPhase(homeBroadcastWeek).round&&seasonContext?.key!=='results')try{
       const [{loadPlayoffRace,playoffStakes},{homePlayoffCard}]=await Promise.all([import('../playoff-race-data.js'),import('../playoff-race-ui.js')]);
       if(seasonContext&&!seasonContext.competitionActive&&seasonContext.key!=='results')throw new Error('No active playoff race');
       playoffRace=await loadPlayoffRace(analysis,{weekly});

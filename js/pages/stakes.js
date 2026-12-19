@@ -1,3 +1,4 @@
+import {loadPostseasonSnapshot,postseasonWeek} from '../postseason-snapshot.js';
 import {seasonFocusMarkup} from '../season-surface.js';
 import {updateStableContent} from '../stable-content.js';
 import {mountDisclosureMotion} from '../disclosure-motion.js';
@@ -69,8 +70,15 @@ export async function render(view){
   if(!active())return;
   const busy=view.querySelector('[data-race-refresh]');if(busy){busy.disabled=true;busy.textContent='Checking…'}
   try{
+   const liveState=await loadLeagueState({force});
+   if(postseasonWeek(liveState)){
+    const members=await loadMemberDirectory(),next=await loadPostseasonSnapshot({state:liveState,members,force});if(!active())return;
+    if(race?.week!==next.week)postseasonRound=null;
+    race=next;if(!race.rows.some(r=>r.sleeperUserId===String(owner)))owner=String(members.find(m=>String(m.id)===String(me?.id))?.sleeper_user_id||race.rows[0]?.sleeperUserId||'');
+    scenarioWeek=race.week;picks={};draw();return;
+   }
    if(force||!analysis||Date.now()-analysisLoadedAt>55000){analysis=await loadAnalyzerData({liveRefresh:true});analysisLoadedAt=Date.now()}
-   const state=await loadLeagueState({force}),season=analysis.projectionSeason,context=state?.seasonContext;
+   const state=liveState,season=analysis.projectionSeason,context=state?.seasonContext;
    if(context&&!context.competitionActive&&Number(context.resultSeason)!==Number(season)){if(active())view.querySelector('.stakes-page').innerHTML='<header class="page-head"><h1>Playoff Race</h1></header>'+seasonFocusMarkup(context);return;}
    if(analysis?.state!=='ready')throw Error('Current-season rosters are not available.');
    const week=Number(state?.season)===Number(season)?Number(state.currentWeek):analysis.liveWeek;
