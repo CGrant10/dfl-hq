@@ -29,6 +29,21 @@ function gameMarkup(game,race,selected){
  const label=game.title?(game.place===1?'Championship':fantasySeasonPhase(game.week).roundLabel):game.bracket==='bowl'?(game.place===1?'Chip Eater decider':'Bowl game'):game.place?`${game.place}${game.place===3?'rd':'th'} place`:'Placement game';
  return `<${tag} class="postseason-game${game.sides.some(s=>s.team?.sleeperUserId===String(selected))?' is-mine':''}"${href?` href="${esc(href)}"`:''} aria-label="${esc(label+' · '+game.sides.map(s=>s.team?.name||s.placeholder).join(' versus '))}"><header><span>${esc(label)} · W${game.week}</span><b>${game.decided?'Final':game.sides.every(s=>s.team)?game.sides.some(s=>Number(s.points)>0)?'In progress':'Matchup':'Pending'}</b></header>${game.sides.map(side=>`<div class="postseason-side${game.winner===side.rosterId?' is-winner':''}">${portrait(side.team)}<span><strong data-ui-name title="${esc(side.team?.name||side.placeholder)}">${esc(side.team?.name||side.placeholder)}</strong>${game.winner===side.rosterId?`<small>${game.place===1?game.bracket==='title'?'Champion':'Chip Eater':'Advanced'}</small>`:''}</span><b>${side.points==null?'—':side.points.toFixed(2)}</b></div>`).join('')}</${tag}>`;
 }
+// League-wide lead: visible even when the selected profile has no Sleeper team.
+export function homePostseasonPicture(race,owner){
+ const post=race?.postseason;if(!post)return '';
+ const phase=post.phase,round=phase.round,mine=post.rows.find(r=>r.sleeperUserId===String(owner)),champion=post.rows.find(r=>String(r.rosterId)===post.champion);
+ const games=post.games.filter(g=>g.title&&g.round===round).sort((a,b)=>Number(b.sides.some(s=>s.team?.sleeperUserId===String(owner)))-Number(a.sides.some(s=>s.team?.sleeperUserId===String(owner))));
+ const alive=post.rows.filter(r=>['contender','bye','advanced','champion'].includes(r.postseasonStatus)).length;
+ const href='#/stakes'+(mine?'?owner='+encodeURIComponent(owner):'');
+ return `<section class="home-playoff-picture" aria-labelledby="home-playoff-title">
+ <header><div><small>${race.season} · ${esc(phase.key==='complete'?'FINAL RESULTS':phase.roundLabel)}</small><h2 id="home-playoff-title">${phase.championship?'Championship Week':phase.key==='complete'?'Season results':'Playoff picture'}</h2></div><span class="home-playoff-week">W${phase.week===18?17:phase.week}</span></header>
+ <ol class="home-playoff-path" aria-label="Championship path">${[1,2,3].map(n=>`<li${n===round?' aria-current="step"':''} data-round-state="${n<round?'past':n===round?'current':'next'}"><span>W${14+n}</span><strong>${esc(fantasySeasonPhase(14+n).roundLabel)}</strong></li>`).join('')}</ol>
+ ${champion?`<p class="home-playoff-result"><span>League champion</span><strong data-ui-name title="${esc(champion.name)}">${esc(champion.name)}</strong></p>`:post.titleAvailable?`<p class="home-playoff-summary"><strong>${alive} teams alive</strong>${mine?`<span data-ui-name title="${esc(mine.name+' · '+postseasonStatus(mine))}">${esc(postseasonStatus(mine))}</span>`:''}</p>`:''}
+ <div class="home-playoff-games">${games.map(g=>gameMarkup(g,race,owner)).join('')||`<p class="home-playoff-note" role="status">${post.titleAvailable?'Next-round matchups are awaiting Sleeper.':'Sleeper’s title bracket is unavailable. Open the bracket to retry.'}</p>`}</div>
+ <details class="home-playoff-field"><summary>Every team’s status <span>${post.rows.length}</span></summary><div>${post.rows.map(t=>`<a href="#/stakes?owner=${encodeURIComponent(t.sleeperUserId)}"${t===mine?' aria-current="true"':''}>${portrait(t)}<span><strong data-ui-name title="${esc(t.name)}">${esc(t.name)}</strong><small>${esc(postseasonStatus(t))}</small></span><span aria-hidden="true">→</span></a>`).join('')}</div></details>
+ <footer><a href="${esc(href)}">Full bracket <span aria-hidden="true">→</span></a><span data-home-playoff-check>${post.titleAvailable?'Live scores · official advances':'Bracket pending'}</span></footer></section>`;
+}
 export function postseasonMarkup(race,{owner,round=null,expanded=[]}={}){
  const post=race.postseason,phase=post.phase,row=post.rows.find(r=>r.sleeperUserId===String(owner))||post.rows[0],chosen=[1,2,3].includes(Number(round))?Number(round):phase.round;
  if(!row)return '<p class="race-empty">Current rosters unavailable.</p>';

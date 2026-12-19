@@ -1,0 +1,60 @@
+/* The title race owns Home during the fantasy postseason. */
+#home-wrap[data-playoff-lead="ready"]>[data-home-gameday-slot] { display:none; }
+#home-wrap>[data-home-playoff-lead] { min-width:0; margin:0 0 16px; }
+.home-playoff-picture { min-width:0; padding:16px; background:var(--cabinet-surface,var(--card)); border:1px solid var(--line-soft); border-top:3px solid var(--accent); }
+.home-playoff-picture>header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.home-playoff-picture>header>div { min-width:0; }
+.home-playoff-picture>header small { color:var(--body-text); font:600 .625rem/1.5 var(--font-ui); letter-spacing:.06em; text-transform:uppercase; }
+#view .home-playoff-picture h2 { margin:3px 0 0; font:400 clamp(1rem,4.3vw,1.3rem)/1.35 var(--font-cabinet,var(--font-ui)); letter-spacing:0; }
+.home-playoff-week { display:grid; place-items:center; flex:none; min-width:52px; min-height:46px; padding:8px; color:var(--accent); background:var(--accent-wash); font:700 1rem/1.2 var(--font-ui); font-variant-numeric:tabular-nums; }
+.home-playoff-path { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0; padding:0; list-style:none; }
+.home-playoff-path>li { min-width:0; padding:8px 0; border-top:2px solid var(--line-soft); color:var(--body-text); }
+.home-playoff-path>li[aria-current] { color:var(--text); border-color:var(--accent); }
+.home-playoff-path span { display:block; font:500 .625rem/1.3 var(--font-ui); }
+.home-playoff-path strong { display:block; margin-top:3px; font:600 .6875rem/1.35 var(--font-ui); overflow-wrap:anywhere; }
+.home-playoff-summary,.home-playoff-result { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px 12px; margin:12px 0 8px; color:var(--text); font:600 .75rem/1.4 var(--font-ui); }
+.home-playoff-summary>span,.home-playoff-result>span { color:var(--body-text); font-weight:500; }
+.home-playoff-result>strong { min-width:0; }
+.home-playoff-games { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+.home-playoff-games .postseason-game { padding:10px; border-color:var(--line-soft); background:transparent; }
+.home-playoff-games .postseason-game.is-mine { border-inline-start-color:var(--accent); padding-inline-start:8px; background:var(--accent-wash); }
+.home-playoff-games .postseason-game>header { margin-bottom:4px; font-size:.625rem; }
+.home-playoff-games .postseason-side { min-height:34px; grid-template-columns:24px minmax(0,1fr) max-content; gap:8px; }
+.home-playoff-games .postseason-avatar { width:24px; height:24px; }
+.home-playoff-games .postseason-side strong { font-size:.75rem; }
+.home-playoff-games .postseason-side>b { font-size:.9375rem; }
+.home-playoff-note { margin:12px 0; color:var(--body-text); font:500 .75rem/1.5 var(--font-ui); }
+.home-playoff-field { margin-top:4px; }
+.home-playoff-field>summary { display:flex; align-items:center; justify-content:space-between; min-height:44px; gap:12px; cursor:pointer; font:600 .75rem/1.4 var(--font-ui); color:var(--text); }
+.home-playoff-field>summary>span { color:var(--body-text); font-variant-numeric:tabular-nums; }
+.home-playoff-field>div { display:grid; gap:4px; }
+.home-playoff-field a { display:grid; grid-template-columns:28px minmax(0,1fr) 16px; align-items:center; gap:8px; padding:6px 0; min-height:48px; text-decoration:none; color:var(--text); }
+.home-playoff-field a>span { min-width:0; }
+.home-playoff-field strong { display:block; font:600 .75rem/1.4 var(--font-ui); }
+.home-playoff-field small { display:block; color:var(--body-text); font:500 .6875rem/1.4 var(--font-ui); }
+.home-playoff-field a[aria-current] { color:var(--accent); }
+.home-playoff-picture>footer { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:0 12px; }
+.home-playoff-picture>footer>a,.home-playoff-picture>footer>button { display:inline-flex; align-items:center; gap:12px; min-height:44px; color:var(--accent); font:600 .75rem/1.4 var(--font-ui); text-decoration:none; }
+.home-playoff-picture>footer>button { border:0; background:transparent; cursor:pointer; }
+.home-playoff-picture>footer>span { color:var(--body-text); font:400 .625rem/1.5 var(--font-ui); }
+.home-playoff-picture :is(a,button,summary):focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+@media(min-width:650px) { .home-playoff-games { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+/* One spacing rhythm for the duel, rail and paired rosters. */
+#view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .clubhouse-topline { margin:0 0 8px; gap:8px; }
+#view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .clubhouse-header { margin:0; padding:4px 0 8px; }
+#view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .clubhouse-tab-shell { min-width:0; margin:4px 0 12px; padding:0; }
+#view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .clubhouse-tabs { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:0; width:100%; margin:0; padding:0; overflow:visible; }
+#view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .clubhouse-tabs>button { min-width:0; min-height:44px; padding:10px 2px; margin:0; font:600 .625rem/1.3 var(--font-ui); white-space:nowrap; letter-spacing:0; }
+#view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .gd-lineup-comparison { margin:0 0 16px; }
+#view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .gd-compare-row { column-gap:6px; }
+#view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .gd-compare-player,
+#view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .gd-compare-player:nth-child(3) { min-width:0; padding:8px 0; gap:4px; }
+#view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .clubhouse-matchup-breakdowns { margin-top:8px; }
+/* At enlarged text sizes the same six targets form two clean rows. */
+@media(max-width:22rem) {
+ #view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .clubhouse-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ #view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .clubhouse-tabs>button { padding-inline:6px; font-size:.6875rem; }
+}
+/* Keep both totals inside their track, including three-digit arcade scores. */
+#view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .clubhouse-duel .clubhouse-game-side>b { font-size:min(1.875rem,8cqi); }
+#view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] .clubhouse-duel .clubhouse-game-side>b[data-wide-score] { font-size:min(1.5rem,6.5cqi); }

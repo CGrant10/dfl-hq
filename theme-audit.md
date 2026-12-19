@@ -4559,3 +4559,29 @@ shared theme values. Existing disclosure/motion preferences remain in force.
 Theme/type/name/release/build checks pass. Evidence:
 `/workspace/dfl-playoff-mode-1647/`; physical devices and assistive technology
 remain unverified.
+## 1.650.0 · Playoff front page and Clubhouse spacing
+
+Medicine Wheel Light/Dark, their legacy aliases, arcade headings and current
+member photo choices remain intact. The new Home playoff lead uses shared
+surface, text, body, accent, wash and line tokens. Week labels have breathing
+room; team names remain single-line with full titles; real scores retain zero
+and unavailable scores remain dashes. The league-wide field, full-bracket link,
+keyboard focus and selected round are visible in both themes. A live lead does
+not imply an official advance.
+
+Inspected compiled live-data Home in Light/Dark at 320/390px with 100/200% text,
+plus current Clubhouse and full playoff routes at 390px. Reviewed production
+postseason presentation fixtures at 320/390/430px, both themes and 100/200% text
+for Weeks 15–18 (530 checks). Clubhouse review covers paired score alignment,
+long names, folded/open week tools, all six tabs, their moving indicator,
+keyboard selection, 100/125/200% text and comfortable reading mode. Label widths
+are measured within the existing tab controller; no scroll-driven effects or
+background animation loops were introduced. Home refresh preserves an open
+team field and its focused summary. Hidden/offline pages suspend refreshes.
+
+Theme, type, runtime-name, version and build checks pass. The full unit run
+passed 2,970 tests; two unrelated trade tests exceeded their five-second limit
+while browser checks ran concurrently. Both passed in their isolated rerun
+(17 tests). The 37 focused postseason tests pass. Evidence:
+`/workspace/dfl-playoff-frontpage-1650/`. Physical-device and assistive-technology
+behavior remain unverified.
