@@ -1,0 +1,198 @@
+/* Shared type and surfaces. Club and Fairway palettes still supply their
+   own accents, fills and status colors. */
+:root {
+ --font-ui:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --font-body:var(--font-ui);
+ --font-display:var(--font-ui);
+ --font-sport:var(--font-ui);
+}
+body[data-mode="dark"] {
+ --bg:#101114; --bg-2:#191b20; --bg-3:#22252b;
+ --text:#f6f7f9; --body-text:#c2c6ce; --muted:#a5abb6;
+ --line:#383c44; --line-soft:#2a2d34; --hover:#25282e;
+ --control-bg:#1b1e23; --control-line:#727985;
+ --topbar-a:var(--bg-2); --topbar-b:var(--bg);
+ --hero-a:var(--bg-2); --hero-wash:var(--hover-soft);
+}
+body {
+ --shell-ink:var(--text); --shell-bg:var(--bg);
+ --shell-active:var(--accent);
+ --shell-line:color-mix(in srgb,var(--text) 10%,var(--bg));
+ --hq-panel:color-mix(in srgb,var(--bg-2) 78%,var(--bg));
+ --hq-rule:color-mix(in srgb,var(--text) 10%,transparent);
+ --hq-quiet:color-mix(in srgb,var(--text) 65%,var(--bg));
+ --hq-tint:color-mix(in srgb,var(--accent) 8%,var(--hq-panel));
+ font-family:var(--font-ui);
+ -webkit-font-smoothing:antialiased;
+}
+body .topbar { background:var(--shell-bg); box-shadow:0 1px var(--shell-line); border:0; }
+.topbar .topbar-inner .brand-lockup { gap:8px; }
+.topbar .brand-lockup .brand-mark { width:36px; height:36px; }
+.topbar .brand-lockup .brand-text .brand-word { font:900 1.32rem/1 var(--font-ui); letter-spacing:-.06em; }
+.topbar .brand-lockup .brand-text .brand-word>span { display:inline; font-weight:540; -webkit-text-fill-color:var(--shell-active); }
+.topbar .topbar-inner .topbar-actions .whoami { font:550 .8125rem/1.3 var(--font-ui); }
+.topbar .whoami-photo { box-shadow:0 0 0 1px var(--shell-line); }
+:root[data-mode] #tabbar {
+ --nav-bg:var(--shell-bg); --nav-active:var(--shell-active); --nav-ink:var(--hq-quiet);
+ background:var(--nav-bg); border-color:var(--shell-line); box-shadow:none;
+}
+#tabbar.is-in-season :is(a,.tabmore) { font:550 .6875rem/1.3 var(--font-ui); letter-spacing:-.012em; gap:4px; }
+#tabbar.is-in-season :is(a,.tabmore).on { font-weight:670; }
+#tabbar.is-in-season :is(a,.tabmore) .ico { width:21px; height:21px; flex-basis:21px; }
+#tabbar.has-indicator::before {
+ left:calc(var(--tab-w,0px) * .24); width:calc(var(--tab-w,0px) * .52);
+ top:var(--tab-y,0px); height:2px; background:var(--nav-active); border-radius:0 0 2px 2px;
+}
+@media(max-width:360px) {
+ #tabbar.is-in-season :is(a,.tabmore) { font-size:.625rem; }
+ .topbar .brand-lockup .brand-text .brand-word { font-size:1.125rem; }
+}
+@media(min-width:900px) {
+ #tabbar.is-in-season :is(a,.tabmore) { font-size:.8125rem; gap:9px; }
+ #tabbar.has-indicator::before { top:calc(var(--tab-y,0px) + var(--tab-h,48px) - 2px); }
+}
+#more,.view[data-route="home"] { --font-cabinet:var(--font-ui); --cabinet-surface:var(--hq-panel); --cabinet-edge:var(--hq-rule); }
+#more .sheet-card { background:var(--bg); }
+#more .sheet-head { border-color:var(--hq-rule); }
+#more .sheet-head #more-title { font-size:1.375rem; letter-spacing:-.04em; }
+#more .quicknav .quicknav-group h2 { font:650 .6875rem/1.35 var(--font-ui); color:var(--hq-quiet); letter-spacing:.09em; text-transform:uppercase; }
+#more .quicknav .quicknav-group :is(a,summary) { font:540 .875rem/1.4 var(--font-ui); border-color:var(--hq-rule); }
+#more .quicknav .quicknav-group a:is(:hover,:focus-visible),#more .quicknav .quicknav-group[open]>summary { color:var(--accent); background:var(--hq-tint); }
+
+body:has(#view[data-route="home"]),#view.view[data-route="home"] { background:var(--bg); }
+
+/* Home. The headline, score and metadata use distinct weights and spacing. */
+#view.view[data-route="home"] #home-wrap[data-home-studio] {
+ --desk-edge:var(--ui-gutter,16px); --home-section-gap:22px;
+ --home-ui-font:var(--font-ui); --line-soft:var(--hq-rule);
+ background:none; min-width:0; color:var(--text);
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] :is(h2,.section-title) {
+ letter-spacing:-.035em; line-height:1.25; text-transform:none;
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-newspaper-masthead {
+ min-height:50px; gap:8px; padding-block:8px; margin:0; background:none;
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-newspaper-date {
+ color:var(--hq-quiet); font:500 .71875rem/1.5 var(--font-ui); letter-spacing:0; text-transform:none; gap:2px 10px;
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] [data-home-edition-week] {
+ border:0; padding:0; color:var(--text); font-weight:600;
+}
+#home-wrap .breaking-trade { background:var(--hq-panel); border:0; border-bottom:1px solid var(--hq-rule); padding-block:6px; }
+#home-wrap .breaking-trade-copy small { font-size:.625rem; letter-spacing:.07em; }
+#home-wrap .breaking-trade-copy strong { font-size:.78125rem; line-height:1.45; font-weight:545; }
+#home-wrap .breaking-trade-receipt { font-size:.75rem; }
+@media(min-width:680px) {
+ #home-wrap .breaking-trade { min-height:0; padding-block:2px; }
+ #home-wrap .breaking-trade-copy { grid-template-columns:auto minmax(0,1fr) auto; gap:0 16px; }
+ #home-wrap .breaking-trade-copy strong { grid-area:1/2; display:flex; align-items:center; gap:10px; }
+ #home-wrap .breaking-trade-copy strong>span+span::before { content:'↔'; margin-right:10px; color:var(--hq-quiet); }
+ #home-wrap .breaking-trade-copy em { grid-area:2/2; }
+ #home-wrap .breaking-trade-receipt { grid-area:1/3; }
+ #home-wrap .breaking-trade-copy:has(em) .breaking-trade-receipt { grid-row:1/3; }
+}
+
+/* Keep the broadcast art and motion, frame the controls with the same
+   surface as the scores and give the other sections a quieter type scale. */
+#view.view[data-route="home"] #home-wrap[data-home-studio]>.home-broadcast {
+ min-width:0; margin:0 0 14px; border-radius:10px;
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] .bx-stage[data-bx-format=wide] {
+ border:1px solid var(--hq-rule); border-radius:10px; background:var(--hq-panel); box-shadow:none;
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] .bx-stage[data-bx-format=wide] .bx-home-title {
+ font-size:clamp(1.3rem,5.6vw,2rem); font-weight:790; line-height:1.11; letter-spacing:-.04em; text-transform:none;
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] .bx-stage[data-bx-format=wide] .bx-controls { border-top:1px solid var(--hq-rule); background:var(--hq-panel); }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-studio-tabs {
+ margin:0 0 16px; border-bottom:1px solid var(--hq-rule); align-self:start;
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-studio-tabs>button {
+ min-height:44px; font:570 .875rem/1.4 var(--font-ui); letter-spacing:-.015em; text-transform:none; color:var(--hq-quiet);
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-studio-tabs>button[aria-selected=true] { font-weight:670; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] [data-cabinet-panel] {
+ border-radius:9px!important; box-shadow:inset 0 0 0 1px var(--hq-rule)!important;
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] [data-home-gameday-slot]>.gameday-card {
+ background:var(--hq-panel); border:1px solid var(--hq-rule); border-radius:10px; padding:12px 14px 16px; margin-bottom:18px;
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-team-total :is(.gd-thermal-number,.home-projected-total) {
+ font-weight:760; letter-spacing:-.045em; font-variant-numeric:tabular-nums;
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-team-name { width:100%; grid-template-columns:minmax(0,1fr); }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-team-name strong { font-weight:600; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .gameday-faceoff-team:nth-of-type(2) .home-team-name { justify-self:end; justify-items:end; text-align:right; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-matchup-entry { right:14px; }
+@container home-matchup (width < 20rem) {
+ #view.view[data-route="home"] #home-wrap[data-home-studio] .gameday-card>header { padding-right:0; }
+ #view.view[data-route="home"] #home-wrap[data-home-studio] .home-matchup-entry { position:static; grid-column:1/-1; grid-row:auto; justify-content:flex-end; margin:6px 0 -10px; }
+ #view.view[data-route="home"] #home-wrap[data-home-studio] .home-team-total :is(.gd-thermal-number,.home-projected-total) { font-size:clamp(1.125rem,8cqi,1.55rem); }
+}
+@container home-matchup (min-width:23rem) {
+ #view.view[data-route="home"] #home-wrap[data-home-studio] .gameday-card>header { margin:5px 0 20px; }
+ #view.view[data-route="home"] #home-wrap[data-home-studio] .gameday-matchup { gap:12px; }
+ #view.view[data-route="home"] #home-wrap[data-home-studio] .gameday-faceoff-team { grid-template-columns:44px minmax(0,1fr); gap:12px 9px; }
+ #view.view[data-route="home"] #home-wrap[data-home-studio] .gameday-faceoff-team:nth-of-type(2) { grid-template-columns:minmax(0,1fr) 44px; }
+ #view.view[data-route="home"] #home-wrap[data-home-studio] .gameday-faceoff-team .gameday-faceoff-mark { width:44px; height:44px; min-width:44px; }
+ #view.view[data-route="home"] #home-wrap[data-home-studio] .home-team-total :is(.gd-thermal-number,.home-projected-total) { font-size:clamp(1.875rem,8cqi,2.75rem); }
+ #view.view[data-route="home"] #home-wrap[data-home-studio] .gameday-faceoff-team .home-team-name { grid-template-columns:auto auto; justify-content:start; gap:5px 12px; }
+ #view.view[data-route="home"] #home-wrap[data-home-studio] .gameday-faceoff-team:nth-of-type(2) .home-team-name { justify-content:end; }
+ #view.view[data-route="home"] #home-wrap[data-home-studio] .home-team-name strong { grid-area:1/1/2/-1; font:650 1.05rem/1.4 var(--font-ui); letter-spacing:-.025em; }
+ #view.view[data-route="home"] #home-wrap[data-home-studio] .home-team-name :is(.home-team-record,.home-team-progress) { display:block; color:var(--hq-quiet); font:520 .75rem/1.4 var(--font-ui); }
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-daily-focus[data-cabinet-panel] { padding:14px; gap:12px; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .home-daily-focus[data-cabinet-panel]>.home-lineup-primary { max-width:100%; border-radius:6px; gap:10px; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] [data-home-focus-slot] { container:next-move / inline-size; }
+@container next-move (max-width:26rem) {
+ #view.view[data-route="home"] #home-wrap[data-home-studio] .home-daily-focus[data-cabinet-panel] { grid-template-columns:minmax(0,1fr); }
+ #view.view[data-route="home"] #home-wrap[data-home-studio] .home-daily-focus[data-cabinet-panel]>.home-lineup-primary { grid-column:1; grid-row:auto; justify-self:stretch; justify-content:space-between; }
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] :is(.power-edition,.home-reel-feature,.home-week-receipt,.home-league-file)>header h2 {
+ font:710 1.125rem/1.3 var(--font-ui); letter-spacing:-.035em;
+}
+#view.view[data-route="home"] #home-wrap[data-home-studio] .power-edition .power-team-link>b { background:transparent; color:var(--hq-quiet); font:650 1rem/1.2 var(--font-ui); font-variant-numeric:tabular-nums; }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .power-edition .is-power-leader .power-team-link>b { color:var(--accent); }
+#view.view[data-route="home"] #home-wrap[data-home-studio] .power-edition .home-rank-face,#view.view[data-route="home"] #home-wrap[data-home-studio] .home-playoff-field .postseason-avatar { border-radius:50%; }
+#view.view[data-route="home"] #home-wrap .power-edition .power-expand>em {
+ font:710 1.25rem/1.2 var(--font-ui); font-variant-numeric:tabular-nums; letter-spacing:-.045em;
+}
+#home-wrap .power-row-main { border-color:var(--hq-rule); }
+#view.view[data-route="home"] #home-wrap .home-reel-cards button { border:0; background:transparent; }
+#view.view[data-route="home"] #home-wrap .home-reel-poster { border-radius:7px; overflow:hidden; }
+#view.view[data-route="home"] #home-wrap .home-reel-cards button>strong { font:570 .8125rem/1.42 var(--font-ui); letter-spacing:-.012em; }
+#view.view[data-route="home"] #home-wrap .home-receipt-leader>b { color:var(--accent); font:750 1.75rem/1.15 var(--font-ui); font-variant-numeric:tabular-nums; letter-spacing:-.05em; }
+#view.view[data-route="home"] #home-wrap .home-week-receipt { margin:12px 0; border-color:var(--hq-rule); }
+#view.view[data-route="home"] #home-wrap .home-week-receipt :is(.home-receipt-close,.home-receipt-roast) { border-color:var(--hq-rule); }
+#view.view[data-route="home"] #home-wrap .home-pickem-card { background:var(--hq-tint); border:0; border-radius:8px; padding:14px; }
+#view.view[data-route="home"] #home-wrap .home-league-tools .home-tool-card { border-color:var(--hq-rule); padding-block:14px; }
+#view.view[data-route="home"] #home-wrap .home-league-file .home-archive-paths a { border:1px solid var(--line); border-radius:6px; }
+#home-wrap :is(a,summary,button):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media(hover:hover) {
+ .home-playoff-games a.postseason-game:hover,.home-playoff-field a:hover { background:var(--hover-soft); }
+}
+@media(min-width:900px) {
+ #view.view[data-route="home"] #home-wrap[data-home-studio] {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  column-gap:clamp(20px,2.5vw,36px); align-items:start;
+ }
+ #home-wrap[data-home-studio]>* { grid-column:1/-1; min-width:0; }
+ #home-wrap[data-home-studio]>.home-alert-slot { grid-row:1; }
+ #home-wrap[data-home-studio]>.home-newspaper-masthead { grid-row:2; }
+ #home-wrap:not([data-playoff-lead=ready])>[data-home-gameday-slot]:not(:empty) { grid-area:3/1; align-self:stretch; display:grid; }
+ #view.view[data-route="home"] #home-wrap[data-home-studio] [data-home-gameday-slot]>.gameday-card { padding:18px; margin-bottom:14px; }
+ #view.view[data-route="home"] #home-wrap[data-home-studio] .home-matchup-entry { top:8px; right:18px; }
+ #home-wrap:not([data-playoff-lead=ready])>[data-home-gameday-slot]:not(:empty)+.home-broadcast { grid-area:3/2; }
+ #home-wrap[data-home-studio][data-playoff-lead=ready] { grid-template-rows:auto auto auto auto minmax(auto,1fr); }
+ #home-wrap[data-playoff-lead=ready]>[data-home-playoff-lead] { grid-column:1; grid-row:3/6; }
+ #home-wrap[data-playoff-lead=ready]>.home-broadcast { grid-area:3/2; }
+ #home-wrap[data-playoff-lead=ready]>.home-studio-tabs { grid-area:4/2; }
+ #home-wrap[data-playoff-lead=ready]>[data-home-studio-panel] { grid-area:5/2; }
+ #view.view[data-route="home"] #home-wrap[data-home-studio] [data-home-rhythm-flow] {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(20px,2.5vw,36px); align-items:start; padding-top:18px;
+ }
+ #view.view[data-route="home"] #home-wrap[data-home-studio] [data-home-rhythm-flow]>* { margin-top:0; min-width:0; }
+ #home-wrap [data-home-rhythm-flow]>:is([hidden],:empty)+.home-week-desk { grid-column:1/-1; }
+ #home-wrap[data-home-studio]>:is(.home-banter,.home-league-desk,[data-home-lore-slot],.home-injury-panel) { width:min(100%,800px); justify-self:center; }
+}

@@ -465,10 +465,10 @@ export async function render(view) {
     ${homeNewspaperMasthead({ founded: LEAGUE_FOUNDED,seasonYear:leagues.data?.[0]?.season })}
     <div data-home-playoff-lead hidden></div>
     <div data-home-gameday-slot data-home-personal-part="matchup"></div>
-    ${homeStudioTabs()}
     <section class="home-broadcast is-loading" data-content-state="loading" aria-busy="true" aria-label="League broadcast">
       <div class="home-broadcast-loading" role="status"><span></span><strong>Loading league broadcast</strong></div>
     </section>
+    ${homeStudioTabs()}
     <section id="home-studio-panel-week" role="tabpanel" aria-labelledby="home-studio-tab-week" data-home-studio-panel="week">
     <div class="home-frontpage">
     <div class="home-personal-desk">

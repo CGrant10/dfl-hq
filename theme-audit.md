@@ -1,3 +1,15 @@
+# Home and shared navigation · 1.651.0
+
+Reviewed Light and Dark in Chromium at mobile and desktop widths, including
+320px, 390px and 1366px. Checked opening, contrast, selected and focused tabs,
+More, trade alert, matchups, playoff status, broadcast, lineup action and rankings.
+The compiled app used read-only league data. The matchup check also exposed
+the existing fallback card. Enlarged text reflows without page-width overflow.
+Weeks 15–18 passed the postseason fixture checks. Physical devices, individual
+team palettes and the installed app update flow were not tested.
+
+---
+
 # Drawn sprite-frame audit · 1.649.0
 
 Reviewed real frame changes in Light/Dark mobile broadcasts and page headers.
