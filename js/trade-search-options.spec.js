@@ -22,6 +22,13 @@ describe('visible, validated trade search settings',()=>{
   applyTradeOptions(state,{...state,excludedSendIds:['wr'],receivePositions:['RB','WR'],maxPlayers:4,horizon:'next4'},{team,pool});
   const html=tradeOptionsMarkup(state,pool);expect(html).toContain('data-tb-option="goal"');expect(html).toContain('data-tb-remove-filter="protect:wr"');expect(html).toContain('Keep Wide Receiver');expect(html).toContain('value="4" selected>4');expect(html).toContain('RB + WR');
  });
+ it('shows only applied filters and makes each one removable',()=>{
+  const state=shop();
+  expect(tradeOptionsMarkup(state,pool)).not.toContain('data-tb-remove-filter');
+  applyTradeOptions(state,{...state,receivePositions:['RB','QB'],goal:'RB',maxPlayers:4,sendCount:'1',receiveCount:'2',horizon:'next4',excludedSendIds:['wr']},{team,pool});
+  const html=tradeOptionsMarkup(state,pool);
+  for(const key of ['positions','goal','size','sendCount','receiveCount','horizon','protect:wr'])expect(html).toContain('data-tb-remove-filter="'+key+'"');
+ });
  it('does not accept forged goals, horizons, sizes or package counts',()=>{
   const state=shop();applyTradeOptions(state,{receivePositions:[],excludedSendIds:['other'],maxPlayers:999,sendCount:'oops',receiveCount:'-3',goal:'invented',horizon:'never'},{team,pool});
   expect(state).toMatchObject({maxPlayers:8,goal:'best',horizon:'season',receivePositions:[],excludedSendIds:[],sendCount:'any',receiveCount:'any'});

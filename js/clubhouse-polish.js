@@ -29,10 +29,17 @@ export function mountClubhousePolish(root,{getHero=card=>card?.querySelector('.c
  const textMeasure=document.createElement('canvas').getContext('2d');
  const fitTabs=()=>{
   if(!tabs?.clientWidth||!textMeasure)return;
-  const buttons=[...tabs.querySelectorAll('[data-clubhouse-tab]')];let minimum=44;
-  for(const item of buttons){const style=getComputedStyle(item);textMeasure.font=style.font;minimum=Math.max(minimum,Math.ceil(textMeasure.measureText(item.textContent.trim()).width+parseFloat(style.paddingLeft)+parseFloat(style.paddingRight))+4)}
-  const columns=[6,3,2,1].find(count=>count<=buttons.length&&tabs.clientWidth/count>=minimum)||1;
-  const tracks=`repeat(${columns}, minmax(0px, 1fr))`;if(tabs.style.gridTemplateColumns!==tracks)tabs.style.gridTemplateColumns=tracks;
+  const widths=[...tabs.querySelectorAll('[data-clubhouse-tab]')].map(item=>{
+   const style=getComputedStyle(item);
+   textMeasure.font=style.font;
+   const text=textMeasure.measureText(item.textContent.trim()).width;
+   return Math.max(44,Math.ceil(text+parseFloat(style.paddingLeft)+parseFloat(style.paddingRight))+4);
+  });
+  // A short tab can give its spare width to a longer label before wrapping.
+  const fits=widths.reduce((sum,w)=>sum+w,0)<=tabs.clientWidth;
+  const columns=[3,2,1].find(n=>tabs.clientWidth/n>=Math.max(...widths))||1;
+  const tracks=fits?widths.map(w=>`minmax(${w}px, 1fr)`).join(' '):`repeat(${columns}, minmax(0px, 1fr))`;
+  if(tabs.style.gridTemplateColumns!==tracks)tabs.style.gridTemplateColumns=tracks;
  };
  const syncTabs=(animate=false)=>{
   if(!current()||!indicator)return;
@@ -65,11 +72,15 @@ export function mountClubhousePolish(root,{getHero=card=>card?.querySelector('.c
   const faceoff=getHero(card);if(!faceoff)return;
   const reveal=()=>{
    stopWaiting();if(!canPlay()||card.closest('[hidden]')||!visible(faceoff))return;
-   if(direction)play(faceoff,[{opacity:.65,transform:`translateX(${direction*18}px)`},{opacity:1,transform:'translateX(0)'}],{duration:280});
+   // Slide once on a switch. Keep the opposing entrances for the initial reveal.
+   if(direction){
+    play(faceoff,[{opacity:.82,transform:`translateX(${direction*12}px)`},{opacity:1,transform:'translateX(0)'}],{duration:210});
+    return;
+   }
    // Match GameDay's opposing entrances without moving the live score surfaces.
    for(const [index,side] of [...faceoff.querySelectorAll('.clubhouse-game-side')].entries()){
     for(const identity of side.querySelectorAll(':scope > .clubhouse-team-mark,:scope > .clubhouse-matchup-name')){
-     play(identity,[{opacity:0,transform:`translateX(${index?24:-24}px) scale(.98)`},{opacity:1,transform:'translateX(0) scale(1)'}],{duration:direction?360:600,delay:index*70,fill:'backwards'});
+     play(identity,[{opacity:0,transform:`translateX(${index?24:-24}px) scale(.98)`},{opacity:1,transform:'translateX(0) scale(1)'}],{duration:360,delay:index*35,fill:'backwards'});
     }
    }
    const light=faceoff.querySelector('.clubhouse-stage-light');

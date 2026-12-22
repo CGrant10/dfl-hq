@@ -51,7 +51,7 @@ body .topbar { background:var(--shell-bg); box-shadow:0 1px var(--shell-line); b
  #tabbar.is-in-season :is(a,.tabmore) { font-size:.8125rem; gap:9px; }
  #tabbar.has-indicator::before { top:calc(var(--tab-y,0px) + var(--tab-h,48px) - 2px); }
 }
-#more,.view[data-route="home"] { --font-cabinet:var(--font-ui); --cabinet-surface:var(--hq-panel); --cabinet-edge:var(--hq-rule); }
+body { --font-cabinet:var(--font-ui); --cabinet-surface:var(--hq-panel); --cabinet-edge:var(--hq-rule); }
 #more .sheet-card { background:var(--bg); }
 #more .sheet-head { border-color:var(--hq-rule); }
 #more .sheet-head #more-title { font-size:1.375rem; letter-spacing:-.04em; }
@@ -195,4 +195,306 @@ body:has(#view[data-route="home"]),#view.view[data-route="home"] { background:va
  #view.view[data-route="home"] #home-wrap[data-home-studio] [data-home-rhythm-flow]>* { margin-top:0; min-width:0; }
  #home-wrap [data-home-rhythm-flow]>:is([hidden],:empty)+.home-week-desk { grid-column:1/-1; }
  #home-wrap[data-home-studio]>:is(.home-banter,.home-league-desk,[data-home-lore-slot],.home-injury-panel) { width:min(100%,800px); justify-self:center; }
+}
+
+/* Shared controls, section headings and loading states */
+#view.view[data-route][data-cabinet-system] {
+ & :is(.page-head,.utility-head,.notification-head,.tb-head-row,.sb-brand) h1 {
+  font:740 1.5rem/1.2 var(--font-ui); letter-spacing:-.045em; text-transform:none;
+ }
+ & :is(.section-title,.card-title,.clubhouse-heading h2) { letter-spacing:-.025em; text-transform:none; }
+ & :is(.btn,.trade-picker-trigger,.tb-protected-button) { border-radius:7px; box-shadow:none; }
+ & :is(.btn,summary,.linkbtn):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+}
+.route-placeholder .loading-primary :is(.loading-scoreboard,.loading-profile,.loading-setup,.loading-broadcast) {
+ border-radius:9px; background:var(--hq-panel); box-shadow:inset 0 0 0 1px var(--hq-rule);
+}
+.route-placeholder .loading-primary .loading-route-head .route-placeholder-label {
+ font:740 1.5rem/1.2 var(--font-ui); letter-spacing:-.045em; text-transform:none; border:0;
+}
+.route-placeholder .loading-row .loading-avatar { border-radius:50%; }
+@media (prefers-reduced-motion:no-preference) {
+ html:not([data-ui-motion=off]) #view.view :is(.btn,.tb-player-link,.sb-outcome,.trade-picker-trigger):not([data-motion=off] *):enabled {
+  transition:background-color 150ms ease,border-color 150ms ease,scale 140ms ease;
+  &:active { scale:.98; translate:none; }
+ }
+}
+
+/* Clubhouse */
+#view.view[data-route="clubhouse"] .clubhouse-command-center[data-clubhouse-design="stadium"] {
+ & .clubhouse-topline { align-items:start; margin:0 0 6px; }
+ & .clubhouse-header { align-items:start; padding:0; }
+ & .clubhouse-header h1 { font:740 1.5rem/1.25 var(--font-ui); letter-spacing:-.045em; text-transform:none; }
+ & .clubhouse-header>div { flex:1 1 8rem; }
+ & .clubhouse-header [data-clubhouse-share] { padding:0 6px; min-height:44px; border:0; background:none; color:var(--accent); font:620 .75rem/1.4 var(--font-ui); box-shadow:none; }
+ & .clubhouse-edition { gap:2px 10px; }
+ & .clubhouse-edition :is(time,.clubhouse-status) { font:510 .6875rem/1.4 var(--font-ui); color:var(--hq-quiet); text-transform:none; letter-spacing:0; border:0; padding:0; }
+ & .clubhouse-context>summary { color:var(--text); }
+ & .clubhouse-matchup-strip { gap:8px; border:none; padding-block:4px; }
+ & .clubhouse-scoreboard-game { border-radius:6px; background:transparent; color:var(--body-text); }
+ & .clubhouse-scoreboard-game[aria-pressed=true] { background:var(--hq-tint); color:var(--text); }
+ & .clubhouse-scoreboard-game .dfl-team-mark { border-radius:50%; }
+ & .clubhouse-duel-host { margin-inline:0; }
+ & .clubhouse-duel[data-cabinet-panel] { padding:12px 8px; margin:6px 0; }
+ & .clubhouse-duel::before { content:none; }
+ & .clubhouse-duel>.clubhouse-matchup-state {
+  position:static; transform:none; margin:0 auto 8px; justify-content:center;
+  max-width:none; background:none; padding:0; font:640 .625rem/1.45 var(--font-ui); color:var(--hq-quiet);
+ }
+ & .clubhouse-duel>.clubhouse-matchup-state::before,
+ & .clubhouse-duel>.clubhouse-matchup-state::after { content:none; }
+ & .clubhouse-duel>.clubhouse-matchup-state[data-state=live] { color:var(--accent); gap:6px; }
+ & .clubhouse-duel>.clubhouse-matchup-state[data-state=live]::before {
+  content:""; width:6px; height:6px; flex:0 0 6px; background:currentColor; border-radius:50%; border:0;
+ }
+ & .clubhouse-duel .clubhouse-game-teams { padding:0 4px; gap:6px 26px; }
+ & .clubhouse-duel .clubhouse-game-side { align-items:center; }
+ & .clubhouse-duel .clubhouse-game-side>b,
+ & .clubhouse-duel .clubhouse-game-side>b[data-wide-score] {
+  font:760 min(2.625rem,8.45cqi)/1.12 var(--font-ui); letter-spacing:-.05em;
+  font-variant-numeric:tabular-nums; align-self:center; text-decoration:none;
+ }
+ & .clubhouse-game-side [data-matchup-score-value] { font:inherit; letter-spacing:inherit; }
+ & .clubhouse-duel .clubhouse-team-mark { box-shadow:0 0 0 2px color-mix(in srgb,var(--team-accent,var(--accent)) 75%,var(--hq-panel)); }
+ & .clubhouse-duel .clubhouse-matchup-name { min-width:0; margin:2px 0 0; }
+ & .clubhouse-duel .clubhouse-matchup-name strong { font:610 .8125rem/1.4 var(--font-ui); color:var(--body-text); letter-spacing:-.01em; }
+ & .clubhouse-duel[data-matchup-state=final] [data-lead=true]>b { color:var(--accent); }
+ & .clubhouse-duel-versus { top:22px; font:550 .625rem/1.1 var(--font-ui); color:var(--hq-quiet); }
+ & .clubhouse-tab-shell { margin:0 0 12px; }
+ & .clubhouse-tabs { border-bottom:1px solid var(--hq-rule); }
+ & .clubhouse-tabs>button { font-size:.6875rem; letter-spacing:-.015em; }
+ & .clubhouse-heading h2 { font:690 1.0625rem/1.3 var(--font-ui); }
+ & .clubhouse-matchup-card[data-matchup-state=final] .gd-compare-row { padding-bottom:6px; }
+ & .gd-compare-row { row-gap:2px; }
+ & .gd-compare-row+.gd-compare-row { box-shadow:inset 0 1px var(--hq-rule); }
+ & .gd-compare-player, & .gd-compare-player:nth-child(3) { padding:8px 0 2px; gap:2px 6px; }
+ & .gd-compare-player .gameday-player-score b { font:730 1.0625rem/1.3 var(--font-ui); letter-spacing:-.035em; font-variant-numeric:tabular-nums; }
+ & .gd-compare-player .dfl-player-portrait { border-radius:7px; }
+ & .gd-compare-player .dfl-player-copy strong { font:610 .78125rem/1.35 var(--font-ui); letter-spacing:-.018em; }
+ & .gd-compare-player .dfl-player>em { color:var(--warn-ink); background:var(--warn-bg); padding:2px 5px; border-radius:4px; }
+ & .gd-compare-slot { color:var(--hq-quiet); font-weight:650; letter-spacing:.025em; }
+ & .gd-player-stat-line { font:500 .6875rem/1.35 var(--font-ui); color:var(--body-text); padding-bottom:2px; }
+ & .gd-player-week-average { color:var(--hq-quiet); font-variant-numeric:tabular-nums; }
+ @container stadium-view (max-width:20rem) {
+  & .clubhouse-duel .clubhouse-game-teams { grid-template-rows:repeat(4,auto); }
+  & .clubhouse-duel .clubhouse-game-side:nth-child(n) { grid-template-columns:minmax(0,1fr); grid-row:1/span 4; }
+  & .clubhouse-duel .clubhouse-game-side:nth-child(n)>.clubhouse-team-mark { grid-area:1/1; justify-self:center; }
+  & .clubhouse-duel .clubhouse-game-side:nth-child(n)>b { grid-area:2/1; text-align:center; font-size:min(1.625rem,9cqi); }
+  & .clubhouse-duel .clubhouse-matchup-name { grid-row:3; }
+  & .clubhouse-duel .clubhouse-remaining { grid-row:4; }
+  & .clubhouse-duel-versus { top:calc(50px + .9rem); }
+ }
+ @media(min-width:680px) {
+  & .clubhouse-tabs>button { font-size:.875rem; }
+  & .gd-compare-player .dfl-player-copy strong { font-size:.875rem; }
+ }
+ @container stadium-view (min-width:32rem) {
+  & .clubhouse-duel .clubhouse-game-teams { max-width:43rem; margin:auto; gap:8px 60px; }
+  & .clubhouse-duel .clubhouse-game-side:nth-child(n) { grid-template-columns:1fr auto; gap:6px 18px; }
+  & .clubhouse-duel .clubhouse-game-side:nth-child(2) { grid-template-columns:auto 1fr; }
+  & .clubhouse-duel .clubhouse-team-mark { width:52px; height:52px; justify-self:end; }
+  & .clubhouse-duel .clubhouse-game-side:nth-child(2)>.clubhouse-team-mark { justify-self:start; }
+  & .clubhouse-duel-versus { top:26px; }
+  & .clubhouse-duel .clubhouse-matchup-name strong { font-size:.9375rem; }
+
+ }
+}
+
+@media(min-width:960px) {
+ #view.view[data-route="trade"]:has(.tb-board>.tb-setup) { width:min(100%,1200px); max-width:1200px; }
+}
+/* Trade finder. Keep the form and generated results in reading order. */
+#view.view[data-cabinet-system][data-route="trade"][data-page-system] .td-page {
+ & .tb-head-row { align-items:center; gap:4px 12px; margin-bottom:10px; }
+ & .tb-head-row h1 { font-size:1.5rem; letter-spacing:-.045em; }
+ & .td-entry-actions { border-bottom:1px solid var(--hq-rule); }
+ & .td-entry-actions button { font:610 .8125rem/1.3 var(--font-ui); letter-spacing:-.015em; }
+ & .tb-setup-body { padding:0; gap:8px; }
+ & .tb-team-choices .tb-team-choice, & .tb-quick-targets .trade-picker-trigger {
+  border:1px solid var(--hq-rule); border-radius:7px; background:var(--hq-panel); min-height:44px;
+ }
+ & .tb-team-choices .tb-team-choice { padding-inline:8px; }
+ & .tb-team-choice .dfl-team-mark { border-radius:50%; flex:none; }
+ & .tb-team-choices .tb-team-choice strong { font-weight:610; color:var(--text); }
+ & .tb-quick-targets .trade-picker-trigger { padding:6px 10px; }
+ & .tb-filter-toolbar { margin:2px 0; }
+ & .tb-options-bar { padding:6px 12px; gap:5px; margin:0; border-radius:9px; }
+ & .tb-settings-heading { min-height:36px; margin:0; }
+ & .tb-settings-heading h2 { font:690 1rem/1.35 var(--font-ui); letter-spacing:-.025em; text-transform:none; }
+ & .tb-settings-positions>span small { color:var(--hq-quiet); }
+ & .tb-receive-options label {
+  border-radius:6px; border:1px solid var(--hq-rule); background:transparent; color:var(--hq-quiet);
+ }
+ & .tb-receive-options label:has(input:checked) {
+  background:var(--hq-tint); border-color:color-mix(in srgb,var(--accent) 32%,var(--hq-rule)); color:var(--text);
+ }
+ & .tb-receive-options input { accent-color:var(--accent); }
+ & .tb-receive-options label:focus-within { outline:2px solid var(--accent); outline-offset:2px; }
+ & .tb-settings-fields :is(select,.tb-protected-button) {
+  border:1px solid var(--control-line); border-radius:7px; background:var(--bg); color:var(--text); font-weight:540;
+ }
+ & .tb-settings-fields .tb-protected-button { font-size:.8125rem; }
+ & .tb-size-options>summary { min-height:44px; padding:4px 0; }
+ & .tb-settings-bottom { min-height:0; padding:0; margin:0; }
+ & .tb-settings-bottom a { font:550 .75rem/1.4 var(--font-ui); text-decoration:none; }
+ & .tb-active-filters:not(:empty) { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+ & .tb-active-filters button { padding:6px 10px; min-height:38px; background:var(--hq-tint); border:1px solid var(--hq-rule); border-radius:6px; font:570 .75rem/1.35 var(--font-ui); color:var(--text); }
+ & .tb-active-filters button i { color:var(--accent); font-size:1rem; }
+ & .tb-intent { margin-block:12px; }
+ & .tb-intent-options { border:1px solid var(--hq-rule); border-radius:8px; background:var(--hq-panel); }
+ & .tb-intent-options button { min-height:44px; border-radius:6px; }
+ & [data-tb-offers]>.section-title { font:700 1.0625rem/1.4 var(--font-ui); text-transform:none; letter-spacing:-.03em; }
+ & [data-tb-offers]>.section-title .count { color:var(--hq-quiet); font:500 .6875rem/1.4 var(--font-ui); letter-spacing:0; }
+ & .tb-tier[open]>div { gap:12px; align-items:start; }
+ & .tb-offer[data-cabinet-panel] { padding:11px 12px 2px; border:0; margin:0; }
+ & .tb-offer>header { align-items:center; padding:0 0 9px; border-bottom:1px solid var(--hq-rule); margin:0; }
+ & .tb-offer-owner { gap:7px; }
+ & .tb-offer-owner strong { font:630 .8125rem/1.35 var(--font-ui); letter-spacing:-.015em; color:var(--text); }
+ & .tb-offer-verdict { font:550 .6875rem/1.35 var(--font-ui); }
+ & .tb-offer-value {
+  position:relative; padding-bottom:4px;
+  background:linear-gradient(to right,var(--accent) var(--value-match),var(--line-soft) 0) bottom / 100% 2px no-repeat;
+ }
+ & .tb-offer-value strong { font:740 1.125rem/1.2 var(--font-ui); letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+ & .tb-offer-flow { margin-block:8px; gap:10px; }
+ & .tb-package>small { color:var(--hq-quiet); font:590 .6875rem/1.4 var(--font-ui); }
+ & .tb-package .tb-player-link { padding-block:1px; min-height:40px; }
+ & .tb-player-link .dfl-player-portrait { width:27px; height:30px; border-radius:6px; }
+ & .tb-player-link .dfl-player-copy strong { font:590 .75rem/1.35 var(--font-ui); letter-spacing:-.015em; }
+ & .tb-player-link .dfl-player-copy small { color:var(--hq-quiet); font:480 .65625rem/1.4 var(--font-ui); }
+ & .tb-offer-preview>summary { padding:4px 0; }
+ & .tb-offer-footer { border-top:1px solid var(--hq-rule); padding:2px 0; }
+ & .tb-offer-analyze { font:650 .8125rem/1.3 var(--font-ui); }
+ & .tb-card-actions button[aria-pressed=true] { color:var(--accent); background:var(--hq-tint); border-radius:6px; }
+ @media(min-width:960px) {
+  & .tb-board:has(>.tb-setup) { display:grid; grid-template-columns:minmax(20rem,34%) minmax(0,1fr); column-gap:28px; align-items:start; }
+  & .tb-board>* { grid-column:1/-1; min-width:0; }
+  & .tb-board>.tb-setup { grid-column:1; grid-row:span 3; }
+  & .tb-board>:is(.tb-intent,[data-tb-board-tools],[data-tb-offers]) { grid-column:2; }
+  & .tb-tier[open]>div { grid-template-columns:repeat(auto-fit,minmax(min(100%,21.75rem),1fr)); }
+ }
+}
+
+/* Sportsbook. Keep the paper and its ink paired in every team theme. */
+#view.view[data-route="sportsbook"] {
+ --book-paper-ink:#211b15; --book-paper-muted:#5e5449; --book-paper-ground:#f4ecdd;
+}
+#view.view[data-page-system][data-cabinet-system][data-route="sportsbook"][data-daily-desk] #sportsbook-wrap.sb-lineboard {
+ --book-rule:var(--hq-rule); --book-price-line:var(--control-line);
+ background:none;
+ & .sb-masthead { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:start; padding-block:8px; }
+ & .sb-brand { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; justify-items:start; }
+ & .sb-brand h1 { font:740 1.5rem/1.25 var(--font-ui); letter-spacing:-.045em; text-transform:none; }
+ & .sb-account { justify-items:end; }
+ & .sb-my-bets { font:580 .8125rem/1.4 var(--font-ui); color:var(--body-text); }
+ & .sb-wallet { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:flex-end; gap:4px; }
+ & .sb-wallet small { color:var(--hq-quiet); font:590 .625rem/1.3 var(--font-ui); letter-spacing:.06em; }
+ & .sb-wallet strong { font:750 1.375rem/1.2 var(--font-ui); letter-spacing:-.035em; font-variant-numeric:tabular-nums; }
+ & .sb-claim-row .sb-claim { background:var(--hq-tint); color:var(--accent); border:1px solid var(--hq-rule); min-height:44px; padding-inline:12px; }
+ & .sb-tabs { border-color:var(--hq-rule); margin:0; }
+ & .sb-week-nav { margin-block:14px; align-items:center; }
+ & .sb-week-nav>div { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 10px; }
+ & .sb-week-nav strong { flex-basis:100%; font:710 1.25rem/1.3 var(--font-ui); letter-spacing:-.035em; text-transform:none; }
+ & .sb-week-nav :is(small,span) { color:var(--hq-quiet); font:510 .6875rem/1.4 var(--font-ui); }
+ & .sb-week-nav button { border:1px solid var(--hq-rule); background:var(--hq-panel); border-radius:7px; }
+ & .sb-fantasy-slate .sb-board-head h2 { font:650 .875rem/1.4 var(--font-ui); letter-spacing:-.02em; text-transform:none; }
+ & .sb-fantasy-slate .sb-empty { background:var(--hq-panel); border:1px solid var(--hq-rule); padding:22px 12px; border-radius:8px; font:500 .875rem/1.45 var(--font-ui); }
+ & .sb-fantasy-slate .sb-line-columns { border-color:var(--hq-rule); color:var(--hq-quiet); font:620 .625rem/1.4 var(--font-ui); letter-spacing:.05em; }
+ & .sb-market-grid .sb-market { border-color:var(--hq-rule); padding-block:8px; }
+ & .sb-market-grid .sb-your-matchup { background:var(--hq-tint); box-shadow:none; }
+ & .sb-market-grid .sb-your-matchup-label { color:var(--accent); }
+ & .sb-market-grid .sb-rotation { font:550 .625rem/1.4 var(--font-ui); color:var(--hq-quiet); }
+ & .sb-lineboard-outcomes .sb-outcome { min-height:48px; }
+ & .sb-lineboard-outcomes .sb-outcome .sb-team-mark { border-radius:50%; }
+ & .sb-lineboard-outcomes .sb-outcome-name { display:flex; flex-wrap:nowrap; align-items:center; gap:4px; text-align:left; font:600 .8125rem/1.4 var(--font-ui); }
+ & .sb-outcome-name:not(:has(.sb-held)) { grid-template-columns:minmax(0,1fr) auto; }
+ & .sb-outcome-name:not(:has(.sb-held))>[data-sb-outcome-name] { grid-column:1; }
+ & .sb-outcome-name:not(:has(.sb-held))>.sb-fantasy-result { grid-area:1/2; }
+ & .sb-outcome-name .sb-fantasy-result { flex:none; margin:0; }
+ & .sb-lineboard-outcomes .sb-outcome-projection { font:610 .8125rem/1.4 var(--font-ui); font-variant-numeric:tabular-nums; }
+ & .sb-lineboard-outcomes>.sb-outcome>.sb-price {
+  background:var(--hq-panel); border:1px solid var(--control-line); color:var(--text); border-radius:7px;
+  font:720 .9375rem/1.3 var(--font-ui); font-variant-numeric:tabular-nums; letter-spacing:-.02em;
+ }
+ & .sb-lineboard-outcomes>.sb-outcome.is-picked>.sb-price { background:var(--accent-fill); border-color:var(--accent-fill); color:var(--on-accent); }
+ & .sb-lineboard-outcomes>.sb-outcome:disabled>.sb-price { border-color:transparent; color:var(--body-text); background:none; }
+ & .sb-pickem-hero h2 { font:690 1.125rem/1.3 var(--font-ui); letter-spacing:-.03em; text-transform:none; }
+ & .sb-pickem-games { gap:0; }
+ & .sb-pickem-games .sb-pickem-game[data-cabinet-panel] {
+  padding:13px 0; margin:0; border:none; border-top:1px solid var(--hq-rule);
+  background:none!important; box-shadow:none!important; border-radius:0!important;
+ }
+ & .sb-pickem-gamehead { color:var(--hq-quiet); margin:0 0 7px; }
+ & .sb-pickem-sides>button { background:var(--hq-panel); border:1px solid var(--line); padding:9px; border-radius:7px; }
+ & .sb-pickem-sides>button[aria-pressed=true] { background:var(--hq-tint); border-color:var(--accent); color:var(--text); }
+ & .sb-pickem-sides .sb-pickem-quote { font-variant-numeric:tabular-nums; }
+ & .sb-pickem-game .sb-pickem-weather { color:var(--hq-quiet); margin-top:6px; }
+ & .sb-slipbar { color:var(--book-paper-ink); background:var(--book-paper-ground); border-radius:8px; }
+ @container odds-board (max-width:20rem) {
+  & .sb-wallet small { flex-basis:100%; text-align:right; }
+  & .sb-brand h1 { font-size:1.25rem; }
+ }
+ @container odds-board (max-width:16rem) {
+  & .sb-masthead { grid-template-columns:minmax(0,1fr); }
+  & .sb-account { justify-items:start; }
+  & .sb-wallet { justify-content:flex-start; }
+  & .sb-wallet small { text-align:left; }
+ }
+ @container odds-board (min-width:44rem) {
+  & .sb-pickem-games { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:28px; }
+  & .sb-lineboard-outcomes .sb-outcome-name { font-size:.9375rem; }
+  & .sb-lineboard-outcomes .sb-outcome { min-height:54px; }
+ }
+}
+#view.view[data-route="sportsbook"] dialog.sb-slip {
+ border:1px solid var(--hq-rule); border-radius:14px 14px 0 0; background:var(--hq-panel);
+ & .sb-slip-head h2 { font:720 1.25rem/1.3 var(--font-ui); letter-spacing:-.035em; }
+ & .sb-slip-picks { color:var(--book-paper-ink); background:var(--book-paper-ground); padding:4px 10px; border-radius:6px; }
+ & .sb-slip-picks .sb-slip-pick { background:none; border:0; border-radius:0; padding:9px 0; }
+ & .sb-slip-pick+.sb-slip-pick { border-top:1px dashed color-mix(in srgb,var(--book-paper-muted) 45%,transparent); }
+ & .sb-slip-pick :is(.sb-slip-pick-odds,strong) { color:var(--book-paper-ink); font-weight:700; }
+ & .sb-slip-pick :is(.sb-slip-index,.sb-slip-drop,small) { color:var(--book-paper-muted); background:none; border:0; }
+ & .sb-slip-pick button:focus-visible { outline:2px solid var(--book-paper-ink); outline-offset:-3px; }
+ & :is(.sb-slip-pick-odds,.sb-slip-totals,.sb-slip-price,output,input) { font-variant-numeric:tabular-nums; }
+ & .sb-slip-price strong { font-size:1.375rem; letter-spacing:-.035em; }
+ & .sb-slip-footer { border-color:var(--hq-rule); }
+ @media(min-width:680px) { border-radius:14px; }
+}
+
+/* Manual trades and side-by-side comparisons */
+#view.view[data-cabinet-system][data-route="trade"] .td-page .td-custom {
+ &>.ta-report-title { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:2px 12px; min-height:44px; border-color:var(--hq-rule); }
+ &>.ta-report-title::after { display:none; }
+ &>.ta-report-title h2 { white-space:normal; }
+ @media(max-width:28rem) {
+  &>.ta-report-title { grid-template-columns:minmax(0,1fr) auto; }
+  &>.ta-report-title .ta-fold-hint { margin:0; grid-column:1; }
+  &>.ta-report-title .ta-fold-chevron { grid-area:1/2/3/3; }
+ }
+ & .ta-report-title h2 { font:690 1.0625rem/1.3 var(--font-ui); letter-spacing:-.03em; text-transform:none; }
+ & .ta-report-title h2::after { display:none; }
+ &>.ta-section-body { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:8px 12px; }
+ &>.ta-section-body>* { min-width:0; grid-column:1/-1; }
+ &>.ta-section-body>.td-working-as { grid-column:1; margin:0; }
+ &>.ta-section-body>.tb-protected-button { grid-column:2; margin:0; height:auto; min-height:44px; }
+ & .td-builder>summary { background:none; padding-inline:0; }
+ & .td-side { border-radius:8px; background:var(--hq-panel); border-color:var(--hq-rule); }
+ & .td-player-copy b { font:610 .8125rem/1.35 var(--font-ui); letter-spacing:-.015em; }
+ & .td-value { font:720 1rem/1.3 var(--font-ui); font-variant-numeric:tabular-nums; }
+ @media(max-width:22rem) {
+  &>.ta-section-body { grid-template-columns:minmax(0,1fr); }
+  &>.ta-section-body>.tb-protected-button { grid-column:1; justify-self:start; }
+ }
+}
+body dialog.trade-offer-sheet {
+ background:var(--bg); border-color:var(--hq-rule);
+ &>header { background:var(--hq-panel); border-color:var(--hq-rule); }
+ &>header h2 { font:700 1.125rem/1.3 var(--font-ui); letter-spacing:-.035em; }
+ & .tob-comparison>section+section { border-color:var(--hq-rule); }
+ & .tob-comparison>section>header>small { color:var(--accent); font:650 .6875rem/1.4 var(--font-ui); }
+ & .tob-comparison>section>header h3 { font-weight:660; letter-spacing:-.02em; }
+ & .tob-metrics { background:var(--hq-panel); padding:10px; border-radius:7px; border:none; }
+ & .tob-metrics>div { flex-wrap:wrap; gap:0 6px; }
+ & .tob-metrics dt { font-size:.6875rem; }
+ & .tob-metrics dd { font:720 .9375rem/1.3 var(--font-ui); font-variant-numeric:tabular-nums; letter-spacing:-.025em; }
 }

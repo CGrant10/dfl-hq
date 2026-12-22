@@ -1,6 +1,6 @@
 /* Shared cabinet finish. Broadcast keeps its existing composition and type. */
 :root { --cabinet-surface:color-mix(in srgb,var(--accent-fill) 2%,var(--bg)); --cabinet-edge:var(--line-soft); --cabinet-press:color-mix(in srgb,var(--accent-fill) 12%,var(--bg)); --cabinet-section-gap:16px; }
-#view.view[data-cabinet-system] [data-cabinet-panel] { border-radius:2px!important; background:var(--cabinet-surface)!important; box-shadow:inset 0 0 0 1px var(--cabinet-edge),inset 0 -2px 0 color-mix(in srgb,var(--accent-fill) 9%,var(--bg))!important; }
+#view.view[data-cabinet-system] [data-cabinet-panel] { border-radius:9px!important; background:var(--cabinet-surface)!important; box-shadow:inset 0 0 0 1px var(--cabinet-edge)!important; }
 #view.view[data-route="home"] #home-wrap[data-home-studio] .home-daily-focus[data-cabinet-panel] { padding:10px 12px; }
 #view.view[data-route="clubhouse"] .clubhouse-command-center .clubhouse-duel[data-cabinet-panel] { padding:10px 8px; margin-block:8px 12px; }
 #view.view[data-route="trade"] .tb-offer[data-cabinet-panel] { padding:10px 10px 0; margin-bottom:10px; }
@@ -18,10 +18,10 @@
 #view.view[data-cabinet-system] :is(.gameday-player-score,.power-row-score,.td-receipt-score,.sb-wallet,.ta-roster-score) { font-variant-numeric:tabular-nums; }
 #view.view[data-route="clubhouse"] .clubhouse-duel>.clubhouse-matchup-state { width:max-content; max-width:100%; margin-inline:auto; padding:3px 8px; border-radius:2px; background:color-mix(in srgb,var(--text) 5%,var(--bg)); color:var(--body-text); font:600 .6875rem/1.4 var(--font-ui); letter-spacing:.03em; }
 #view.view[data-route="clubhouse"] .clubhouse-duel>.clubhouse-matchup-state[data-state="live"] { background:color-mix(in srgb,var(--ok) 12%,var(--bg)); color:var(--ok); }
-/* A control's bottom edge compresses on press and releases smoothly. Native
+/* A short press scales the control without shifting adjacent content. Native
    touch/keyboard ownership remains in mountPressFeedback; tabs keep their rail. */
-html[data-ui-motion="on"] :is(#view.view,#more,dialog) :is(.btn,.home-lineup-primary):not(.ghost):not(:disabled):not([aria-disabled="true"]) { border-radius:2px; box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--text) 24%,transparent); transition:translate 100ms ease-out,box-shadow 160ms ease-out,background-color 160ms ease-out; }
-html[data-ui-motion="on"] :is(#view.view,#more,dialog) :is(.btn,.home-lineup-primary):not(.ghost):not(:disabled):not([aria-disabled="true"])[data-ui-pressed] { translate:0 2px; scale:1; box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--text) 24%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--on-accent) 25%,transparent); }
+html[data-ui-motion="on"] :is(#view.view,#more,dialog) :is(.btn,.home-lineup-primary):not(.ghost):not(:disabled):not([aria-disabled="true"]) { border-radius:7px; box-shadow:none; transition:scale 140ms ease-out,background-color 160ms ease-out; }
+html[data-ui-motion="on"] :is(#view.view,#more,dialog) :is(.btn,.home-lineup-primary):not(.ghost):not(:disabled):not([aria-disabled="true"])[data-ui-pressed] { scale:.98; }
 html[data-ui-motion="on"] :is(#view.view,#more,dialog) .linkbtn[data-ui-pressed] { background-color:var(--cabinet-press); }
 #view.view[data-route="trade"] .td-ink-verdict>strong { font:700 .875rem/1.4 var(--font-cabinet); transform:none; border-width:1px; border-radius:2px; background:var(--cabinet-surface); padding:6px 9px; }
 /* Original two-frame sideline sprites sit only in measured empty header space.

@@ -21,9 +21,9 @@ export function rollScore(host,{from,to,motion=true}={}){
  const stop=()=>{if(stopped)return;stopped=true;cancelUiMotion(clip);clip.remove();if(rolls.get(number)===stop){rolls.delete(number);delete number.dataset.scoreRolling}};
  rolls.set(number,stop);
  const direction=Number(to)>Number(from)?1:-1;
- const timing={duration:300,easing:'cubic-bezier(.16,1,.3,1)',motion};
- const outgoing=animateUi(old,[{transform:'translateY(0)',opacity:1},{transform:`translateY(${-direction*100}%)`,opacity:0}],timing);
- const incoming=animateUi(next,[{transform:`translateY(${direction*100}%)`,opacity:0},{transform:'translateY(0)',opacity:1}],timing);
+ const timing={duration:265,easing:'cubic-bezier(.16,1,.3,1)',motion};
+ const outgoing=animateUi(old,[{transform:'translateY(0)',opacity:1},{opacity:0,offset:.62},{transform:`translateY(${-direction*72}%)`,opacity:0}],timing);
+ const incoming=animateUi(next,[{transform:`translateY(${direction*72}%)`,opacity:0},{opacity:0,offset:.18},{transform:'translateY(0)',opacity:1}],timing);
  if(!outgoing||!incoming){stop();return()=>{}};
  const reaction={};reactions.set(number,reaction);
  if(['hot','cold'].includes(number.dataset.scoreTemperature))number.dispatchEvent(new CustomEvent('dfl:score-flare',{bubbles:true}));

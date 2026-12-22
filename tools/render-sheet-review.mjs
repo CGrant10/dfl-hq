@@ -15,11 +15,12 @@ import {animateUi,cancelUiMotion,cancelUiExit,exitUi,startUiMotion} from './js/u
 import {fitDialogToViewport} from './js/dialog-viewport.js';
 import {esc} from './js/ui.js';
 import {patchGameDay} from './js/game-day-dom.js';
+import {replayIcon} from './js/replay-icons.js';
 import {parseStake,entryReturn,combineOdds} from './js/sportsbook-slip.js';
 import {openPlayerCard} from './js/player-card.js';
 import {saveMode} from './js/theme.js';
 import {savePageChoice} from './js/page-disclosure.js';
-let slip=['1','2'],slipStake=null,slipStakeMember=null,stopSlipDrag=null;
+let slip=['1','2'],slipStake=null,slipStakeMember=null,stopSlipDrag=null,stopSlipReserve=()=>{};
 window.memberId='sheet-fixture';const currentMember=()=>({id:window.memberId});
 const fmtOdds=n=>n>0?'+'+n:String(n),num=n=>Number(n||0).toLocaleString();
 const toast=()=>{},needsMigration=()=>false,isOpen=()=>true;
@@ -33,8 +34,8 @@ ${source.slice(source.indexOf('function slipBar('),source.indexOf('\n}\n',source
 ${source.slice(source.indexOf('function wireSlipAndPicks('),source.indexOf('\n}\n',source.indexOf('function wireSlipAndPicks('))+3)}
 window.showReviewBoard=()=>{
  for(let i=3;i<=6;i++){outcomes.set(String(i),{id:i,market_id:i,label:'Long player name '+i+' over 89.5 receiving yards',odds_american:120});markets.set(String(i),{title:'Player props '+i,status:'open'})}
- slip=[];document.querySelector('#view').dataset.pageSystem='';
- document.querySelector('#view').innerHTML='<div id="sportsbook-wrap"><h1>The Book</h1><section class="sb-market"><h2>Player props</h2>'+[...outcomes.values()].map(o=>'<button type="button" class="sb-outcome" data-bet-outcome="'+o.id+'"><span class="sb-team-mark">DFL</span><span class="sb-outcome-label">'+o.label+'</span><span class="sb-price">+120</span></button>').join('')+'</section><div style="height:1200px"></div><p id="board-last">Last market</p></div><nav id="fixture-nav" style="position:fixed;bottom:0;left:0;width:100%;height:60px;background:var(--bg-2)">DFL · Sportsbook</nav>';
+ slip=[];Object.assign(document.querySelector('#view').dataset,{pageSystem:'',dailyDesk:'sportsbook',cabinetSystem:'1'});
+ document.querySelector('#view').innerHTML='<div id="sportsbook-wrap" class="sb-lineboard"><h1>The Book</h1><section class="sb-market"><h2>Player props</h2>'+[...outcomes.values()].map(o=>'<button type="button" class="sb-outcome" data-bet-outcome="'+o.id+'"><span class="sb-team-mark">DFL</span><span class="sb-outcome-label">'+o.label+'</span><span class="sb-price">+120</span></button>').join('')+'</section><div style="height:1200px"></div><p id="board-last">Last market</p></div><nav id="fixture-nav" style="position:fixed;bottom:0;left:0;width:100%;height:60px;background:var(--bg-2)">DFL · Sportsbook</nav>';
  wireSlipAndPicks(document.querySelector('#view'),outcomes,markets,{balance:500});
 };
 window.showReviewProps=()=>{

@@ -1,3 +1,11 @@
+# Clubhouse, Trades and Sportsbook · 1.652.0
+
+Checked startup, navigation, type contrast, focus and selection in Chromium
+with Dark and Light. Reviewed matchup scores, lineup rows, trade filters,
+offers, manual trades, matchup prices, Pick’em and the paper slip. Tested
+320–1366px layouts and enlarged slip text with a mock wallet. Live scoring,
+actual wagers, installed devices and individual team palettes remain unverified.
+
 # Home and shared navigation · 1.651.0
 
 Reviewed Light and Dark in Chromium at mobile and desktop widths, including
