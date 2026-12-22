@@ -1,3 +1,5 @@
+import {mountHorizontalSwipe} from '../horizontal-swipe.js';
+import {animateUi} from '../ui-motion.js';
 import {loadPostseasonSnapshot,postseasonWeek} from '../postseason-snapshot.js';
 import {seasonFocusMarkup} from '../season-surface.js';
 import {updateStableContent} from '../stable-content.js';
@@ -25,7 +27,16 @@ export async function render(view){
  let postseasonRound=saved?.postseasonRound||null;
  const remember=()=>writeViewMemory(me?.id,memoryKey,{owner,tab,picks,scenarioScope,postseasonRound,expanded:[...expanded],scenarioWeek:race?.week||scenarioWeek});
  const disclosure=mountDisclosureMotion(view,{selector:'.race-league-team,.race-sim-picks,.postseason-secondary',getMotion:()=>readPageChoice('gameday-motion',['on','off'],'on')!=='off',active});
- cleanup=()=>{controller.abort();stopRefresh();disclosure.stop();moves?.stop();moveSequence++;clearTimeout(scenarioTimer);scenarioController?.abort();scenarioSequence++};
+ const roundSwipe=mountHorizontalSwipe(view,{
+  accepts:target=>!!target.closest('#postseason-games,.title-map'),exclude:'input,select,textarea,[contenteditable]',flickVelocity:.52,
+  onEnd:({valid,dx})=>{
+   if(!valid||!active())return;
+   const current=view.querySelector('[data-postseason-round][aria-pressed="true"]');
+   const next=Number(current?.dataset.postseasonRound)+(dx<0?1:-1);
+   view.querySelector(`[data-postseason-round="${next}"]`)?.click();
+  }
+ });
+ cleanup=()=>{roundSwipe.stop();controller.abort();stopRefresh();disclosure.stop();moves?.stop();moveSequence++;clearTimeout(scenarioTimer);scenarioController?.abort();scenarioSequence++};
  view.innerHTML='<div class="stakes-page"><header class="page-head"><h1>Playoff Race</h1></header><p class="race-empty" role="status">Checking the field, remaining schedule and paths…</p></div>';
  const syncScene=()=>{const host=view.querySelector('.stakes-page');if(host)host.dataset.raceLeague=String(tab==='scenarios'&&scenarioScope!=='team');if(host)host.dataset.raceBracketView=String(tab==='bracket');disclosure.motionChanged()};
  const draw=()=>{if(!active())return;const host=view.querySelector('.stakes-page'),paint=()=>{host.innerHTML=playoffRaceMarkup(race,{owner,tab,picks,scenarioScope,expanded:[...expanded],postseasonRound})};if(race.postseason)updateStableContent(host,paint);else paint();syncScene();paintForecast();remember()};
@@ -95,12 +106,23 @@ export async function render(view){
   finally{const button=view.querySelector('[data-race-refresh]');if(button){button.disabled=false;button.textContent='Refresh'}}
  };
  view.addEventListener('click',event=>{
-  const round=event.target.closest('[data-postseason-round]');if(round&&race?.postseason){postseasonRound=Number(round.dataset.postseasonRound);draw();view.querySelector(`[data-postseason-round="${postseasonRound}"]`)?.focus({preventScroll:true});return;}
+  const round=event.target.closest('[data-postseason-round],[data-title-game]');
+  if(round&&race?.postseason){
+   const previous=postseasonRound||race.postseason.phase.round,game=round.dataset.titleGame;
+   postseasonRound=Number(round.dataset.postseasonRound||round.dataset.round);
+   draw();
+   const target=game?view.querySelector(`#postseason-games [data-game-key="title:${game}"]`):view.querySelector(`[data-postseason-round="${postseasonRound}"]`);
+   if(game&&target){target.tabIndex=-1;target.scrollIntoView({block:'nearest'});}
+   target?.focus({preventScroll:true});
+   const panel=game?target:view.querySelector('#postseason-games');
+   if(panel)animateUi(panel,[{opacity:.68,transform:`translateX(${Math.sign(postseasonRound-previous)*12}px)`},{opacity:1,transform:'translateX(0)'}],{duration:180});
+   return;
+  }
   const openSimulator=event.target.closest('[data-race-open-simulator]');if(openSimulator){tab='scenarios';scenarioScope='simulator';draw();view.querySelector('.race-tabs')?.scrollIntoView({block:'start',behavior:'instant'});return}
   const scope=event.target.closest('[data-race-scope]');if(scope){scenarioScope=['team','simulator'].includes(scope.dataset.raceScope)?scope.dataset.raceScope:'league';for(const button of view.querySelectorAll('[data-race-scope]'))button.setAttribute('aria-pressed',String(button.dataset.raceScope===scenarioScope));for(const key of ['league','team','simulator'])view.querySelector('[data-race-'+key+'-view]').hidden=scenarioScope!==key;syncScene();view.querySelector('.race-tabs')?.scrollIntoView({block:'start',behavior:'instant'});remember();return}
   if(event.target.closest('[data-race-expand-all]')){const details=[...view.querySelectorAll('.race-league-team')],open=!details.every(d=>d.open);for(const d of details){d.open=open;if(open)expanded.add(d.dataset.raceLeagueRow);else expanded.delete(d.dataset.raceLeagueRow)}event.target.closest('button').textContent=open?'Collapse all':'Expand all';remember();return}
   const simulate=event.target.closest('[data-race-simulate-owner]');if(simulate){moveSequence++;moves?.stop();owner=simulate.dataset.raceSimulateOwner;scenarioScope='team';tab=race.rows.find(r=>r.sleeperUserId===owner)?.remaining?'scenarios':'path';draw();try{history.replaceState(history.state,'','#/stakes?owner='+encodeURIComponent(owner))}catch{}const result=view.querySelector('.race-whatif-result');if(tab==='scenarios'&&result){result.tabIndex=-1;result.focus({preventScroll:true});result.scrollIntoView({block:'center',behavior:'instant'})}else view.querySelector('.race-hero')?.scrollIntoView({block:'start',behavior:'instant'});return}
-  const team=event.target.closest('[data-race-owner]');if(team&&race){moveSequence++;moves?.stop();owner=team.dataset.raceOwner;const fromField=!!team.closest('.race-field');if(fromField)tab='path';draw();view.querySelector('.race-team-picker [aria-pressed="true"]')?.focus({preventScroll:true});if(fromField)view.querySelector('.race-hero')?.scrollIntoView({block:'start',behavior:'instant'});try{history.replaceState(history.state,'','#/stakes?owner='+encodeURIComponent(owner))}catch{}return}
+  const team=event.target.closest('[data-race-owner]');if(team&&race){moveSequence++;moves?.stop();owner=team.dataset.raceOwner;const fromField=!!team.closest('.league-table');if(fromField)tab='path';draw();view.querySelector('.race-team-picker [aria-pressed="true"]')?.focus({preventScroll:true});if(fromField)view.querySelector('.race-hero,.postseason-hero')?.scrollIntoView({block:'start',behavior:'instant'});try{history.replaceState(history.state,'','#/stakes?owner='+encodeURIComponent(owner))}catch{}return}
   const nav=event.target.closest('[data-race-tab]');if(nav){tab=nav.dataset.raceTab;for(const b of view.querySelectorAll('[data-race-tab]')){const on=b.dataset.raceTab===tab;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;view.querySelector('#'+b.getAttribute('aria-controls')).hidden=!on}syncScene();view.querySelector('.race-tabs')?.scrollIntoView({block:'start',behavior:'instant'});remember();return}
   const rootFor=event.target.closest('[data-race-root-game]');if(rootFor){picks={[rootFor.dataset.raceRootGame]:Number(rootFor.dataset.result)};scenarioScope='team';tab='scenarios';updateForecast();draw();view.querySelector('.race-whatif-result')?.scrollIntoView({block:'center',behavior:'instant'});return}
   const result=event.target.closest('[data-race-pick]');if(result){const key=result.dataset.racePick,value=Number(result.dataset.result);if(Number(picks[key])===value)delete picks[key];else picks[key]=value;updateForecast();remember();return}

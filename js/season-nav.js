@@ -13,8 +13,8 @@ export const PRIMARY_SEASON_ROUTES = [
 
 export const SECONDARY_SEASON_ROUTES = [
   { route: "analyzer", label: "Team Analyzer", icon: "analyzer" },
-  { route: "wall", label: "Wall", icon: "polls" },
-  { route: "facts", label: "DFL Lore", icon: "record" },
+  { route: "wall", label: "Wall", icon: "wall" },
+  { route: "facts", label: "DFL Lore", icon: "lore" },
   { route: "finances", label: "Fees", icon: "finances" },
   { route: "rules", label: "Rules", icon: "rules" },
   { route: "notifications", label: "Notifications", icon: "bell" },
@@ -25,16 +25,16 @@ export const SECONDARY_SEASON_ROUTES = [
   { route: "golf", label: "Golf", icon: "golf" },
   { route: "polls", label: "Polls", icon: "polls" },
   { route: "arena", label: "Arena", icon: "arena" },
-  { route: "proposals", label: "Proposals", icon: "rules" },
+  { route: "proposals", label: "Proposals", icon: "proposals" },
   { route: "stakes", label: "Playoff Race", icon: "record" },
   { route: "admin", label: "Admin", icon: "admin" },
 ];
 
 export const SECONDARY_SEASON_GROUPS = [
-  { label: "League", routes: ["analyzer", "stakes", "history", "facts", "arena"] },
-  { label: "League tools", folded:true, routes: ["calendar", "finances", "rules", "keepers", "proposals"] },
-  { label: "Your account", folded:true, routes: ["notifications", "profile", "admin"] },
-  { label: "Golf, polls & Wall", folded:true, routes: ["golf", "polls", "wall"] },
+  { label: "Competition", routes: ["stakes", "analyzer", "arena", "keepers"] },
+  { label: "League", routes: ["calendar", "finances", "rules", "proposals"] },
+  { label: "Club", routes: ["history", "facts", "polls", "wall", "golf"] },
+  { label: "Account", routes: ["profile", "notifications", "admin"] },
 ];
 const navLabel=label=>label;
 const primaryIcons = { home: 'house', clubhouse: 'users-round', sportsbook: 'book-open', trade: 'arrow-left-right', analyzer: 'chart-no-axes-column-increasing' };
@@ -52,7 +52,7 @@ export function primarySeasonNavMarkup() {
 export function secondarySeasonNavMarkup() {
   return SECONDARY_SEASON_GROUPS.map((group, index) => {
     const title=`<h2 id="quicknav-group-${index}">${group.label.replace('&', '&amp;')}</h2>`,links=`<div>${group.routes.map(route => quickLink(SECONDARY_SEASON_ROUTES.find(item => item.route === route))).join("")}</div>`;
-    return group.folded?`<details class="quicknav-group quicknav-fold"><summary><span class="quicknav-fold-label">${group.label.replace('&', '&amp;')}</span></summary>${links}</details>`:`<section class="quicknav-group" aria-labelledby="quicknav-group-${index}">${title}${links}</section>`;
+    return `<section class="quicknav-group" aria-labelledby="quicknav-group-${index}">${title}${links}</section>`;
   }).join("");
 }
 

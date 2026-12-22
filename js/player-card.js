@@ -1,3 +1,4 @@
+import {uiMotion} from './motion-tokens.js';
 import {patchGameDay} from './game-day-dom.js';
 import {patchPlayerCardScore} from './player-card-score.js';
 import {applyViewingMatchup,setViewingMatchup} from './matchup-view-context.js';
@@ -46,7 +47,7 @@ function setup() {
       const origin=stopConnection.position?.();stopEntrance({closing:true});stopConnection();
       const source = returnTarget();
       const target = source?.querySelector('.dfl-player-portrait') || source?.closest('.dfl-player')?.querySelector('.dfl-player-portrait');
-      if(dialog.dataset.playerCardStage!=='portrait'||origin)stopConnection = connectPortrait(body.querySelector('.dfl-player-portrait'), target, { motion:dialog.dataset.motion !== 'off', duration:280, hideSource:true, origin, easing:'cubic-bezier(.2,.75,.25,1)' });
+      if(dialog.dataset.playerCardStage!=='portrait'||origin)stopConnection = connectPortrait(body.querySelector('.dfl-player-portrait'), target, { motion:dialog.dataset.motion !== 'off', duration:uiMotion.portraitReturn, hideSource:true, origin, easing:'cubic-bezier(.2,.75,.25,1)' });
     }
     if(options.immediate)stopEntrance({closing:true});
     exitSheet(dialog, () => {sheetDrag.reset();dialog.close();}, { ...options, connected:!!stopConnection.position?.() });

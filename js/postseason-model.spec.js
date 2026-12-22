@@ -70,3 +70,21 @@ describe('official playoff paths',()=>{
   const story=postseasonBroadcast(race);expect(story.generator).toBe('postseason');expect(story.figureLabel).toBe('Title contenders');expect(story.href).toBe('#/stakes');
  });
 });
+
+describe('Championship bracket and standings',()=>{
+ it('distinguishes a possible path from an official advance',()=>{
+  const post=buildPostseason(fixture());
+  const html=postseasonMarkup({season:2026,postseason:post,rows:post.rows},{owner:'u1',round:2});
+  expect(html).not.toContain('<small>Advanced</small>');
+  expect(html.match(/data-title-game=/g)).toHaveLength(7);
+  expect(html.match(/ data-path /g)).toHaveLength(3);
+  expect(html).toContain('Winner of game 1');
+  expect(html).toContain('Regular season standings');
+ });
+ it('stops highlighting after an official loss and keeps bowl teams out of the title path',()=>{
+  const post=buildPostseason({...finished(),week:16});
+  const race={season:2026,postseason:post,rows:post.rows};
+  expect(postseasonMarkup(race,{owner:'u2'}).match(/ data-path /g)).toHaveLength(1);
+  expect(postseasonMarkup(race,{owner:'u9'})).not.toContain(' data-path ');
+ });
+});

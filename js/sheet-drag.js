@@ -21,7 +21,7 @@ export function exitSheet(dialog,complete,{connected=false,...options}={}) {
 }
 
 // Only the fixed header owns the gesture; the body and form stay native.
-export function mountSheetDrag(dialog,{handle,canDismiss=()=>true,dismiss,onStart=()=>{}}) {
+export function mountSheetDrag(dialog,{handle,isOpen=()=>dialog.open,canDismiss=()=>true,dismiss,onStart=()=>{}}) {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),viewport=window.visualViewport;
   let gesture=null,frame=0,returning=null,suppressUntil=0,stopped=false;
   dialog.dataset.sheetReady='true';handle.dataset.sheetHandle='true';
@@ -57,7 +57,7 @@ export function mountSheetDrag(dialog,{handle,canDismiss=()=>true,dismiss,onStar
   const down=event=>{
     suppressUntil=0;
     if(event.isPrimary===false){finish(null,true);return;}
-    if(stopped||!dialog.open||dialog.dataset.uiClosing||innerWidth>600||event.button!==0||!canDismiss()||event.target.closest('button,a,input,select,textarea,[contenteditable]'))return;
+    if(stopped||!isOpen()||dialog.dataset.uiClosing||innerWidth>600||event.button!==0||!canDismiss()||event.target.closest('button,a,input,select,textarea,[contenteditable]'))return;
     finish(null,true);
     const transform=getComputedStyle(dialog).transform;
     const origin=transform==='none'?0:new DOMMatrixReadOnly(transform).m42;
@@ -93,7 +93,7 @@ export function mountSheetDrag(dialog,{handle,canDismiss=()=>true,dismiss,onStar
   const viewportChange=()=>{finish(null,true);};
   handle.addEventListener('pointerdown',down);handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',up);
   handle.addEventListener('pointercancel',cancel);handle.addEventListener('lostpointercapture',lost);handle.addEventListener('click',click,true);
-  const closed=()=>{if(!dialog.open)reset()};
+  const closed=()=>{if(!isOpen())reset()};
   dialog.addEventListener('close',closed);document.addEventListener('visibilitychange',interrupt);window.addEventListener('dfl:ui-motion-change',interrupt);
   window.addEventListener('pagehide',reset);
   window.addEventListener('resize',viewportChange);viewport?.addEventListener('resize',viewportChange);reduced.addEventListener('change',interrupt);

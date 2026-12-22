@@ -107,5 +107,6 @@
   "css/postseason.css",
   "css/season-focus.css",
   "css/playoff-frontpage.css",
-  "css/hq.css"
+  "css/hq.css",
+  "css/hq-details.css"
 ]

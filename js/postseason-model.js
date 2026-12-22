@@ -28,7 +28,7 @@ export function buildPostseason({week,teams=[],winners=null,losers=null,slates=[
    let roster=id(g[side]);const ref=g[side+'_from'];
    const source=ref?.w!=null?'w':ref?.l!=null?'l':null;
    if(!roster&&source){const previous=rows.find(r=>Number(r.m)===Number(ref[source]));roster=officialResult(rows,previous,source);}
-   return {rosterId:roster,team:byRoster.get(roster)||null,placeholder:source?`${source==='w'?'Winner':'Loser'} of game ${ref[source]}`:'Awaiting Sleeper'};
+   return {fromWinner:source==='w'?Number(ref.w):null,rosterId:roster,team:byRoster.get(roster)||null,placeholder:source?`${source==='w'?'Winner':'Loser'} of game ${ref[source]}`:'Awaiting Sleeper'};
   };
   const sides=[slot('t1'),slot('t2')],round=Number(g.r),gameWeek=14+round,raw=slates.find(s=>Number(s.week)===gameWeek)?.rows||[];
   const scoreRows=sides.map(s=>raw.find(r=>String(r.roster_id)===s.rosterId));

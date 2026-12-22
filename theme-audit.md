@@ -1,3 +1,13 @@
+# Players, playoffs, broadcast and directory · 1.653.0
+
+Reviewed Dark and Light in Chromium from 320px to 1366px. Checked startup,
+player details, selected weeks, bracket paths, round swipes, standings, More,
+focus, active controls and broadcast contrast. Used read-only league data
+and fixtures for regular-season standings and alternate stories. Checked
+156 story layouts including enlarged type, plus replay and reduced motion.
+Fourteen additional member pages were width-checked in Dark. Physical devices,
+team palettes, admin actions and live game changes were not verified.
+
 # Clubhouse, Trades and Sportsbook · 1.652.0
 
 Checked startup, navigation, type contrast, focus and selection in Chromium

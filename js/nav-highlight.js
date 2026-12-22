@@ -1,4 +1,3 @@
-import {mountArcadeNav} from './arcade-nav.js';
 // One navigation surface follows the active route or the open More sheet.
 let indicatorFrame;
 function setTabIndicatorTarget(target, animate) {
@@ -29,7 +28,6 @@ export function syncTabIndicator({ animate = true } = {}) {
 }
 
 export function mountNavHighlight(bar) {
-  mountArcadeNav(bar);
   const settleIndicator = () => syncTabIndicator({ animate: false });
   window.addEventListener("resize", settleIndicator);
   window.addEventListener("dfl:ui-motion-change", settleIndicator);

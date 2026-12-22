@@ -364,6 +364,10 @@ async function renderRoutePage({ retry = false, visit } = {}) {
     if (on) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
+  document.querySelectorAll('#more .quicknav a').forEach(link=>{
+    if(link.getAttribute('href')==='#/'+name)link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
   document.getElementById("more-btn")?.classList.toggle("on", !matched);
   syncTabIndicator();
 

@@ -1,4 +1,3 @@
-import {createArcadeBroadcast} from './arcade-motion.js';
 import {broadcastEditionKey} from './broadcast-edition.js';
 import {patchGameDay} from './game-day-dom.js';
 import {updateStableContent} from './stable-content.js';
@@ -353,7 +352,7 @@ function renderStoryItem(item, { editorial = false } = {}) {
   if (editorial && item.homeFeature) {
     const tag=item.href?'a':'section';
     return `<${tag} class="bx-slide bx-home-feature is-announcement"${item.href?` href="${esc(item.href)}"`:''}>
-      <img class="bx-home-lights" src="assets/arcade-stadium.webp" width="1600" height="700" alt="" aria-hidden="true" decoding="async">
+      <img class="bx-home-lights" src="assets/home-broadcast-stadium.webp" width="1600" height="700" alt="" aria-hidden="true" decoding="async">
       <img class="bx-home-art" src="${DAILY_INK_ART.includes(item.art)?item.art:DAILY_INK_ART[0]}" width="1000" height="1000" alt="" fetchpriority="high">
       <span class="bx-home-shade" aria-hidden="true"></span>
       <span class="bx-home-week">${esc(item.kicker)}</span>
@@ -364,7 +363,7 @@ function renderStoryItem(item, { editorial = false } = {}) {
   }
   if(editorial&&item.treatment==='injuries')return `<section class="bx-slide bx-health-story is-injuries">${injurySlideMarkup(item)}</section>`;
   if(editorial&&item.treatment==='champion'){
-    const chipEater=item.variant==='chip',art=chipEater?'assets/arcade-chip.webp':'assets/arcade-champion.webp';
+    const chipEater=item.variant==='chip',art=chipEater?'assets/broadcast-chip-photo.webp':'assets/broadcast-champion-photo.webp';
     return `<a class="bx-slide bx-award-story bx-award-${chipEater?'chip':'champion'} is-champion" href="${esc(item.href||'#/history')}"><span class="bx-kicker"><svg class="ico-sm" aria-hidden="true"><use href="#${chipEater?'i-fire':'i-trophy'}"></use></svg>${esc(item.kicker)}</span><h2 class="bx-name bx-award-heading">${esc(item.headline)}</h2><div class="bx-award-copy">${item.subtitle?`<span class="bx-sub">${esc(item.subtitle)}</span>`:''}<strong class="bx-award-call">${chipEater?'Eat your fucking words.':'Talk your shit.'}</strong>${chip(item)}</div><span class="bx-editorial-illustration" aria-hidden="true"><span class="bx-editorial-subject"><img class="bx-editorial-portrait" src="${esc(art)}" alt="" decoding="async"></span></span><span class="bx-story-action">${chipEater?'The wall of shame':'The title ledger'} <svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></span></a>`;
   }
   if(editorial&&item.kind==='season')return `<a class="bx-slide bx-season-story is-stat" href="${esc(item.href||'#/history')}"><span class="bx-kicker">${Number(item.figure)%10===0?'ANNIVERSARY SEASON':esc(item.kicker)}</span><div class="bx-season-lockup"><strong class="bx-season-number">${esc(item.figure)}</strong><h2 class="bx-head">${esc(item.headline)}</h2></div><div class="bx-season-years"><span>${esc(item.subtitle)}</span><i aria-hidden="true">${Array.from({length:Math.min(20,Math.max(1,Number(item.figure)||1))},()=>'<b></b>').join('')}</i></div><span class="bx-story-action">The league archive <svg class="ico-sm" aria-hidden="true"><use href="#home-ui-arrow-right"></use></svg></span></a>`;
@@ -430,7 +429,7 @@ function renderStoryItem(item, { editorial = false } = {}) {
   const copy = draw(item, { editorial });
   const illustrated = illustratedChampion;
   const artKind = item.variant === "chip" ? "chip" : "champion";
-  const art = artKind === "chip" ? "assets/arcade-chip.webp" : item.image || "assets/arcade-champion.webp";
+  const art = artKind === "chip" ? "assets/broadcast-chip-photo.webp" : item.image || "assets/broadcast-champion-photo.webp";
   const inner = illustrated
     ? `<span class="bx-editorial-illustration" aria-hidden="true"><span class="bx-editorial-subject"><img class="bx-editorial-portrait" src="${esc(art)}" alt="" decoding="async"></span></span><div class="bx-editorial-copy">${copy}</div>`
     : media + copy;
@@ -628,7 +627,6 @@ export function startStage(root, deck, { refresh } = {}) {
   let timer = null;
   let poll = null;
   let userPaused = reduced();   // reduced motion starts still, not broken
-  let artPaused = false;        // only an explicit Pause stops the idle poses
   const soft = new Set();
   let dead = false;
   let inViewport = false;
@@ -641,8 +639,6 @@ export function startStage(root, deck, { refresh } = {}) {
   if (document.hidden) soft.add('hidden');
 
   const layer = root.querySelector("[data-bx-layer]");
-  const arcade=createArcadeBroadcast(root);
-  const salute=()=>{if(artPaused||soft.has('gesture')||soft.has('picker'))arcade.clear();else arcade.show(layer?.querySelector('.bx-slide:not(.bx-leaving):not(.bx-preview)'));};
   const editorial = root.dataset.presentation === "editorial",wide=root.dataset.bxFormat==='wide';
   const finishedKey='dfl.broadcast.finished-edition';let editionFinished=false;
   if(wide){try{editionFinished=sessionStorage.getItem(finishedKey)===broadcastEditionKey(items)}catch{}if(editionFinished)userPaused=true}
@@ -800,7 +796,6 @@ export function startStage(root, deck, { refresh } = {}) {
 
   function paint(drag = null) {
     if (!layer) return;
-    arcade.clear();
     warmNextArtwork();
     if (!drag) restoreDrag(false);
     /*
@@ -844,7 +839,7 @@ export function startStage(root, deck, { refresh } = {}) {
     }
     if (drag && slide) {
       fitHeadlines(slide); scheduleLayout();
-      settleSlide(slide, drag.offset + drag.direction * drag.width, 0,salute,drag.velocity);
+      settleSlide(slide, drag.offset + drag.direction * drag.width, 0,undefined,drag.velocity);
     } else if (slide) {
       /* BEFORE bx-enter, so the measurement happens on a slide that is in the
          document but not yet animating - a mid-animation scale() would make
@@ -880,7 +875,6 @@ export function startStage(root, deck, { refresh } = {}) {
            animations actually run; added as a class rather than left on
            the markup so a repaint of the same slide replays it. */
         if(!wide||!slide.matches('.bx-brief')||!reduced()&&document.documentElement.dataset.uiMotion!=='off')slide.classList.add('bx-in');
-        salute();
       };
       requestAnimationFrame(() => requestAnimationFrame(enter));
       setTimeout(enter, ENTER_MS);
@@ -950,7 +944,6 @@ export function startStage(root, deck, { refresh } = {}) {
   function markStill() {
     root.classList.toggle("is-paused", userPaused || soft.size > 0);
     root.toggleAttribute('data-bx-visible',visuallyVisible&&!document.hidden);
-    if(visuallyVisible&&!document.hidden)salute();else arcade.clear();
   }
 
   function setPaused(on) {
@@ -995,7 +988,7 @@ export function startStage(root, deck, { refresh } = {}) {
   };
 
   const onClick = (e) => {
-    if (e.target.closest("[data-bx-pause]")) {const replay=wide&&userPaused&&i===items.length-1;editionFinished=false;artPaused=!userPaused;setPaused(!userPaused);if(replay)go(0);return;}
+    if (e.target.closest("[data-bx-pause]")) {const replay=wide&&userPaused&&i===items.length-1;editionFinished=false;setPaused(!userPaused);if(replay)go(0);return;}
     const arrow = e.target.closest("[data-bx-step]");
     if (arrow) { step(Number(arrow.dataset.bxStep)); return; }
     const dot = e.target.closest("[data-bx-go]");
@@ -1036,7 +1029,6 @@ export function startStage(root, deck, { refresh } = {}) {
     // A card low in the viewport must not sit at its faded entrance keyframe.
     visuallyVisible = visible > 0 && bottom > top;
     root.toggleAttribute('data-bx-visible',visuallyVisible&&!document.hidden);
-    if(visuallyVisible&&!document.hidden)salute();else arcade.clear();
     const enoughVisible = box.height > 0 && bottom > top && visible >= .75 * Math.min(box.height, bottom - top);
     // On Home, leave the opener alone while attention is still on GameDay
     // above it. The first read starts as the card reaches the upper third.
@@ -1151,7 +1143,7 @@ export function startStage(root, deck, { refresh } = {}) {
       if (settle) {
         const transform=getComputedStyle(drag.current).transform;
         drag.offset=transform==='none'?0:new DOMMatrixReadOnly(transform).m41;
-        settleSlide(drag.current,drag.offset,0,salute,drag.velocity);
+        settleSlide(drag.current,drag.offset,0,undefined,drag.velocity);
         if(drag.preview)settleSlide(drag.preview,drag.offset+drag.direction*drag.width,drag.direction*drag.width,()=>drag.preview.remove(),drag.velocity);
       } else { cleanSlide(drag.current); drag.preview?.remove(); }
     }
@@ -1332,7 +1324,7 @@ export function startStage(root, deck, { refresh } = {}) {
     update(next) { update(next); armPoll(); },
     suspend(reason, on = true) { softPause(reason, on); },
     stop() {
-      dead = true;arcade.stop();clearTimeout(artworkTimer);
+      dead = true;clearTimeout(artworkTimer);
       swipe.stop(); restoreDrag(false); pendingDeck=null;
       if(wide)for(const slide of layer?.querySelectorAll('.bx-brief')||[]){slide.classList.remove('bx-in','bx-enter');for(const animation of slide.getAnimations({subtree:true}))animation.cancel()}
       layer?.removeEventListener('animationend',onStoryAnimation);

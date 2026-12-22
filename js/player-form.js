@@ -22,6 +22,7 @@ export function playerFormChart(recent = []) {
 export function playerFormHtml(model,{interactive=false,selectedWeek=model.week}={}) {
   const chart = playerFormChart(model.recent);
   const plot = chart.available ? `<svg class="player-form-chart" viewBox="0 0 300 84" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    ${interactive?chart.segments.filter(s=>s.length>1).map(s=>`<polygon class="player-form-area" points="${s[0].x},${chart.baseline} ${s.map(p=>`${p.x},${p.y}`).join(' ')} ${s.at(-1).x},${chart.baseline}" />`).join(''):''}
     <line class="player-form-zero" x1="0" x2="300" y1="${chart.baseline}" y2="${chart.baseline}" />
     ${chart.points.map(p => `<line class="player-form-guide" x1="${p.x}" x2="${p.x}" y1="8" y2="76" />`).join('')}
     ${chart.segments.filter(s => s.length > 1).map(s => `<polyline class="player-form-line" points="${s.map(p => `${p.x},${p.y}`).join(' ')}" />`).join('')}

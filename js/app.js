@@ -5,6 +5,8 @@ import {startAppDiagnostics} from './app-diagnostics.js';
 import { syncTabIndicator } from './nav-highlight.js';
 import { mountLeagueSearch } from "./league-search.js";
 import { mountPlayerCards } from './player-card-actions.js';
+import {mountSheetDrag} from './sheet-drag.js';
+import {uiMotion} from './motion-tokens.js';
 import { startUiMotion, animateUi, cancelUiMotion, cancelUiExit, exitUi } from './ui-motion.js';
 // =====================================================================
 // app.js - start-up: theme, "Who are you?", admin restore, router, SW
@@ -173,23 +175,37 @@ const syncMore=()=>{moreBtn?.setAttribute("aria-expanded",String(!moreSheet?.cla
   lands back on the control that opens it rather than at the top of a document
   it has just navigated to.
 */
-const closeMore=(options={})=>{if(!moreSheet||moreSheet.classList.contains("hidden"))return;exitUi(moreSheet,()=>{moreSheet.classList.add("hidden");syncMore();releaseMore?.();releaseMore=null},{...options,fade:false,surface:moreSheet.querySelector('.sheet-card')||moreSheet})};
+const moreCard=moreSheet?.querySelector('.sheet-card'),moreHandle=moreCard?.querySelector('.sheet-head');
+const moreOpen=()=>!!moreSheet&&!moreSheet.classList.contains('hidden');
+const closeMore=(options={})=>{
+  if(!moreOpen())return;
+  exitUi(moreSheet,()=>{
+    moreSheet.classList.add("hidden");
+    moreDrag?.reset();
+    syncMore();releaseMore?.();releaseMore=null;
+  },{...options,fade:false,surface:moreCard||moreSheet});
+};
+const moreDrag=moreHandle?mountSheetDrag(moreCard,{
+  handle:moreHandle,isOpen:moreOpen,canDismiss:()=>!moreSheet.dataset.uiClosing,
+  dismiss:()=>closeMore({transform:'translateY(100%)',duration:uiMotion.sheetExit})
+}):null;
 window.addEventListener('dfl:toast', () => {
   if (!['home', 'clubhouse', 'trade', 'sportsbook'].includes(document.getElementById('view')?.dataset.route)) return;
   animateUi(document.getElementById('toast'), [{ opacity:0, transform:'translate(-50%,6px)' }, { opacity:1, transform:'translate(-50%,0)' }], { duration:180 });
 });
 const openMore=()=>{
-  const card=moreSheet?.querySelector('.sheet-card');
+  const card=moreCard;
   const reopening=!!moreSheet?.dataset.uiClosing;
   const transform=reopening&&card?getComputedStyle(card).transform:'translateY(18px)';
   cancelUiExit(moreSheet);
+  moreDrag?.reset();
   releaseMore?.();
   releaseMore=null;
   void refreshQuickSleeperSync();
   moreSheet?.classList.remove("hidden");
   if(!reopening&&card)card.scrollTop=0;
   // Keep the navigation cover opaque; only the card moves.
-  animateUi(card,[{transform},{transform:'translateY(0)'}],{duration:260});
+  animateUi(card,[{transform},{transform:'translateY(0)'}],{duration:uiMotion.sheet});
   syncMore();
   /* Close first, not the first nav link: it is the one control in here whose
      job is getting out, and it puts Escape and Tab on the same footing. */

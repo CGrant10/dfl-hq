@@ -12,7 +12,7 @@ describe('wide broadcast previews',()=>{
  });
  it('retains the complete award name and house art while removing repeated filler copy',()=>{
   const html=renderBroadcastBrief({treatment:'champion',headline:'The Bastards of the Very Long Championship Team Name',image:'https://example.invalid/member-avatar.jpg',subtitle:'A long repeated description'});
-  expect(html).toContain('The Bastards of the Very Long Championship Team Name');expect(html).toContain('assets/arcade-champion.webp');expect(html).not.toContain('member-avatar');expect(html).not.toContain('A long repeated description');expect(html).not.toContain('Talk your shit');
+  expect(html).toContain('The Bastards of the Very Long Championship Team Name');expect(html).toContain('assets/broadcast-champion-photo.webp');expect(html).not.toContain('member-avatar');expect(html).not.toContain('A long repeated description');expect(html).not.toContain('Talk your shit');
  });
  it('keeps all three trade routes and player names accessible behind compact lead-player previews',()=>{
   const html=renderBroadcastBrief({kind:'trade',href:'#/trade?tx=exact',tradeStory:{packages:[{teamName:'Bayou & Co',players:[{id:'1',name:'Amon-Ra St. Brown'},{id:'2',name:'Travis Kelce'}]},{teamName:'Klutch',players:[{id:'3',name:'Derrick Henry'}]},{teamName:'Mayhem',players:[{id:'4',name:'Mike Evans'}]}]}});
@@ -101,4 +101,9 @@ it('uses an explicit fact title rather than repeating its number in a sentence a
 it('retains the live state when the old source kicker already said live',()=>{
  const html=renderBroadcastBrief({kind:'golf',treatment:'scoreboard',temporal:'live',kicker:'Round 2 · Live',sides:[{name:'North',score:4},{name:'South',score:0}],href:'#/golf'});
  expect(html).toContain('Golf score');expect(html).toContain('· live');
+});
+it('places a personal best beside its team and year without repeating the figure',()=>{
+ const html=renderBroadcastBrief({kind:'fact',storyKind:'high',storyFactId:'owner-high-5',storyNames:['North & West'],storySeason:2024,subtitle:'2024',figure:153.5,headline:'North & West’s personal best is 153.50 points.'});
+ expect(html.match(/153\.50/g)).toHaveLength(1);
+ expect(html).toContain('Personal best');expect(html).toContain('North &amp; West');expect(html).toContain('2024');
 });

@@ -13937,3 +13937,190 @@ body dialog.trade-offer-sheet {
  & .tob-metrics dt { font-size:.6875rem; }
  & .tob-metrics dd { font:720 .9375rem/1.3 var(--font-ui); font-variant-numeric:tabular-nums; letter-spacing:-.025em; }
 }
+
+
+/* Source: css/hq-details.css */
+/* Shared controls and the league directory */
+#view.view[data-page-system] {
+ & :is(.page-head,.utility-head,.page-identity) h1 { font:735 1.5rem/1.22 var(--font-ui); letter-spacing:-.04em; text-transform:none; }
+ & :is(select,input[type=search],input[type=text],textarea):not(.sr-only) { border-radius:7px; font-family:var(--font-ui); box-shadow:none; }
+ & select { min-width:0; max-width:100%; text-overflow:ellipsis; }
+ & :is(.empty,.empty-state,.state.is-empty,.race-empty,.player-card-empty) { color:var(--body-text); font:500 .8125rem/1.5 var(--font-ui); text-wrap:pretty; padding:16px 10px; }
+ & :is(.btn,.linkbtn,.section-title,.page-head) .ico { flex:none; width:1.18em; height:1.18em; }
+ & :is(button,a,select,input,textarea):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+}
+body #more .sheet-card { padding-inline:clamp(14px,4vw,24px); }
+#more .sheet-card .sheet-head { min-height:48px; padding-bottom:8px; }
+#more .sheet-card .quicknav { display:grid; grid-template-columns:1fr; gap:18px; padding:16px 0 max(24px,env(safe-area-inset-bottom)); }
+#more .sheet-card .quicknav .quicknav-group {
+ margin:0; padding:0;
+ &>h2 { margin:0 0 6px; padding:0; }
+ &>div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px 8px; }
+ & a { display:flex; align-items:center; justify-content:start; gap:10px; min-height:46px; padding:6px 4px; border-radius:6px; }
+ & a::after { display:none; }
+ & .qn-label { font:565 .8125rem/1.35 var(--font-ui); white-space:normal; text-align:left; }
+ & a .ico { color:var(--hq-quiet); width:19px; height:19px; }
+ & a:is(:active,[aria-current]) { background:var(--hq-tint); color:var(--accent); }
+ & a:is(:active,[aria-current]) .ico { color:currentColor; }
+}
+@media(min-width:820px) {
+ #more .sheet-card .quicknav { grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px; }
+ #more .sheet-card .quicknav .quicknav-group>div { grid-template-columns:1fr; }
+}
+
+/* Player detail. The seed and the loaded portrait share the same bounds. */
+body dialog.gameday-spotlight.dfl-player-card {
+ border-radius:15px; border-color:var(--line); background:var(--bg);
+ &>header { border-bottom:1px solid var(--hq-rule); padding-block:12px 6px; }
+ & .player-card-hero {
+  margin:0; min-height:0;
+  --size:clamp(90px,27vw,116px);
+  grid-template-columns:var(--size) minmax(0,1fr); grid-template-rows:1fr auto 1fr;
+  gap:4px 14px; padding:0 0 10px;
+ }
+ & .player-card-hero .dfl-player-portrait {
+  grid-area:1/1/4/2; width:var(--size); height:calc(var(--size) + 6px); min-width:0;
+  border:0; box-shadow:none; border-radius:9px;
+  background:radial-gradient(ellipse at 50% 85%,color-mix(in srgb,var(--player-secondary,var(--accent)) 32%,transparent),transparent 74%),
+             color-mix(in srgb,var(--player-primary,var(--accent)) 36%,var(--hq-panel));
+ }
+ & .player-card-hero .dfl-player-copy>strong { grid-area:2/2; font:720 clamp(.98rem,4.8vw,1.35rem)/1.28 var(--font-ui); letter-spacing:-.035em; }
+ & .player-card-hero .dfl-player-copy>small { grid-area:1/2; color:var(--body-text); font:625 .6875rem/1.5 var(--font-ui); letter-spacing:.04em; }
+ & .player-card-owner { grid-area:3/2; align-self:start; margin:0; padding:0; min-width:0; }
+ & .player-card-owner a { text-decoration:none; color:var(--accent); }
+ & .player-card-availability { border:0; padding:0 0 8px; }
+ & .player-card-scoring { padding:10px 0; display:flex; flex-direction:column; align-items:stretch; gap:6px; border-color:var(--hq-rule); }
+ & .gameday-spotlight-score { border:0; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0; }
+ & .gameday-spotlight-score .gd-thermal-number { font:770 2.125rem/1.14 var(--font-ui); letter-spacing:-.045em; font-variant-numeric:tabular-nums; }
+ & .player-card-week-summary { display:flex; flex-direction:column; flex-wrap:nowrap; align-items:stretch; gap:7px; padding:0; min-height:0; text-align:left; }
+ & [data-player-game-line] { flex:none; font:540 .8125rem/1.45 var(--font-ui); margin:0; color:var(--text); }
+ & .player-card-averages { display:flex; flex-wrap:wrap; justify-content:start; gap:6px 16px; margin:0; }
+ & .player-card-averages>span[hidden] { display:none; }
+ & .player-card-averages>span:not([hidden]) { display:flex; align-items:baseline; gap:5px; padding:0; }
+ & .player-card-averages strong { font:705 .9375rem/1.25 var(--font-ui); font-variant-numeric:tabular-nums; }
+ & .player-card-averages small { font:510 .6875rem/1.4 var(--font-ui); color:var(--body-text); }
+ & .player-card-primary { border:0; gap:8px; padding:0; }
+ & .player-card-primary button { border:0; border-radius:7px; background:var(--bg-3); min-height:44px; }
+ & .player-card-primary button:is(:first-child,[aria-pressed=true]) { background:var(--hq-tint); color:var(--accent); }
+ & .player-card-recent { margin-top:12px; }
+ & .player-form-chart { height:64px; }
+ & .player-form-area { fill:var(--accent); opacity:.075; }
+ & .player-form-line { stroke-width:2; vector-effect:non-scaling-stroke; stroke-linejoin:round; }
+ & .player-form-dot.is-selected { fill:var(--accent); stroke:var(--bg); stroke-width:2; r:6px; }
+ & .player-game-week-list button { border:0; border-radius:6px; padding:6px 2px; font-variant-numeric:tabular-nums; }
+ & .player-game-week-list button[aria-pressed=true] { color:var(--accent); background:var(--hq-tint); }
+ & .player-game-heading h3,& .player-form-heading h3 { font:665 .875rem/1.4 var(--font-ui); color:var(--text); letter-spacing:-.02em; }
+}
+
+/* Regular season and postseason use the same columns. */
+#view.view[data-route=stakes] .stakes-page {
+ & .race-team-picker { margin:0; padding:4px 2px; gap:6px; }
+ & .race-team-picker button { background:var(--hq-panel); border:1px solid var(--hq-rule); color:var(--body-text); border-radius:8px; min-height:44px; }
+ & .race-team-picker button[aria-pressed=true] { color:var(--text); border-color:var(--accent); background:var(--hq-tint); }
+ & .postseason-head { margin:0; padding:0; }
+ & .postseason-hero { border:0; border-radius:9px; background:var(--hq-panel); margin:0; padding:12px 14px; scroll-margin-top:84px; }
+ & .postseason-hero h2 { text-transform:none; letter-spacing:-.025em; margin:2px 0; }
+ & .postseason-hero>strong { font-size:1.375rem; color:var(--hq-quiet); }
+ & .postseason-hero p { font-size:.765625rem; }
+ & .postseason-rounds { margin:0; border-bottom:1px solid var(--hq-rule); }
+ & .postseason-rounds button { padding:6px 0; font-size:clamp(.625rem,3vw,.8125rem); }
+ & .postseason-avatar { border-radius:50%; }
+ & .postseason-game { padding:10px 12px; border:0; border-radius:8px; background:var(--hq-panel); scroll-margin-block:85px; }
+ & .postseason-game>header { margin-bottom:4px; }
+ & .postseason-side { min-height:37px; grid-template-columns:28px minmax(0,1fr) auto; }
+ & .postseason-game:focus { outline:2px solid var(--accent); outline-offset:1px; }
+ & .postseason-game.is-mine { box-shadow:inset 3px 0 var(--accent); }
+ & .postseason-games,.title-map { touch-action:pan-y pinch-zoom; }
+ & .postseason-games>.postseason-game:only-child { grid-column:1/-1; }
+ & .postseason-secondary { margin:0; }
+ & .postseason-secondary>summary { min-height:44px; }
+ & .league-table { --cols:minmax(0,1fr) 4.1rem 4.55rem; font-variant-numeric:tabular-nums; container-type:inline-size; }
+ & .race-field .league-table { --cols:minmax(0,1fr) 3.8rem 4.4rem 3.4rem; }
+ & .league-table>:is(header,button) { display:grid; grid-template-columns:var(--cols); align-items:center; width:100%; gap:2px; padding:7px 4px; color:var(--text); background:transparent; border:0; text-align:right; font:540 .75rem/1.4 var(--font-ui); }
+ & .league-table>header { color:var(--hq-quiet); font-size:.6875rem; }
+ & .league-table>button { min-height:50px; border-top:1px solid var(--hq-rule); }
+ & .league-table>button[aria-pressed=true] { background:var(--hq-tint); box-shadow:inset 2px 0 var(--accent); }
+ & .league-table>:is(header,button)>span:first-child { min-width:0; display:flex; align-items:center; text-align:left; gap:6px; }
+ & .league-table>button>span:first-child>b { width:1.25rem; text-align:center; color:var(--hq-quiet); flex:none; }
+ & .league-table>button>span>span { min-width:0; }
+ & .league-table strong { display:block; font-weight:610; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+ & .league-table small { display:block; font-size:.66rem; color:var(--body-text); }
+ & .league-table [data-status=clinched] small,& .league-table [data-status=champion] small { color:var(--accent); }
+ & .league-cut { display:flex; align-items:center; gap:8px; font:615 .6875rem/1.4 var(--font-ui); color:var(--accent); padding-block:5px; }
+ & .league-cut::after { content:''; height:1px; flex:1; background:var(--accent); opacity:.45; }
+ @container(max-width:23rem) {
+  & .league-table .postseason-avatar { display:none; }
+ }
+ @container(max-width:19rem) {
+  & .league-table>:is(header,button) { grid-template-columns:minmax(0,1fr) 3.65rem 4.4rem; font-size:.69rem; }
+  & .race-field .league-table>:is(header,button) { grid-template-columns:minmax(0,1fr) 3.3rem 3.9rem 2.8rem; }
+ }
+}
+#view.view[data-route=stakes] .stakes-page:has(.postseason-head) { gap:12px; }
+#view.view[data-route=stakes] .title-map {
+ --g:clamp(14px,5vw,36px);
+ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(4,47px); column-gap:var(--g); margin:0 3px;
+ & button { position:relative; display:flex; justify-content:center; align-items:center; align-self:center; gap:4px; min-height:44px; min-width:0; padding:0; border:0; color:var(--hq-quiet); background:var(--hq-panel); border-radius:7px; }
+ & button[aria-current=true] { background:var(--bg-3); color:var(--text); }
+ & button[data-path] { background:var(--hq-tint); color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+ & .postseason-avatar,& button>span>i { width:clamp(19px,6vw,28px); height:clamp(19px,6vw,28px); display:grid; place-items:center; font:635 .625rem/1 var(--font-ui); background:var(--bg); border-radius:50%; }
+ & .is-selected .postseason-avatar { outline:1px solid var(--accent); outline-offset:1px; }
+ & button>span { display:flex; }
+ & small { font:640 .625rem/1.4 var(--font-ui); }
+ & button:not([data-branch=""])::after { content:''; position:absolute; left:100%; width:var(--g); height:23.5px; top:50%; background:var(--line); clip-path:polygon(0 0,52% 0,52% calc(100% - 1px),100% calc(100% - 1px),100% 100%,48% 100%,48% 1px,0 1px); pointer-events:none; }
+ & button[data-round="2"]::after { height:47px; }
+ & button[data-branch=lower]::after { transform:scaleY(-1); transform-origin:top; }
+ & button[data-path]::after { background:var(--accent); }
+}
+
+/* Each story keeps its own layout. Leave controls in the selected app palette. */
+#view.view[data-route=home] #home-wrap[data-home-studio][data-home-edition] .bx-stage[data-bx-format=wide] {
+ --bg:inherit; --bg-2:inherit; --bg-3:inherit; --hover:inherit; --arcade-ivory:var(--text); --arcade-gold:var(--accent);
+ --text:inherit; --body-text:inherit; --muted:inherit; --accent:inherit; --accent-2:inherit; --line-soft:inherit;
+ & .bx-slide:is(.bx-home-feature,.bx-brief) { background:var(--hq-panel); isolation:isolate; text-shadow:none; }
+ & :is(.bx-home-lights,.bx-brief>.bx-brief-stadium) { opacity:.24; object-position:70% center; mask-image:linear-gradient(100deg,transparent 4%,#000 90%); }
+ & .bx-home-feature>.bx-home-shade { background:none; }
+ & :is(.bx-home-art,.bx-home-lights,.bx-brief-stadium,.bx-brief-art img) { image-rendering:auto; filter:none; }
+ & .bx-home-title { color:var(--text); letter-spacing:-.045em; text-shadow:none; text-wrap:balance; }
+ & .bx-home-title>span { color:var(--accent); }
+ & .bx-home-week,& .bx-brief[data-bx-art-edition]>.bx-kicker>strong { color:var(--accent); font:720 .6875rem/1.35 var(--font-ui); letter-spacing:.07em; text-transform:uppercase; }
+ & .bx-brief[data-bx-art-edition] {
+  padding:14px 14px 10px; gap:6px 10px;
+  &>:is(.bx-brief-body,.bx-brief-action) { background:transparent; }
+  &.bx-brief-award .bx-brief-context { border:0; padding:0; color:var(--body-text); background:transparent; }
+  &.bx-brief-award>.bx-kicker { display:flex; flex-direction:row; gap:6px 10px; width:100%; }
+  &.bx-brief-scout>.bx-head { align-self:end; }
+  &.bx-brief-scout>.bx-brief-body { align-self:start; }
+  &.bx-brief-result .bx-brief-scores>div { min-width:0; }
+  &.bx-brief-result .bx-brief-scores>div>strong { font-weight:610; }
+  &.bx-brief-result .bx-brief-scores>div>b { font-size:clamp(1.625rem,8vw,2.5rem); }
+  & .bx-brief-context { font:550 .6875rem/1.35 var(--font-ui); color:var(--body-text); letter-spacing:0; }
+  &:is(.bx-brief-season,.bx-brief-metric)>.bx-kicker { min-height:25px; }
+  &>.bx-head { color:var(--text); font:710 clamp(1.125rem,4.8vw,1.5rem)/1.18 var(--font-ui)!important; letter-spacing:-.035em; text-wrap:pretty; text-shadow:none; }
+  &>.bx-brief-action { font:610 .75rem/1.35 var(--font-ui); color:var(--accent); padding-top:0; }
+  &>.bx-brief-body p { font-size:.8125rem; line-height:1.4; color:var(--body-text); }
+  &>.bx-brief-art>img { object-position:center; image-rendering:auto; filter:none; }
+  &.bx-brief-award:not(.bx-brief-award-long)>.bx-head { font:770 clamp(1.25rem,5.6vw,1.875rem)/1.13 var(--font-ui)!important; letter-spacing:-.04em; }
+  &.bx-brief-award>.bx-brief-art { background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--accent) 16%,transparent),transparent); }
+  &.bx-brief-award>.bx-brief-art img,&.bx-brief-scout>.bx-brief-art img { object-position:center bottom; mask-image:linear-gradient(#000 85%,transparent); }
+  &.bx-brief-scout .dfl-player-portrait { background:none; }
+  &.bx-brief-trade .bx-brief-package { background:transparent; border-radius:0; }
+  &.bx-brief-trade .bx-brief-package+.bx-brief-package { border-left:1px solid var(--hq-rule); }
+  &.bx-brief-result .bx-brief-scores b { font-variant-numeric:tabular-nums; letter-spacing:-.045em; font-weight:760; }
+  & :is(.bx-brief-series,.bx-brief-value strong,.bx-brief-number) { color:var(--text); letter-spacing:-.045em; font-weight:770; font-variant-numeric:tabular-nums; }
+ }
+ & :is(.bx-arrow,.bx-pause,.bx-story-picker>summary) { background:transparent; color:var(--body-text); border:0; box-shadow:none; }
+ & .bx-edition-progress { background:var(--hq-rule); }
+}
+@media(prefers-reduced-motion:no-preference) {
+ html:not([data-ui-motion=off]) :is(#more .quicknav a,.league-table button,.title-map button,.player-game-week-list button,.postseason-rounds button) {
+  transition:color 155ms ease,background-color 155ms ease,scale 120ms ease;
+  &:active { scale:.975; }
+ }
+}
+@media(max-width:600px) {
+ #more .sheet-head[data-sheet-handle] { position:relative; touch-action:none; user-select:none; }
+ #more .sheet-head[data-sheet-handle]::before {
+  content:''; position:absolute; top:4px; left:calc(50% - 17px); width:34px; height:4px; border-radius:2px; background:var(--muted);
+ }
+}

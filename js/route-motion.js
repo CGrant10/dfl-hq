@@ -61,7 +61,7 @@ export function beginRouteGlide(from, to) {
       started = performance.now();
       // Only move skeleton content, keeping its background edge to edge.
       play(placeholder.firstElementChild || placeholder, [
-        { opacity: .5, transform: `translateX(${direction * 28}px)` },
+        { opacity: .76, transform: `translateX(${direction * 14}px)` },
         { opacity: 1, transform: 'translateX(0)' },
       ], duration);
     },
@@ -75,7 +75,7 @@ export function beginRouteGlide(from, to) {
       view.classList.remove('page-in', 'page-switching');
       // Continue a fast load's existing slide. A slow load only fades in.
       play(view, [
-        { opacity: remaining > 0 ? opacity : .65, transform },
+        { opacity: remaining > 0 ? opacity : .8, transform },
         { opacity: 1, transform: 'translateX(0)' },
       ], remaining > 0 ? Math.max(80, remaining) : 100, true);
       return true;

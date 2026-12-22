@@ -39,7 +39,7 @@ export function enterPlayerCard(dialog,source,{motion=true,target='.dfl-player-p
  };
  const start=()=>{
   frame=0;if(stopped||!dialog.open)return stop();
-  actualConnection=connectPortrait(source,dialog.querySelector(target),{motion,hideSource:true,hold:true,duration:320,lift:8,easing:'cubic-bezier(.2,.8,.2,1)'});
+  actualConnection=connectPortrait(source,dialog.querySelector(target),{motion,hideSource:true,hold:true,duration:260,lift:5,easing:uiMotion.easing});
   if(!connection.position?.()){
    delete dialog.dataset.playerCardStage;resolveArrival();
    const animation=enterSheet(dialog,{motion});
