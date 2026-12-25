@@ -30,14 +30,14 @@ export function wireMemberWeeklyAwards(root,memberId){
   try{const index=await loadClubhouseIndex();if(!slot.isConnected)return;const seasons=[...new Set(index.filter(w=>w.completed).map(w=>w.season))];if(!seasons.length){slot.innerHTML='<p>No completed weeks yet.</p>';return}
    slot.innerHTML=`<label for="weekly-cabinet-season">Award season</label><select id="weekly-cabinet-season">${seasons.map(s=>`<option>${s}</option>`).join('')}</select><div data-cabinet-results></div>`;
    const select=slot.querySelector('select'),results=slot.querySelector('[data-cabinet-results]');
-   const load=async()=>{const token=++generation;results.innerHTML='<p role="status">Loading awards and historical weekly lineups…</p>';try{const result=await loadMemberWeeklyAwards(Number(select.value),memberId);if(token!==generation||!results.isConnected)return;results.innerHTML=result.awards.length?`<ul class="clubhouse-votes">${result.awards.map(a=>`<li><a href="${weeklyHref(select.value,a.week)}"><strong>Week ${a.week} · ${esc(a.label)}</strong><span>${esc(a.detail)}</span></a></li>`).join('')}</ul>`:'<p class="muted">No weekly awards in this season.</p>';if(result.unavailable)results.insertAdjacentHTML('beforeend',`<p class="muted tiny">Bench data unavailable for ${result.unavailable} week${result.unavailable===1?'':'s'}. Score and vote awards are still shown.</p>`)}catch{if(token!==generation||!results.isConnected)return;results.innerHTML='<p role="status">Awards could not load.</p><button type="button" class="btn ghost" data-cabinet-retry>Retry awards</button>';results.querySelector('button').addEventListener('click',load)}};
+   const load=async()=>{const token=++generation;results.innerHTML='<p role="status">Loading awards and historical weekly lineups…</p>';try{const result=await loadMemberWeeklyAwards(Number(select.value),memberId);if(token!==generation||!results.isConnected)return;results.innerHTML=result.awards.length?`<ul class="clubhouse-votes">${result.awards.map(a=>`<li><a href="${weeklyHref(select.value,a.week)}&amp;tab=overview"><strong>Week ${a.week} · ${esc(a.label)}</strong><span>${esc(a.detail)}</span></a></li>`).join('')}</ul>`:'<p class="muted">No weekly awards in this season.</p>';if(result.unavailable)results.insertAdjacentHTML('beforeend',`<p class="muted tiny">Bench data unavailable for ${result.unavailable} week${result.unavailable===1?'':'s'}. Score and vote awards are still shown.</p>`)}catch{if(token!==generation||!results.isConnected)return;results.innerHTML='<p role="status">Awards could not load.</p><button type="button" class="btn ghost" data-cabinet-retry>Retry awards</button>';results.querySelector('button').addEventListener('click',load)}};
    select.addEventListener('change',load);void load();
   }catch{loaded=false;slot.innerHTML='<p role="status">Award seasons could not load.</p><button type="button" class="btn ghost">Retry</button>';slot.querySelector('button').addEventListener('click',start)}
  };
  details.addEventListener('toggle',()=>{if(details.open)void start()});
 }
 
-export function wireClubhouseTabs(root,initial='overview'){
+export function wireClubhouseTabs(root,initial='matchups'){
  const tabs=[...root.querySelectorAll('[data-clubhouse-tab]')];
  let nflReturn=null;
  const activate=(name,focus=false)=>{

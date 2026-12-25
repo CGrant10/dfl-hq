@@ -182,3 +182,11 @@ body dialog.gameday-spotlight.dfl-player-card {
   content:''; position:absolute; top:4px; left:calc(50% - 17px); width:34px; height:4px; border-radius:2px; background:var(--muted);
  }
 }
+
+/* Keep broadcast illustrations separate from player and member profile photos. */
+#view.view[data-route=home] #home-wrap[data-home-studio][data-home-edition] .bx-stage[data-bx-format=wide] {
+ & .bx-brief[data-bx-art-edition] .bx-helmet { background:none; border:0; box-shadow:none; border-radius:0; color:var(--body-text); }
+ & .bx-helmet svg { width:100%; height:100%; display:block; }
+ & .bx-brief-scores>div:last-child .bx-helmet svg { transform:scaleX(-1); }
+ & .bx-brief[data-bx-art-edition]>.bx-brief-art img { object-fit:contain; }
+}

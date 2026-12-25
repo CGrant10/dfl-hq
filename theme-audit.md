@@ -1,3 +1,12 @@
+# Clubhouse entry and illustrated broadcast · 1.654.0
+
+Reviewed Dark and Light in mobile Chromium at 320px and 390px with read-only
+league data. Checked startup, navigation, selected and pressed tabs, keyboard
+focus, fresh Clubhouse visits, Back and direct Awards links. Checked broadcast
+contrast, illustrated slides, enlarged text, manual replay and reduced motion
+across 156 fixture layouts up to 768px. Physical devices, team themes and
+live scoring changes were not verified.
+
 # Players, playoffs, broadcast and directory · 1.653.0
 
 Reviewed Dark and Light in Chromium from 320px to 1366px. Checked startup,

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480">
+  <defs>
+    <pattern id="field" width="180" height="480" patternUnits="userSpaceOnUse">
+      <path d="M1 0v480" fill="none" stroke="#999da4" stroke-width="3"/>
+      <path d="M0 145h180M0 335h180" fill="none" stroke="#999da4" stroke-width="17" stroke-dasharray="3 15"/>
+    </pattern>
+  </defs>
+  <g transform="skewX(-17)">
+    <path fill="url(#field)" d="M0 0h1120v480H0z"/>
+    <path fill="#b31e35" opacity=".45" d="M915 0h54v480h-54z"/>
+    <path fill="#d6a532" d="M978 0h4v480h-4z"/>
+  </g>
+</svg>

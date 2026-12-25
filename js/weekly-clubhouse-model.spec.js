@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {buildWeeklyClubhouse,weeklyRecapLines} from './weekly-clubhouse-model.js';
+import {buildWeeklyClubhouse,weeklyRecapLines,clubhouseEntryTab} from './weekly-clubhouse-model.js';
 const members=[{id:1,sleeper_user_id:'a',display_name:'A',team_name:'Alpha'},{id:2,sleeper_user_id:'b',display_name:'B',team_name:'Beta'},{id:3,sleeper_user_id:'c',display_name:'C',team_name:'Gamma'},{id:4,sleeper_user_id:'d',display_name:'D',team_name:'Delta'}];
 const data={season:2026,week:3,completed:true,voteOpen:true,games:[{matchup_id:1,user1:'a',roster1:1,score1:140,user2:'b',roster2:2,score2:90},{matchup_id:2,user1:'c',roster1:3,score1:120,user2:'d',roster2:4,score2:119}],votes:[],wall:[],pickem:[]};
 describe('weekly clubhouse awards',()=>{
@@ -31,5 +31,20 @@ describe('weekly clubhouse awards',()=>{
  it('adds weekly Pick’em, book and Wall receipts to the share text',()=>{
   const model=buildWeeklyClubhouse({...data,pickem:[{member_id:2,rank:1,correct:12}],sportsbook:{available:true,mostProfitable:{display_name:'B',net:0}},wall:[{id:1,body:'Old receipt',reactions:4}]},members);
   const text=weeklyRecapLines(model).join('\n');expect(text).toContain('Pick’em: B · 12 right');expect(text).toContain('Sportsbook: B · 0 SIN net');expect(text).toContain('Old receipt · 4 reactions');
+ });
+});
+
+describe('Clubhouse navigation',()=>{
+ const tabs=['matchups','overview','nfl','highlights'].map(key=>({key}));
+ it.each([true,false])('opens Matchups for a fresh week (completed %s)',completed=>{
+  expect(clubhouseEntryTab(tabs,null,{...data,completed},null)).toBe('matchups');
+ });
+ it('respects deep links and restores a tab only for its own week',()=>{
+  const saved={season:data.season,week:data.week,tab:'overview'};
+  expect(clubhouseEntryTab(tabs,'overview',data,null)).toBe('overview');
+  expect(clubhouseEntryTab(tabs,'nfl',data,saved)).toBe('nfl');
+  expect(clubhouseEntryTab(tabs,null,data,saved)).toBe('overview');
+  expect(clubhouseEntryTab(tabs,null,{...data,week:4},saved)).toBe('matchups');
+  expect(clubhouseEntryTab(tabs,'bad',data,saved)).toBe('matchups');
  });
 });

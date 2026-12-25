@@ -1,0 +1,1 @@
+import{Gr as e}from"./app-core-BRkBrj2S.js";function t(t){return`<span class="dfl-network-mark"><b>DFL</b><span>${e(t)}</span><i aria-hidden="true"></i></span>`}export{t};

@@ -9,7 +9,7 @@ class Handler(BaseHTTPRequestHandler):
  def do_GET(self):
   path=self.path.split('?',1)[0].lstrip('/');file=OUT/'index.html' if not path else ROOT/path
   if not file.is_file():self.send_error(404);return
-  self.send_response(200);self.send_header('Content-Type',{'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.webp':'image/webp','.woff':'font/woff'}.get(file.suffix,'application/octet-stream'));self.end_headers();self.wfile.write(file.read_bytes())
+  self.send_response(200);self.send_header('Content-Type',{'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff'}.get(file.suffix,'application/octet-stream'));self.end_headers();self.wfile.write(file.read_bytes())
  def log_message(self,*args):pass
 server=ThreadingHTTPServer(('127.0.0.1',0),Handler);threading.Thread(target=server.serve_forever,daemon=True).start();checks=[];finish=[];glows=[]
 with sync_playwright() as p:
@@ -52,6 +52,7 @@ with sync_playwright() as p:
      return {children:children.map(n=>({class:n.className,rect:n.getBoundingClientRect().toJSON(),scroll:[n.scrollWidth,n.scrollHeight],client:[n.clientWidth,n.clientHeight]})),bounds:r.toJSON(),transport:transport.top,headline:e.querySelector('h2')?.textContent,height:s.clientHeight,cardWidth:r.width,cardHeight:r.height,overflow:document.documentElement.scrollWidth>innerWidth+1,within:children.every(n=>{const b=n.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=Math.min(r.bottom,transport.top)+1&&n.scrollWidth<=n.clientWidth+1}),separated:!art||copy.every(n=>{const b=n.getBoundingClientRect();return b.right<=art.left+1||b.left>=art.right-1||b.bottom<=art.top+1||b.top>=art.bottom-1}),artContained:[...e.querySelectorAll('.bx-brief-art>img')].every(n=>n.complete&&n.naturalWidth>0&&getComputedStyle(n).objectFit==='contain'),headFont:parseFloat(getComputedStyle(e.querySelector('h2')).fontSize)};
     }''')
     page.screenshot(path=str(OUT/f'wide-{mode}-{width}-{i}.png'))
+    assert slide.locator('img').evaluate_all(r"ns=>ns.every(n=>/^(assets\/broadcast-field[.]svg|assets\/[\w-]+-ink[.]webp)$/.test(n.getAttribute('src'))&&n.naturalWidth>0)"),(mode,width,i,'expected loaded 2D artwork')
     assert metrics['within'] and metrics['separated'] and metrics['artContained'] and not metrics['overflow'],(mode,width,i,metrics)
     assert metrics['headFont']>=18,(mode,width,i,'headline too small',metrics)
     readable=slide.evaluate('''e=>{const nodes=[...e.querySelectorAll(':scope>.bx-kicker,:scope>.bx-head,:scope>.bx-brief-body,:scope>.bx-brief-action,:scope>.bx-brief-value,:scope>.bx-brief-number')].filter(n=>n.getClientRects().length&&getComputedStyle(n).clipPath!=='inset(50%)');return nodes.every((n,i)=>nodes.slice(i+1).every(m=>{const a=n.getBoundingClientRect(),b=m.getBoundingClientRect();return a.right<=b.left+1||a.left>=b.right-1||a.bottom<=b.top+1||a.top>=b.bottom-1}))}''')

@@ -3,6 +3,13 @@ import {weeklyRoasts} from './weekly-roasts.js';
 const id=value=>String(value??'');
 const finite=value=>value!==null&&value!==undefined&&Number.isFinite(Number(value));
 const round=value=>Math.round(Number(value)*100)/100;
+// Completed weeks still open on Matchups. Explicit links and history
+// restoration may select another tab within the same week.
+export function clubhouseEntryTab(tabs,requested,week,remembered){
+ const sameWeek=remembered?.season===week.season&&remembered?.week===week.week;
+ const choice=requested||(sameWeek?remembered?.tab:null);
+ return tabs.some(t=>t.key===choice)?choice:'matchups';
+}
 export function weeklyHref(season,week){return `#/clubhouse?season=${Number(season)}&week=${Number(week)}`}
 export function buildWeeklyClubhouse(data,members=[],raw=[],players={}){
  const byUser=new Map(members.filter(m=>m.sleeper_user_id).map(m=>[id(m.sleeper_user_id),m])),byId=new Map(members.map(m=>[id(m.id),m]));

@@ -1,5 +1,5 @@
 // DFL HQ service worker
-const CACHE_NAME = "dfl-hq-v1.653.0";
+const CACHE_NAME = "dfl-hq-v1.654.0";
 const APP_CACHE_PREFIX = "dfl-hq-v";
 const IMAGE_CACHE_NAME = `${CACHE_NAME}-images`;
 const IMAGE_RECHECK_MS = 60 * 1000;
@@ -53,7 +53,7 @@ const APP_SHELL = [
   "./js/home-daily-desk.js","./js/trade-watchlist.js","./css/everyday-desk.css",
   "./css/onair-motion.css",
   "./css/broadcast-nfl.css",
-  "./css/league-finish.css","./css/app-shared.css?v=1.653.0","./js/trade-receive-controls.js","./js/trade-offer-search.js","./js/trade-offer-catalog.js","./js/trade-offer-preview.js","./css/trade-book-reading.css","./js/workers/trade-offers.js","./js/tab-scroll-cues.js",
+  "./css/league-finish.css","./css/app-shared.css?v=1.654.0","./js/trade-receive-controls.js","./js/trade-offer-search.js","./js/trade-offer-catalog.js","./js/trade-offer-preview.js","./css/trade-book-reading.css","./js/workers/trade-offers.js","./js/tab-scroll-cues.js",
   "./js/player-watchlist-data.js","./js/player-watchlist-model.js","./js/watchlist-alerts.js","./js/player-watchlist-ui.js",
   "./js/loading-presentation.js","./js/home-primary-action.js","./js/home-rhythm.js","./js/home-moment-stories.js","./js/connected-artwork.js","./js/archive-route-motion.js","./js/broadcast-gesture-motion.js",
   "./js/player-form.js","./js/player-game-model.js","./js/player-game-explorer.js",
@@ -67,7 +67,7 @@ const APP_SHELL = [
   "./js/trade-routing.js","./js/trade-receipt-ui.js","./js/trade-workspace.js","./js/trade-connected-motion.js","./js/trade-workspace-ui.js","./js/sleeper-links.js","./js/trade-negotiation-model.js","./js/trade-negotiation-data.js","./js/trade-negotiation-ui.js",
 
 
-  "./assets/home-broadcast-stadium.webp","./assets/dfl-daily-hero.webp","./assets/dfl-daily-splatter.webp","./assets/dfl-daily-champion.webp","./assets/dfl-daily-chip-eater.webp","./assets/dfl-daily-archive.webp","./assets/dfl-daily-rivalry.webp","./assets/dfl-daily-paper.webp","./assets/dfl-daily-wordmark.webp","./assets/dfl-daily-wordmark-medicine.webp","./assets/dfl-daily-ten.webp","./assets/dfl-daily-headline.webp","./js/home-presentation.js","./js/home-lead-story.js",
+  "./assets/broadcast-field.svg","./assets/dfl-daily-hero.webp","./assets/dfl-daily-splatter.webp","./assets/dfl-daily-champion.webp","./assets/dfl-daily-chip-eater.webp","./assets/dfl-daily-archive.webp","./assets/dfl-daily-rivalry.webp","./assets/dfl-daily-paper.webp","./assets/dfl-daily-wordmark.webp","./assets/dfl-daily-wordmark-medicine.webp","./assets/dfl-daily-ten.webp","./assets/dfl-daily-headline.webp","./js/home-presentation.js","./js/home-lead-story.js",
   "./assets/anniversary-ten.webp","./assets/trade-alert-siren.webp","./css/home-sports-desk.css",
   "./js/league-results.js","./js/game-day-league.js","./js/game-day-dom.js","./js/game-day-panels.js","./js/game-day-moments.js","./js/game-day-moments-model.js",
   "./js/player-quick-actions.js","./js/player-quick-menu.js","./css/premium-actions.css","./js/arena/replay-share-model.js","./js/arena/replay-share.js","./js/player-card-actions.js","./js/player-card.js","./js/player-card-model.js","./js/player-card-summary.js","./css/player-card-reading.css","./js/player-card-data.js","./js/view-memory.js","./js/trade-draft.js","./js/trade-package-limits.js","./js/trade-offer-recheck.js","./js/league-health.js","./js/rivalry-story.js","./js/rivalry-story-model.js","./js/performance-policy.js",
@@ -173,7 +173,7 @@ const APP_SHELL = [
   "./js/service-worker.js","./js/pickem-state.js","./js/golf-event-status.js","./js/pages/calendar.js",
   "./","./index.html","./manifest.json","./css/stakes.css",
   "./css/tokens.css","./css/style.css","./css/ui.css","./css/screens.css","./css/sportsbook.css","./js/sportsbook-slip.js","./js/sportsbook-pickem.js","./js/pickem-game-context.js","./js/sleeper-prop-import.js","./js/sleeper-prop-import-ui.js","./css/golf.css","./css/home.css","./css/breaking-trade.css","./css/update-gate.css",
-  "./js/wall-continuity.js","./js/wall-live.js","./js/sportsbook-fantasy-results.js","./js/sportsbook-live-ticket.js","./js/sportsbook-fantasy-data.js","./js/sportsbook-fantasy-projections.js","./js/sportsbook-live.js","./js/sportsbook-settlement.js","./js/sportsbook-account-motion.js","./js/live-score-refresh.js","./js/score-freshness.js","./js/game-day-readiness.js","./js/matchup-finish.js","./js/matchup-finish-model.js","./css/matchup-finish.css","./js/lineup-alert-model.js","./js/waiver-coach.js","./js/advice-receipts.js","./js/advice-receipts-data.js","./js/advice-receipts-ui.js","./css/advice-receipts.css?v=1.653.0","./js/waiver-history-data.js","./js/waiver-intelligence.js","./js/waiver-intelligence-ui.js","./js/roster-coach-data.js","./js/roster-coach-ui.js","./js/matchup-targets.js","./js/weekly-roasts.js",
+  "./js/wall-continuity.js","./js/wall-live.js","./js/sportsbook-fantasy-results.js","./js/sportsbook-live-ticket.js","./js/sportsbook-fantasy-data.js","./js/sportsbook-fantasy-projections.js","./js/sportsbook-live.js","./js/sportsbook-settlement.js","./js/sportsbook-account-motion.js","./js/live-score-refresh.js","./js/score-freshness.js","./js/game-day-readiness.js","./js/matchup-finish.js","./js/matchup-finish-model.js","./css/matchup-finish.css","./js/lineup-alert-model.js","./js/waiver-coach.js","./js/advice-receipts.js","./js/advice-receipts-data.js","./js/advice-receipts-ui.js","./css/advice-receipts.css?v=1.654.0","./js/waiver-history-data.js","./js/waiver-intelligence.js","./js/waiver-intelligence-ui.js","./js/roster-coach-data.js","./js/roster-coach-ui.js","./js/matchup-targets.js","./js/weekly-roasts.js",
   "./js/config.js","./js/app.js","./js/season-nav.js","./js/router.js","./js/connection-recovery.js","./js/ui.js","./js/store.js","./js/supabase.js","./js/members.js","./js/member-preview.js","./js/member-lock.js",
   "./js/app-diagnostics.js","./js/performance.js","./js/performance-findings.js","./js/pages/admin_performance.js","./js/pages/admin_operations.js","./js/breaking-trade.js","./js/custom-alerts.js","./js/league-state.js","./js/league-stakes.js","./js/playoff-race-model.js","./js/playoff-race-data.js","./js/playoff-race-ui.js","./js/playoff-league-scenarios.js","./js/playoff-bracket.js","./js/playoff-simulator-ui.js","./js/playoff-race-moves.js","./js/trade-playoff-link.js","./css/playoff-race.css","./css/home-studio.css","./css/studio-system.css","./css/studio-broadcast.css","./js/home-studio.js","./assets/studio-hero-player.webp","./css/broadcast-photo-edition.css","./css/broadcast-ink-edition.css","./css/football-ink-system.css","./css/football-ink-reactions.css","./css/reading-rhythm.css","./js/football-ink-model.js","./js/football-ink-motion.js","./assets/football-ink-impact.webp","./assets/broadcast-runner-ink.webp","./assets/broadcast-defender-ink.webp","./assets/broadcast-champion-ink.webp","./assets/broadcast-chip-ink.webp","./assets/broadcast-rivalry-ink.webp","./assets/broadcast-ring-ink.webp","./assets/broadcast-record-ink.webp","./assets/broadcast-press-ink.webp","./assets/studio-hero-ink.webp","./assets/football-ink-edge.webp","./assets/broadcast-champion-photo.webp","./assets/broadcast-chip-photo.webp","./assets/broadcast-rivalry-photo.webp","./assets/broadcast-ring-photo.webp","./assets/broadcast-record-photo.webp","./assets/broadcast-press-photo.webp","./assets/studio-stadium-lights.webp","./assets/studio-playoff-ring.webp","./js/workers/playoff-race.js","./js/weekly-briefing.js","./js/roster-next-action.js","./js/pages/stakes.js","./js/sleeper-sync-schedule.js",
   "./js/notifications.js","./js/notification-core.js","./js/notify-nudge.js","./js/profile-notifications.js","./js/weekly-outlook.js","./js/trade-desk.js",
@@ -191,7 +191,7 @@ const APP_SHELL = [
 // The worker imports the manifest into its own installed script resources.
 // A missing or mismatched bundle cannot activate under the new release label.
 if(typeof importScripts==='function'){
-  importScripts('./js/bundle/1.653.0/precache.js');
+  importScripts('./js/bundle/1.654.0/precache.js');
   if(self.DFL_BUNDLE_RELEASE!==CACHE_NAME.slice(APP_CACHE_PREFIX.length)||!Array.isArray(self.DFL_BUNDLE_SHELL)||!self.DFL_BUNDLE_SHELL.length)throw Error('Application bundle release mismatch');
 }
 const BUNDLED_STYLES=new Set(self.DFL_BUNDLE_STYLES||[]);

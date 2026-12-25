@@ -12,7 +12,7 @@ describe('wide broadcast previews',()=>{
  });
  it('retains the complete award name and house art while removing repeated filler copy',()=>{
   const html=renderBroadcastBrief({treatment:'champion',headline:'The Bastards of the Very Long Championship Team Name',image:'https://example.invalid/member-avatar.jpg',subtitle:'A long repeated description'});
-  expect(html).toContain('The Bastards of the Very Long Championship Team Name');expect(html).toContain('assets/broadcast-champion-photo.webp');expect(html).not.toContain('member-avatar');expect(html).not.toContain('A long repeated description');expect(html).not.toContain('Talk your shit');
+  expect(html).toContain('The Bastards of the Very Long Championship Team Name');expect(html).toContain('assets/broadcast-champion-ink.webp');expect(html).not.toContain('member-avatar');expect(html).not.toContain('A long repeated description');expect(html).not.toContain('Talk your shit');
  });
  it('keeps all three trade routes and player names accessible behind compact lead-player previews',()=>{
   const html=renderBroadcastBrief({kind:'trade',href:'#/trade?tx=exact',tradeStory:{packages:[{teamName:'Bayou & Co',players:[{id:'1',name:'Amon-Ra St. Brown'},{id:'2',name:'Travis Kelce'}]},{teamName:'Klutch',players:[{id:'3',name:'Derrick Henry'}]},{teamName:'Mayhem',players:[{id:'4',name:'Mike Evans'}]}]}});
@@ -53,9 +53,12 @@ describe('wide broadcast previews',()=>{
   const packages=[{rosterId:'1',teamName:'North',players:[{name:'A'}]},{rosterId:'2',teamName:'South',players:[{name:'B'}]},{rosterId:'3',teamName:'West',players:[{name:'C'}]}];
   const receivedPackages=[{rosterId:3,players:[{name:'A'}]},{rosterId:1,players:[{name:'B'},{name:'C'}]},{rosterId:2,players:[]}];
   const html=renderBroadcastBrief({kind:'trade',tradeStory:{packages,receivedPackages}});
-  expect(html).toMatch(/North<\/span> <em>gets<\/em><\/small>.*?<strong>B <span>\+1<\/span>/);
-  expect(html).toMatch(/South<\/span> <em>gets<\/em><\/small>.*?<strong>Trade package/);
-  expect(html).toMatch(/West<\/span> <em>gets<\/em><\/small>.*?<strong>A/);
+  const rows=html.split('<div class="bx-brief-package">').slice(1);
+  expect(rows).toHaveLength(3);
+  for(const [i,[owner,player]] of [['North','B <span>+1</span>'],['South','Trade package'],['West','A']].entries()){
+   expect(rows[i]).toContain(`${owner}</span> <em>gets</em></small>`);
+   expect(rows[i]).toContain(`<strong>${player}</strong>`);
+  }
   expect(html).toContain('North sends A. South sends B. West sends C');
   expect(html).toContain('North gets B, C. South gets no players. West gets A');
  });
@@ -106,4 +109,18 @@ it('places a personal best beside its team and year without repeating the figure
  const html=renderBroadcastBrief({kind:'fact',storyKind:'high',storyFactId:'owner-high-5',storyNames:['North & West'],storySeason:2024,subtitle:'2024',figure:153.5,headline:'North & West’s personal best is 153.50 points.'});
  expect(html.match(/153\.50/g)).toHaveLength(1);
  expect(html).toContain('Personal best');expect(html).toContain('North &amp; West');expect(html).toContain('2024');
+});
+
+it('keeps artwork illustrative across Home stories including photos supplied by the data feed',()=>{
+ const player={id:'1',name:'One',nflTeam:'KC',position:'QB'};
+ const image='https://example.invalid/photo.jpg';
+ const stories=[{kind:'news',image},{kind:'season',figure:10},{kind:'record',figure:92},{storyKind:'rivalry'},
+  {treatment:'champion',image},{treatment:'champion',variant:'chip'},{generator:'nextMove',scoutPlayer:player},
+  {kind:'trade',tradeStory:{packages:[{players:[player]}]}},{treatment:'injuries',players:[player]},
+  {sides:[{identity:{avatar_url:image},name:'A',score:100},{name:'B',score:80}]}];
+ for(const story of stories){
+  const html=renderBroadcastBrief(story);
+  expect(html).toContain('broadcast-field.svg');
+  for(const [,src] of html.matchAll(/<img [^>]*src="([^"]+)"/g))expect(src).toMatch(/^assets\/(broadcast-field\.svg|[\w-]+-ink\.webp)$/);
+ }
 });
